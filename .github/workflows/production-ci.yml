@@ -1,0 +1,165 @@
+name: Production Readiness CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Semua job berjalan paralel dan memasang dependensinya sendiri.
+# Cache paket Bun sengaja tidak dipakai: menyimpannya lebih lama daripada memasang ulang.
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.0"
+
+      - name: Install backend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        env:
+          DATABASE_URL: "postgresql://ci:ci@127.0.0.1:5432/siakad_ci?schema=public"
+        run: bun run prisma:generate
+
+      # Tes di apps/* mengimpor dependensi aplikasinya masing-masing.
+      - name: Install frontend dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          for app in akademik administrasi dashboard-dan-pelaporan landing-page mahasiswa mbkm pmb pmb-frontend; do
+            echo "::group::Install apps/$app"
+            (cd "apps/$app" && bun install --frozen-lockfile)
+            echo "::endgroup::"
+          done
+
+      - name: Unit tests
+        run: bun test
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        env:
+          DATABASE_URL: "postgresql://ci:ci@127.0.0.1:5432/siakad_ci?schema=public"
+        run: bun run prisma:generate
+
+      # `build` menjalankan tsc yang sama dengan `typecheck` dan gagal bila ada galat tipe.
+      - name: TypeScript check and build
+        run: bun run build
+
+      - name: Build Docker image
+        run: docker build -f .github/docker/backend.Dockerfile -t siakad/backend:ci .
+
+  frontend:
+    name: Frontend (${{ matrix.app }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - akademik
+          - administrasi
+          - dashboard-dan-pelaporan
+          - landing-page
+          - mahasiswa
+          - mbkm
+          - pmb
+          - pmb-frontend
+    env:
+      VITE_API_ENDPOINT: ${{ startsWith(matrix.app, 'pmb') && 'http://127.0.0.1:3005' || 'http://127.0.0.1:3000' }}
+      VITE_API_URL: http://127.0.0.1:3005 # hanya dibaca pmb-frontend
+      VITE_API_SIMPEG: https://simpeg.invalid/
+      VITE_MODULE_AKADEMIK: http://127.0.0.1:11000
+      VITE_BASE: /
+      VITE_BYPASS_AUTH: "false"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+        working-directory: apps/${{ matrix.app }}
+
+      - name: Lint
+        run: bun run lint
+        working-directory: apps/${{ matrix.app }}
+
+      # Tetap dijalankan walau lint gagal, supaya semua galat terlihat dalam satu kali jalan.
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: bun run build
+        working-directory: apps/${{ matrix.app }}
+
+      - name: Build Docker image
+        run: docker build -f .github/docker/frontend.Dockerfile --build-arg APP_NAME=${{ matrix.app }} -t siakad/${{ matrix.app }}:ci .
+
+  e2e:
+    name: PMB frontend E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/pmb-frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: bun run test:e2e

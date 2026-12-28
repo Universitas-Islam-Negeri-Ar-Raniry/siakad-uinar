@@ -1,0 +1,50 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "perkuliahan_proposal_tugas_akhir_daftar_detail_forms_bimbingan_proposal",
+      "viewportWidth": 33,
+      "width": 33,
+      "height": 60,
+      "bones": [
+        [
+          36.8345,
+          12,
+          306.0432,
+          36,
+          18.72
+        ]
+      ]
+    },
+    "768": {
+      "name": "perkuliahan_proposal_tugas_akhir_daftar_detail_forms_bimbingan_proposal",
+      "viewportWidth": 170,
+      "width": 170,
+      "height": 60,
+      "bones": [
+        [
+          7.0764,
+          12,
+          58.7948,
+          36,
+          18.72
+        ]
+      ]
+    },
+    "1280": {
+      "name": "perkuliahan_proposal_tugas_akhir_daftar_detail_forms_bimbingan_proposal",
+      "viewportWidth": 682,
+      "width": 682,
+      "height": 60,
+      "bones": [
+        [
+          1.7606,
+          12,
+          14.6283,
+          36,
+          18.72
+        ]
+      ]
+    }
+  },
+  "_hash": "a97877c68f7543be7e4bdc2addc19a02"
+}

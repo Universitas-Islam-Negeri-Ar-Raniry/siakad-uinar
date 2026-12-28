@@ -1,0 +1,71 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "main_container_component_search_box",
+      "viewportWidth": 341,
+      "width": 341,
+      "height": 42,
+      "bones": [
+        [
+          4.1056,
+          12,
+          5.2786,
+          18,
+          "50%"
+        ],
+        [
+          0,
+          0,
+          100,
+          42,
+          10.08
+        ]
+      ]
+    },
+    "768": {
+      "name": "main_container_component_search_box",
+      "viewportWidth": 288,
+      "width": 288,
+      "height": 42,
+      "bones": [
+        [
+          4.8611,
+          12,
+          6.25,
+          18,
+          "50%"
+        ],
+        [
+          0,
+          0,
+          100,
+          42,
+          10.08
+        ]
+      ]
+    },
+    "1280": {
+      "name": "main_container_component_search_box",
+      "viewportWidth": 288,
+      "width": 288,
+      "height": 42,
+      "bones": [
+        [
+          4.8611,
+          12,
+          6.25,
+          18,
+          "50%"
+        ],
+        [
+          0,
+          0,
+          100,
+          42,
+          10.08
+        ]
+      ]
+    }
+  },
+  "_hash": "32714182ac6d0ff4efb56fd43e5d3cd6"
+}

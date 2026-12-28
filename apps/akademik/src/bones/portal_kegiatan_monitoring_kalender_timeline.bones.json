@@ -1,0 +1,116 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "portal_kegiatan_monitoring_kalender_timeline",
+      "viewportWidth": 295,
+      "width": 295,
+      "height": 168,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          168,
+          18.72,
+          true
+        ],
+        [
+          8.1356,
+          24,
+          83.7288,
+          24,
+          8
+        ],
+        [
+          8.1356,
+          52,
+          83.7288,
+          40,
+          8
+        ],
+        [
+          8.1356,
+          100,
+          26.3083,
+          20,
+          15.84
+        ]
+      ]
+    },
+    "768": {
+      "name": "portal_kegiatan_monitoring_kalender_timeline",
+      "viewportWidth": 432,
+      "width": 432,
+      "height": 140,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          140,
+          18.72,
+          true
+        ],
+        [
+          5.5556,
+          24,
+          69.0719,
+          24,
+          8
+        ],
+        [
+          5.5556,
+          52,
+          69.0719,
+          40,
+          8
+        ],
+        [
+          76.4793,
+          48,
+          17.9651,
+          20,
+          15.84
+        ]
+      ]
+    },
+    "1280": {
+      "name": "portal_kegiatan_monitoring_kalender_timeline",
+      "viewportWidth": 944,
+      "width": 944,
+      "height": 120,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          120,
+          18.72,
+          true
+        ],
+        [
+          2.5424,
+          24,
+          33.5143,
+          24,
+          8
+        ],
+        [
+          2.5424,
+          52,
+          33.5143,
+          20,
+          8
+        ],
+        [
+          89.2363,
+          38,
+          8.2213,
+          20,
+          15.84
+        ]
+      ]
+    }
+  },
+  "_hash": "5ac8e6256d93cb8a4ca6cc05dafd0dc5"
+}

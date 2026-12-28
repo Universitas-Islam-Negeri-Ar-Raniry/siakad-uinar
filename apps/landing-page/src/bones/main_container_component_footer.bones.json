@@ -1,0 +1,74 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "main_container_component_footer",
+      "viewportWidth": 373,
+      "width": 373,
+      "height": 65,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          65,
+          8,
+          true
+        ],
+        [
+          6.4343,
+          17,
+          87.1314,
+          32,
+          8
+        ]
+      ]
+    },
+    "768": {
+      "name": "main_container_component_footer",
+      "viewportWidth": 766,
+      "width": 766,
+      "height": 49,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          49,
+          8,
+          true
+        ],
+        [
+          3.1332,
+          17,
+          93.7337,
+          16,
+          8
+        ]
+      ]
+    },
+    "1280": {
+      "name": "main_container_component_footer",
+      "viewportWidth": 1278,
+      "width": 1278,
+      "height": 49,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          49,
+          8,
+          true
+        ],
+        [
+          1.8779,
+          17,
+          96.2441,
+          16,
+          8
+        ]
+      ]
+    }
+  },
+  "_hash": "e1bef8d628280acd24ad41e6d7576b51"
+}

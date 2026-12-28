@@ -1,0 +1,57 @@
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
+import { responseSubmitSuccess, responseSuccess } from "../../common/schema";
+import { createSyncService } from "./service";
+import {
+   biodataState,
+   daftarSinkronReferensi,
+   kurikulumProdiState,
+   prodiLuarState,
+   riwayatPendidikanState,
+   sekolahState,
+   statusSemesterState,
+   universitasLuarState,
+} from "./sync-state";
+
+const daftarSinkron = [
+   { path: "/sekolah", service: createSyncService(sekolahState, "sekolah") },
+   { path: "/biodata-mahasiswa", service: createSyncService(biodataState, "biodata mahasiswa") },
+   { path: "/riwayat-pendidikan", service: createSyncService(riwayatPendidikanState, "riwayat pendidikan") },
+   { path: "/kurikulum-prodi", service: createSyncService(kurikulumProdiState, "kurikulum prodi") },
+   { path: "/status-semester", service: createSyncService(statusSemesterState, "status semester") },
+   { path: "/universitas-luar", service: createSyncService(universitasLuarState, "universitas luar") },
+   { path: "/prodi-luar", service: createSyncService(prodiLuarState, "prodi luar") },
+   ...daftarSinkronReferensi.map(({ path, state, label }) => ({ path, service: createSyncService(state, label) })),
+];
+
+const schemaStatus = { tags: ["Sinkron Data"], response: { 200: responseSuccess } };
+const schemaAksi = { tags: ["Sinkron Data"], response: { 200: responseSubmitSuccess } };
+
+export const sinkronDataController: FastifyPluginAsync = async (fastify) => {
+   for (const { path, service } of daftarSinkron) {
+      fastify.get(path, { schema: schemaStatus }, async (_request: FastifyRequest, reply: FastifyReply) => await service.getStatus(reply));
+
+      fastify.post(
+         path,
+         { schema: schemaAksi },
+         async (request: FastifyRequest, reply: FastifyReply) => await service.start(request, reply),
+      );
+
+      fastify.post(
+         `${path}/pause`,
+         { schema: schemaAksi },
+         async (_request: FastifyRequest, reply: FastifyReply) => await service.pause(reply),
+      );
+
+      fastify.post(
+         `${path}/resume`,
+         { schema: schemaAksi },
+         async (_request: FastifyRequest, reply: FastifyReply) => await service.resume(reply),
+      );
+
+      fastify.post(
+         `${path}/cancel`,
+         { schema: schemaAksi },
+         async (_request: FastifyRequest, reply: FastifyReply) => await service.cancel(reply),
+      );
+   }
+};

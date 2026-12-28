@@ -1,0 +1,25 @@
+{
+  "breakpoints": [375, 768, 1280],
+  "out": "./src/bones",
+  "wait": 1000,
+  "color": "#e5e7eb",
+  "darkColor": "#374151",
+  "animate": "pulse",
+  "routes": [
+    "/",
+    "/akun",
+    "/buat-akun",
+    "/daftar",
+    "/daftar/klaim",
+    "/faq",
+    "/jalur-seleksi",
+    "/lupa-password",
+    "/masuk",
+    "/notifikasi",
+    "/panduan",
+    "/pengumuman",
+    "/program-studi",
+    "/reset-password",
+    "/verifikasi-email"
+  ]
+}

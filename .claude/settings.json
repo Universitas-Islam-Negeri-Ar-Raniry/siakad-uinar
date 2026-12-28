@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "andrej-karpathy-skills@karpathy-skills": true,
+    "codex@openai-codex": true,
+    "superpowers@anthropic-plugin-directory": true,
+    "antislop@anti-slop": true,
+    "caveman@anthropic-plugin-directory": true
+  }
+}

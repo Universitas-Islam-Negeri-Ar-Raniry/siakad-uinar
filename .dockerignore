@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/silah-apps-storage-*.json
+generated
+**/generated
+**/dist
+!**/dist/
+!**/dist/**

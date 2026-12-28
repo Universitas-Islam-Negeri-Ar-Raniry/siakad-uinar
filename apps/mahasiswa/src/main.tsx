@@ -1,0 +1,25 @@
+import "./index.css";
+
+import { ThemeProvider } from "@/components/theme-provider";
+import { queryClient } from "@/hooks/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import App from "./App";
+import { Toaster } from "@/components/ui/sonner";
+import AuthMiddleware from "@/middleware/auth-middleware";
+import { GooeyToaster } from "@/components/ui/goey-toaster";
+
+createRoot(document.getElementById("root")!).render(
+   <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+         <GooeyToaster position="top-center" />
+         <BrowserRouter basename="mahasiswa">
+            <Toaster position="top-center" />
+            <AuthMiddleware>
+               <App />
+            </AuthMiddleware>
+         </BrowserRouter>
+      </ThemeProvider>
+   </QueryClientProvider>,
+);

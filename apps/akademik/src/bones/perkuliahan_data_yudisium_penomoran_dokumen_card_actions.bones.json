@@ -1,0 +1,113 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "perkuliahan_data_yudisium_penomoran_dokumen_card_actions",
+      "viewportWidth": 649,
+      "width": 649,
+      "height": 36,
+      "bones": [
+        [
+          0,
+          0,
+          22.1754,
+          36,
+          "18.72px 0px 0px 18.72px"
+        ],
+        [
+          22.1754,
+          0,
+          25.2371,
+          36,
+          8
+        ],
+        [
+          47.4125,
+          0,
+          28.6093,
+          36,
+          8
+        ],
+        [
+          76.0218,
+          0,
+          23.9782,
+          36,
+          "0px 18.72px 18.72px 0px"
+        ]
+      ]
+    },
+    "768": {
+      "name": "perkuliahan_data_yudisium_penomoran_dokumen_card_actions",
+      "viewportWidth": 649,
+      "width": 649,
+      "height": 36,
+      "bones": [
+        [
+          0,
+          0,
+          22.1754,
+          36,
+          "18.72px 0px 0px 18.72px"
+        ],
+        [
+          22.1754,
+          0,
+          25.2371,
+          36,
+          8
+        ],
+        [
+          47.4125,
+          0,
+          28.6093,
+          36,
+          8
+        ],
+        [
+          76.0218,
+          0,
+          23.9782,
+          36,
+          "0px 18.72px 18.72px 0px"
+        ]
+      ]
+    },
+    "1280": {
+      "name": "perkuliahan_data_yudisium_penomoran_dokumen_card_actions",
+      "viewportWidth": 649,
+      "width": 649,
+      "height": 36,
+      "bones": [
+        [
+          0,
+          0,
+          22.1754,
+          36,
+          "18.72px 0px 0px 18.72px"
+        ],
+        [
+          22.1754,
+          0,
+          25.2371,
+          36,
+          8
+        ],
+        [
+          47.4125,
+          0,
+          28.6093,
+          36,
+          8
+        ],
+        [
+          76.0218,
+          0,
+          23.9782,
+          36,
+          "0px 18.72px 18.72px 0px"
+        ]
+      ]
+    }
+  },
+  "_hash": "514fb0951e7957d524c4069e1c2690b6"
+}

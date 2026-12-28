@@ -1,0 +1,10 @@
+{
+   // Untuk editor dan pemeriksaan tipe berkas tes. Build tetap memakai tsconfig.json di akar.
+   "extends": "../tsconfig.json",
+   "compilerOptions": {
+      "noEmit": true,
+      "types": ["bun"]
+   },
+   "include": ["./**/*.ts", "../types/**/*.d.ts"],
+   "exclude": ["dist"]
+}

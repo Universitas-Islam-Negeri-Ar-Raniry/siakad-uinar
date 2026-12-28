@@ -1,0 +1,50 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "main_container_component_user_actions",
+      "viewportWidth": 92,
+      "width": 92,
+      "height": 32,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          32,
+          7.2
+        ]
+      ]
+    },
+    "768": {
+      "name": "main_container_component_user_actions",
+      "viewportWidth": 98,
+      "width": 98,
+      "height": 36,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          36,
+          7.2
+        ]
+      ]
+    },
+    "1280": {
+      "name": "main_container_component_user_actions",
+      "viewportWidth": 98,
+      "width": 98,
+      "height": 36,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          36,
+          7.2
+        ]
+      ]
+    }
+  },
+  "_hash": "02925eb969926f87b2584fc72782ea95"
+}
