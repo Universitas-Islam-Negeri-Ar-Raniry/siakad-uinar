@@ -1,0 +1,6 @@
+# Daftar NIM berisi data pribadi mahasiswa; jangan di-commit.
+nim.txt
+*.csv
+# Hasil uji beban
+*.json
+*.html

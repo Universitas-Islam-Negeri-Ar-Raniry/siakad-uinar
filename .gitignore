@@ -1,0 +1,36 @@
+node_modules
+generated
+apps/*/node_modules/
+apps/*/dist/
+
+# Reports (generated PDFs)
+reports/*.pdf
+!reports/.gitkeep
+report
+insert.sql
+data.json
+docs
+.env
+.env.*
+!.env.example
+!apps/akademik/.env.example
+.opencode
+
+services/akademik/workers/cursor/*
+services/dist
+silah-apps-storage-ebb83dc3a879.json
+# OAuth Google Drive untuk commit-to-pdf.ts
+google-oauth-client.json
+.google-oauth-token.json
+cdn
+security
+AGENTS.md
+!AGENTS.md
+AI-CHECKLIST.MD
+.DS_Store
+SSertifikat Akreditasi-Universitas Islam Negeri Ar-Raniry-73412.pdf
+# Dokumen referensi & mockup lokal
+*.pdf
+mockup_*.html
+# Sesi brainstorming lokal
+.superpowers/

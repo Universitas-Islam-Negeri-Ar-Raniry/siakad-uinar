@@ -1,0 +1,113 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "perkuliahan_kelas_jadwal_dan_presensi_detail_dosen_pengajar",
+      "viewportWidth": 295,
+      "width": 295,
+      "height": 56,
+      "bones": [
+        [
+          0,
+          0,
+          40.1536,
+          24,
+          8
+        ],
+        [
+          0,
+          36,
+          34.3538,
+          20,
+          8
+        ],
+        [
+          37.0657,
+          36,
+          1.4142,
+          20,
+          8
+        ],
+        [
+          41.1917,
+          36,
+          58.8083,
+          20,
+          8
+        ]
+      ]
+    },
+    "768": {
+      "name": "perkuliahan_kelas_jadwal_dan_presensi_detail_dosen_pengajar",
+      "viewportWidth": 432,
+      "width": 432,
+      "height": 56,
+      "bones": [
+        [
+          0,
+          0,
+          27.4197,
+          24,
+          8
+        ],
+        [
+          0,
+          36,
+          23.4592,
+          20,
+          8
+        ],
+        [
+          25.3111,
+          36,
+          0.9657,
+          20,
+          8
+        ],
+        [
+          28.1286,
+          36,
+          71.8714,
+          20,
+          8
+        ]
+      ]
+    },
+    "1280": {
+      "name": "perkuliahan_kelas_jadwal_dan_presensi_detail_dosen_pengajar",
+      "viewportWidth": 944,
+      "width": 944,
+      "height": 56,
+      "bones": [
+        [
+          0,
+          0,
+          12.548,
+          24,
+          8
+        ],
+        [
+          0,
+          36,
+          10.7356,
+          20,
+          8
+        ],
+        [
+          11.583,
+          36,
+          0.4419,
+          20,
+          8
+        ],
+        [
+          12.8724,
+          36,
+          87.1276,
+          20,
+          8
+        ]
+      ]
+    }
+  },
+  "_hash": "f06b96cf6a524426bfa7e5a06a0c6b91"
+}

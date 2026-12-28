@@ -1,0 +1,606 @@
+services:
+   rabbitmq:
+      image: rabbitmq:3
+      container_name: siakad-rabbitmq
+      environment:
+         RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-siakad}
+         RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD is required}
+      volumes:
+         - rabbitmq_data:/var/lib/rabbitmq
+      networks:
+         - akademik-network
+
+   redis:
+      image: redis:7-alpine
+      container_name: siakad-redis
+      restart: unless-stopped
+      ports:
+         - "127.0.0.1:6379:6379"
+      command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      volumes:
+         - redis_data:/data
+      networks:
+         - akademik-network
+
+   portal-landing-page:
+      image: nginx:alpine
+      container_name: portal-landing-page
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1001:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/landing-page/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/landing-page/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   portal-akademik:
+      image: nginx:alpine
+      container_name: portal-akademik
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1000:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/akademik/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/akademik/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   portal-administrasi:
+      image: nginx:alpine
+      container_name: portal-administrasi
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1002:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/administrasi/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/administrasi/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   portal-kampus-merdeka:
+      image: nginx:alpine
+      container_name: portal-kampus-merdeka
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1003:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/mbkm/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/mbkm/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   portal-mahasiswa:
+      image: nginx:alpine
+      container_name: portal-mahasiswa
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1004:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/mahasiswa/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/mahasiswa/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   portal-pmb:
+      image: nginx:alpine
+      container_name: portal-pmb
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1005:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/pmb/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/pmb/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   portal-pmb-frontend:
+      image: nginx:alpine
+      container_name: portal-pmb-frontend
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1006:80"
+         # - "127.0.0.1:1006:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/pmb-frontend/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/pmb-frontend/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   portal-dashboard-dan-pelaporan:
+      image: nginx:alpine
+      container_name: portal-dashboard-dan-pelaporan
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1007:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/dashboard-dan-pelaporan/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/dashboard-dan-pelaporan/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
+   akademik-api:
+      image: oven/bun:1-alpine
+      container_name: akademik-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         HOST: 0.0.0.0
+         PORT: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+
+         REDIS_HOST: redis
+         REDIS_PORT: 6379
+         REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+         RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+         RABBITMQ_HOST: rabbitmq
+         RABBITMQ_PORT: 5672
+         RABBITMQ_USER: ${RABBITMQ_USER}
+         RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+
+         GOOGLE_DRIVE_KEY_FILE: /app/silah-apps-storage-ebb83dc3a879.json
+         GOOGLE_DRIVE_FOLDER_ID: 1iKAkAAd-KYcHaLvfh84DtmuthvwYYQUg
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3000:3000"
+      depends_on:
+         - redis
+         - rabbitmq
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+         - ./silah-apps-storage-ebb83dc3a879.json:/app/silah-apps-storage-ebb83dc3a879.json:ro
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/akademik/app.js
+
+   administrasi-api:
+      image: oven/bun:1-alpine
+      container_name: administrasi-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         HOST: 0.0.0.0
+         PORT: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+
+         # Untuk menampilkan lagi API key aplikasi internal. Kosong: API tetap jalan, tetapi key baru tidak bisa dibuat.
+         KUNCI_ENKRIPSI_API: ${KUNCI_ENKRIPSI_API:-}
+
+         REDIS_HOST: redis
+         REDIS_PORT: 6379
+         REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+         RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+         RABBITMQ_HOST: rabbitmq
+         RABBITMQ_PORT: 5672
+         RABBITMQ_USER: ${RABBITMQ_USER}
+         RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+
+         GOOGLE_DRIVE_KEY_FILE: /app/silah-apps-storage-ebb83dc3a879.json
+         GOOGLE_DRIVE_FOLDER_ID: 1iKAkAAd-KYcHaLvfh84DtmuthvwYYQUg
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3001:3000"
+      depends_on:
+         - redis
+         - rabbitmq
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+         - ./silah-apps-storage-ebb83dc3a879.json:/app/silah-apps-storage-ebb83dc3a879.json:ro
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/administrasi/app.js
+
+   kampus-merdeka-api:
+      image: oven/bun:1-alpine
+      container_name: kampus-merdeka-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         HOST: 0.0.0.0
+         PORT: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+
+         REDIS_HOST: redis
+         REDIS_PORT: 6379
+         REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+         RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+         RABBITMQ_HOST: rabbitmq
+         RABBITMQ_PORT: 5672
+         RABBITMQ_USER: ${RABBITMQ_USER}
+         RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+
+         GOOGLE_DRIVE_KEY_FILE: /app/silah-apps-storage-ebb83dc3a879.json
+         GOOGLE_DRIVE_FOLDER_ID: 1iKAkAAd-KYcHaLvfh84DtmuthvwYYQUg
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3003:3000"
+      depends_on:
+         - redis
+         - rabbitmq
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+         - ./silah-apps-storage-ebb83dc3a879.json:/app/silah-apps-storage-ebb83dc3a879.json:ro
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/mbkm/app.js
+
+   mahasiswa-api:
+      image: oven/bun:1-alpine
+      container_name: mahasiswa-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         HOST: 0.0.0.0
+         PORT: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+
+         REDIS_HOST: redis
+         REDIS_PORT: 6379
+         REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+
+         GOOGLE_DRIVE_KEY_FILE: /app/silah-apps-storage-ebb83dc3a879.json
+         GOOGLE_DRIVE_FOLDER_ID: 1iKAkAAd-KYcHaLvfh84DtmuthvwYYQUg
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3004:3000"
+      depends_on:
+         - redis
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+         - ./silah-apps-storage-ebb83dc3a879.json:/app/silah-apps-storage-ebb83dc3a879.json:ro
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/mahasiswa/app.js
+
+   pmb-api:
+      image: oven/bun:1-alpine
+      container_name: pmb-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         HOST: 0.0.0.0
+         PORT: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+
+         REDIS_HOST: redis
+         REDIS_PORT: 6379
+         REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+         # Portal pendaftar memanggil API lintas origin; ikut daftar origin Better Auth.
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id,${PMB_PORTAL_URL:?PMB_PORTAL_URL is required}
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+
+         GOOGLE_DRIVE_KEY_FILE: /app/silah-apps-storage-ebb83dc3a879.json
+         GOOGLE_DRIVE_FOLDER_ID: 1iKAkAAd-KYcHaLvfh84DtmuthvwYYQUg
+
+         # Akun pendaftar (Better Auth) untuk portal PMB.
+         BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is required}
+         BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL is required}
+         PMB_PORTAL_URL: ${PMB_PORTAL_URL:?PMB_PORTAL_URL is required}
+         GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+         GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+
+         # Kosong: API tetap jalan, tetapi pengiriman email verifikasi/reset password gagal di production.
+         SMTP_HOST: ${SMTP_HOST:-}
+         SMTP_PORT: ${SMTP_PORT:-587}
+         SMTP_SECURE: ${SMTP_SECURE:-false}
+         SMTP_USER: ${SMTP_USER:-}
+         SMTP_PASS: ${SMTP_PASS:-}
+         SMTP_FROM: ${SMTP_FROM:-}
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3005:3000"
+      depends_on:
+         - redis
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+         - ./silah-apps-storage-ebb83dc3a879.json:/app/silah-apps-storage-ebb83dc3a879.json:ro
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/pmb/app.js
+
+   integrasi-api:
+      image: oven/bun:1-alpine
+      container_name: integrasi-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         API_PORT_AKADEMIK: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+         DB_POOL_MAX: 5
+
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+         SANDI_DOKUMENTASI_API: ${SANDI_DOKUMENTASI_API:-}
+         # Awalan yang dibuang reverse proxy; dipakai Swagger UI untuk alamat aset dan server.
+         PREFIKS_PUBLIK_API: /api/integrasi
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3007:3000"
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/integrasi/app.js
+
+   dashboard-dan-pelaporan-api:
+      image: oven/bun:1-alpine
+      container_name: dashboard-dan-pelaporan-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         API_PORT_AKADEMIK: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+         DB_POOL_MAX: 5
+
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3008:3000"
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/dashboard-dan-pelaporan/app.js
+
+   akademik-worker:
+      image: oven/bun:1-alpine
+      container_name: akademik-worker
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         HOST: 0.0.0.0
+         PORT: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+
+         REDIS_HOST: redis
+         REDIS_PORT: 6379
+
+         RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+         RABBITMQ_HOST: rabbitmq
+         RABBITMQ_PORT: 5672
+         RABBITMQ_USER: ${RABBITMQ_USER}
+         RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
+
+         SEVIMA_APP_KEY: ${SEVIMA_APP_KEY}
+         SEVIMA_SECRET_KEY: ${SEVIMA_SECRET_KEY}
+
+         SEVIMA_APP_KEY_2: ${SEVIMA_APP_KEY_2}
+         SEVIMA_SECRET_KEY_2: ${SEVIMA_SECRET_KEY_2}
+
+         SEVIMA_APP_KEY_3: ${SEVIMA_APP_KEY_3}
+         SEVIMA_SECRET_KEY_3: ${SEVIMA_SECRET_KEY_3}
+
+         SEVIMA_APP_KEY_4: ${SEVIMA_APP_KEY_4}
+         SEVIMA_SECRET_KEY_4: ${SEVIMA_SECRET_KEY_4}
+
+         SEVIMA_APP_KEY_5: ${SEVIMA_APP_KEY_5}
+         SEVIMA_SECRET_KEY_5: ${SEVIMA_SECRET_KEY_5}
+
+         SEVIMA_APP_KEY_6: ${SEVIMA_APP_KEY_6}
+         SEVIMA_SECRET_KEY_6: ${SEVIMA_SECRET_KEY_6}
+
+         SEVIMA_APP_KEY_7: ${SEVIMA_APP_KEY_7}
+         SEVIMA_SECRET_KEY_7: ${SEVIMA_SECRET_KEY_7}
+
+         SEVIMA_APP_KEY_8: ${SEVIMA_APP_KEY_8}
+         SEVIMA_SECRET_KEY_8: ${SEVIMA_SECRET_KEY_8}
+
+         SEVIMA_APP_KEY_9: ${SEVIMA_APP_KEY_9}
+         SEVIMA_SECRET_KEY_9: ${SEVIMA_SECRET_KEY_9}
+
+         SEVIMA_APP_KEY_10: ${SEVIMA_APP_KEY_10}
+         SEVIMA_SECRET_KEY_10: ${SEVIMA_SECRET_KEY_10}
+
+         SEVIMA_APP_KEY_11: ${SEVIMA_APP_KEY_11}
+         SEVIMA_SECRET_KEY_11: ${SEVIMA_SECRET_KEY_11}
+
+         SEVIMA_APP_KEY_12: ${SEVIMA_APP_KEY_12}
+         SEVIMA_SECRET_KEY_12: ${SEVIMA_SECRET_KEY_12}
+
+         SEVIMA_APP_KEY_13: ${SEVIMA_APP_KEY_13}
+         SEVIMA_SECRET_KEY_13: ${SEVIMA_SECRET_KEY_13}
+
+         SEVIMA_APP_KEY_14: ${SEVIMA_APP_KEY_14}
+         SEVIMA_SECRET_KEY_14: ${SEVIMA_SECRET_KEY_14}
+
+         SEVIMA_APP_KEY_15: ${SEVIMA_APP_KEY_15}
+         SEVIMA_SECRET_KEY_15: ${SEVIMA_SECRET_KEY_15}
+
+         SEVIMA_APP_KEY_16: ${SEVIMA_APP_KEY_16}
+         SEVIMA_SECRET_KEY_16: ${SEVIMA_SECRET_KEY_16}
+
+         SEVIMA_APP_KEY_17: ${SEVIMA_APP_KEY_17}
+         SEVIMA_SECRET_KEY_17: ${SEVIMA_SECRET_KEY_17}
+
+         SEVIMA_APP_KEY_18: ${SEVIMA_APP_KEY_18}
+         SEVIMA_SECRET_KEY_18: ${SEVIMA_SECRET_KEY_18}
+
+         SEVIMA_APP_KEY_19: ${SEVIMA_APP_KEY_19}
+         SEVIMA_SECRET_KEY_19: ${SEVIMA_SECRET_KEY_19}
+
+         SEVIMA_APP_KEY_20: ${SEVIMA_APP_KEY_20}
+         SEVIMA_SECRET_KEY_20: ${SEVIMA_SECRET_KEY_20}
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3006:3001"
+      depends_on:
+         - redis
+         - rabbitmq
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/akademik/worker.js
+
+   administrasi-worker:
+      image: oven/bun:1-alpine
+      container_name: administrasi-worker
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+
+         DATABASE_URL: ${DATABASE_URL}
+
+         REDIS_HOST: redis
+         REDIS_PORT: 6379
+         REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+         RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+
+         # Key Sevima dibaca dari tabel api_sevima_key, bukan dari env.
+         WORKER_ADMINISTRASI_PORT: 3002
+
+         # Untuk sinkronisasi biodata mahasiswa dari Feeder PDDikti.
+         FEEDER_BASE_URL: ${FEEDER_BASE_URL:-}
+         FEEDER_USERNAME: ${FEEDER_USERNAME:-}
+         FEEDER_PASSWORD: ${FEEDER_PASSWORD:-}
+      depends_on:
+         - redis
+         - rabbitmq
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/administrasi/worker.js
+
+volumes:
+   rabbitmq_data:
+   redis_data:
+   akademik_node_modules:
+
+networks:
+   akademik-network:
+      driver: bridge

@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules
+dist
+generated
+
+# Prisma-generated types (scripts/prisma-type.ts, scripts/prisma-enum.ts)
+*/src/lib/types
+service/types
+
+# Boneyard-generated skeletons (npx boneyard-js build)
+*/src/bones
+
+# shadcn/ui components
+*/src/components/ui
+
+# Lockfiles
+bun.lock
+package-lock.json

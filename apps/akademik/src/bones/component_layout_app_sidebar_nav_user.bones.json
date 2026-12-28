@@ -1,0 +1,34 @@
+{
+  "breakpoints": {
+    "768": {
+      "name": "component_layout_app_sidebar_nav_user",
+      "viewportWidth": 239,
+      "width": 239,
+      "height": 56,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          56,
+          10.08
+        ]
+      ]
+    },
+    "1280": {
+      "name": "component_layout_app_sidebar_nav_user",
+      "viewportWidth": 239,
+      "width": 239,
+      "height": 56,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          56,
+          10.08
+        ]
+      ]
+    }
+  }
+}

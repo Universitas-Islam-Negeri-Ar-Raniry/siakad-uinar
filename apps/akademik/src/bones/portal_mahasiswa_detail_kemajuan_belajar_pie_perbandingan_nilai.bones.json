@@ -1,0 +1,116 @@
+{
+  "breakpoints": {
+    "375": {
+      "name": "portal_mahasiswa_detail_kemajuan_belajar_pie_perbandingan_nilai",
+      "viewportWidth": 368,
+      "width": 368,
+      "height": 384,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          384,
+          18.72,
+          true
+        ],
+        [
+          6.5217,
+          24,
+          86.9565,
+          24,
+          8
+        ],
+        [
+          6.5217,
+          -28,
+          86.9565,
+          480,
+          8
+        ],
+        [
+          6.25,
+          551,
+          0.2717,
+          1,
+          8
+        ]
+      ]
+    },
+    "768": {
+      "name": "portal_mahasiswa_detail_kemajuan_belajar_pie_perbandingan_nilai",
+      "viewportWidth": 166,
+      "width": 166,
+      "height": 384,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          384,
+          18.72,
+          true
+        ],
+        [
+          14.4578,
+          24,
+          71.0843,
+          24,
+          8
+        ],
+        [
+          14.4578,
+          -28,
+          71.0843,
+          480,
+          8
+        ],
+        [
+          13.8554,
+          551,
+          0.6024,
+          1,
+          8
+        ]
+      ]
+    },
+    "1280": {
+      "name": "portal_mahasiswa_detail_kemajuan_belajar_pie_perbandingan_nilai",
+      "viewportWidth": 323,
+      "width": 323,
+      "height": 384,
+      "bones": [
+        [
+          0,
+          0,
+          100,
+          384,
+          18.72,
+          true
+        ],
+        [
+          7.4419,
+          24,
+          85.1163,
+          24,
+          8
+        ],
+        [
+          7.4419,
+          -28,
+          85.2713,
+          480,
+          8
+        ],
+        [
+          7.1318,
+          551,
+          0.3101,
+          1,
+          8
+        ]
+      ]
+    }
+  },
+  "_hash": "b11d23eb5a898b7616553d9758f56542"
+}

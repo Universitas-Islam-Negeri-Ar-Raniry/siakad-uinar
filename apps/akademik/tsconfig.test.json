@@ -1,0 +1,5 @@
+{
+   "extends": "./tsconfig.app.json",
+   "include": ["src/pages/perkuliahan/kurikulum/kurikulum-prodi/detail/[id]/utils.ts"],
+   "compilerOptions": { "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo", "noUnusedLocals": false }
+}

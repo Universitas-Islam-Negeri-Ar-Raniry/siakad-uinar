@@ -1,0 +1,885 @@
+{
+   "openapi": "3.0.3",
+   "info": {
+      "title": "API SIAKAD untuk Aplikasi Internal",
+      "description": "API hanya-baca. Panduan pemakaian ada di services/integrasi/README.md.",
+      "version": "1.0.0"
+   },
+   "components": {
+      "securitySchemes": {
+         "apiKey": {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-API-Key"
+         }
+      },
+      "schemas": {}
+   },
+   "paths": {
+      "/referensi/fakultas": {
+         "get": {
+            "summary": "Daftar fakultas",
+            "tags": [
+               "Referensi"
+            ],
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "data": {
+                                 "type": "array",
+                                 "items": {
+                                    "type": "object",
+                                    "properties": {
+                                       "id": {
+                                          "type": "string"
+                                       },
+                                       "kode": {
+                                          "type": "string"
+                                       },
+                                       "singkatan": {
+                                          "type": "string"
+                                       },
+                                       "nama": {
+                                          "type": "string"
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/referensi/program-studi": {
+         "get": {
+            "summary": "Daftar program studi",
+            "tags": [
+               "Referensi"
+            ],
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "data": {
+                                 "type": "array",
+                                 "items": {
+                                    "type": "object",
+                                    "properties": {
+                                       "id": {
+                                          "type": "string"
+                                       },
+                                       "kode": {
+                                          "type": "string"
+                                       },
+                                       "nama": {
+                                          "type": "string"
+                                       },
+                                       "jenjang": {
+                                          "type": "string"
+                                       },
+                                       "id_fakultas": {
+                                          "type": "string"
+                                       },
+                                       "aktif": {
+                                          "type": "boolean"
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/referensi/periode": {
+         "get": {
+            "summary": "Daftar periode akademik",
+            "tags": [
+               "Referensi"
+            ],
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "data": {
+                                 "type": "array",
+                                 "items": {
+                                    "type": "object",
+                                    "properties": {
+                                       "id_periode": {
+                                          "type": "integer"
+                                       },
+                                       "nama": {
+                                          "type": "string"
+                                       },
+                                       "aktif": {
+                                          "type": "boolean"
+                                       },
+                                       "tanggal_awal_kuliah": {
+                                          "type": "string",
+                                          "nullable": true
+                                       },
+                                       "tanggal_akhir_kuliah": {
+                                          "type": "string",
+                                          "nullable": true
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/referensi/status-mahasiswa": {
+         "get": {
+            "summary": "Daftar status mahasiswa",
+            "tags": [
+               "Referensi"
+            ],
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "data": {
+                                 "type": "array",
+                                 "items": {
+                                    "type": "object",
+                                    "properties": {
+                                       "jenis": {
+                                          "type": "string"
+                                       },
+                                       "kode": {
+                                          "type": "string"
+                                       },
+                                       "nama": {
+                                          "type": "string",
+                                          "nullable": true
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/mahasiswa": {
+         "get": {
+            "summary": "Daftar mahasiswa",
+            "tags": [
+               "Mahasiswa"
+            ],
+            "parameters": [
+               {
+                  "schema": {
+                     "type": "integer",
+                     "minimum": 1,
+                     "default": 1
+                  },
+                  "in": "query",
+                  "name": "page",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "integer",
+                     "minimum": 1,
+                     "maximum": 200,
+                     "default": 50
+                  },
+                  "in": "query",
+                  "name": "limit",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "integer",
+                     "minimum": 1900,
+                     "maximum": 2999
+                  },
+                  "in": "query",
+                  "name": "angkatan",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "string",
+                     "format": "uuid"
+                  },
+                  "in": "query",
+                  "name": "id_program_studi",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "string",
+                     "format": "uuid"
+                  },
+                  "in": "query",
+                  "name": "id_fakultas",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "string",
+                     "enum": [
+                        "STATUS_MAHASISWA",
+                        "JENIS_KELUAR"
+                     ]
+                  },
+                  "in": "query",
+                  "name": "status_jenis",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "string",
+                     "minLength": 1,
+                     "maxLength": 10
+                  },
+                  "in": "query",
+                  "name": "status",
+                  "required": false
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "data": {
+                                 "type": "array",
+                                 "items": {
+                                    "type": "object",
+                                    "properties": {
+                                       "nim": {
+                                          "type": "string"
+                                       },
+                                       "nama": {
+                                          "type": "string",
+                                          "nullable": true
+                                       },
+                                       "program_studi": {
+                                          "type": "object",
+                                          "properties": {
+                                             "id": {
+                                                "type": "string"
+                                             },
+                                             "kode": {
+                                                "type": "string"
+                                             },
+                                             "nama": {
+                                                "type": "string"
+                                             },
+                                             "jenjang": {
+                                                "type": "string"
+                                             }
+                                          }
+                                       },
+                                       "fakultas": {
+                                          "type": "object",
+                                          "properties": {
+                                             "id": {
+                                                "type": "string"
+                                             },
+                                             "kode": {
+                                                "type": "string"
+                                             },
+                                             "singkatan": {
+                                                "type": "string"
+                                             },
+                                             "nama": {
+                                                "type": "string"
+                                             }
+                                          }
+                                       },
+                                       "angkatan": {
+                                          "type": "integer"
+                                       },
+                                       "status": {
+                                          "type": "object",
+                                          "nullable": true,
+                                          "properties": {
+                                             "jenis": {
+                                                "type": "string"
+                                             },
+                                             "kode": {
+                                                "type": "string"
+                                             },
+                                             "nama": {
+                                                "type": "string",
+                                                "nullable": true
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              },
+                              "meta": {
+                                 "type": "object",
+                                 "properties": {
+                                    "page": {
+                                       "type": "integer"
+                                    },
+                                    "limit": {
+                                       "type": "integer"
+                                    },
+                                    "total": {
+                                       "type": "integer"
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/mahasiswa/{nim}": {
+         "get": {
+            "summary": "Satu mahasiswa berdasarkan NIM",
+            "tags": [
+               "Mahasiswa"
+            ],
+            "parameters": [
+               {
+                  "schema": {
+                     "type": "string",
+                     "minLength": 1,
+                     "maxLength": 50
+                  },
+                  "in": "path",
+                  "name": "nim",
+                  "required": true
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "data": {
+                                 "type": "object",
+                                 "properties": {
+                                    "nim": {
+                                       "type": "string"
+                                    },
+                                    "nama": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "program_studi": {
+                                       "type": "object",
+                                       "properties": {
+                                          "id": {
+                                             "type": "string"
+                                          },
+                                          "kode": {
+                                             "type": "string"
+                                          },
+                                          "nama": {
+                                             "type": "string"
+                                          },
+                                          "jenjang": {
+                                             "type": "string"
+                                          }
+                                       }
+                                    },
+                                    "fakultas": {
+                                       "type": "object",
+                                       "properties": {
+                                          "id": {
+                                             "type": "string"
+                                          },
+                                          "kode": {
+                                             "type": "string"
+                                          },
+                                          "singkatan": {
+                                             "type": "string"
+                                          },
+                                          "nama": {
+                                             "type": "string"
+                                          }
+                                       }
+                                    },
+                                    "angkatan": {
+                                       "type": "integer"
+                                    },
+                                    "status": {
+                                       "type": "object",
+                                       "nullable": true,
+                                       "properties": {
+                                          "jenis": {
+                                             "type": "string"
+                                          },
+                                          "kode": {
+                                             "type": "string"
+                                          },
+                                          "nama": {
+                                             "type": "string",
+                                             "nullable": true
+                                          }
+                                       }
+                                    },
+                                    "jenis_kelamin": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "tempat_lahir": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "tanggal_lahir": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "kewarganegaraan": {
+                                       "type": "object",
+                                       "nullable": true,
+                                       "properties": {
+                                          "kode": {
+                                             "type": "string"
+                                          },
+                                          "nama": {
+                                             "type": "string",
+                                             "nullable": true
+                                          }
+                                       }
+                                    },
+                                    "status_semester": {
+                                       "type": "array",
+                                       "items": {
+                                          "type": "object",
+                                          "properties": {
+                                             "periode": {
+                                                "type": "object",
+                                                "properties": {
+                                                   "id_periode": {
+                                                      "type": "integer"
+                                                   },
+                                                   "nama": {
+                                                      "type": "string"
+                                                   }
+                                                }
+                                             },
+                                             "semester": {
+                                                "type": "integer",
+                                                "nullable": true
+                                             },
+                                             "status": {
+                                                "type": "object",
+                                                "properties": {
+                                                   "kode": {
+                                                      "type": "string"
+                                                   },
+                                                   "nama": {
+                                                      "type": "string",
+                                                      "nullable": true
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/rekap/mahasiswa": {
+         "get": {
+            "summary": "Jumlah mahasiswa per prodi, angkatan, dan status",
+            "tags": [
+               "Rekap"
+            ],
+            "parameters": [
+               {
+                  "schema": {
+                     "type": "integer",
+                     "minimum": 1900,
+                     "maximum": 2999
+                  },
+                  "in": "query",
+                  "name": "angkatan",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "string",
+                     "format": "uuid"
+                  },
+                  "in": "query",
+                  "name": "id_program_studi",
+                  "required": false
+               },
+               {
+                  "schema": {
+                     "type": "string",
+                     "format": "uuid"
+                  },
+                  "in": "query",
+                  "name": "id_fakultas",
+                  "required": false
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "data": {
+                                 "type": "array",
+                                 "items": {
+                                    "type": "object",
+                                    "properties": {
+                                       "program_studi": {
+                                          "type": "object",
+                                          "properties": {
+                                             "id": {
+                                                "type": "string"
+                                             },
+                                             "kode": {
+                                                "type": "string"
+                                             },
+                                             "nama": {
+                                                "type": "string"
+                                             }
+                                          }
+                                       },
+                                       "fakultas": {
+                                          "type": "object",
+                                          "properties": {
+                                             "id": {
+                                                "type": "string"
+                                             },
+                                             "kode": {
+                                                "type": "string"
+                                             },
+                                             "singkatan": {
+                                                "type": "string"
+                                             },
+                                             "nama": {
+                                                "type": "string"
+                                             }
+                                          }
+                                       },
+                                       "angkatan": {
+                                          "type": "integer"
+                                       },
+                                       "status": {
+                                          "type": "object",
+                                          "nullable": true,
+                                          "properties": {
+                                             "jenis": {
+                                                "type": "string"
+                                             },
+                                             "kode": {
+                                                "type": "string"
+                                             },
+                                             "nama": {
+                                                "type": "string",
+                                                "nullable": true
+                                             }
+                                          }
+                                       },
+                                       "jumlah": {
+                                          "type": "integer"
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/api/v1/mahasiswa/cari": {
+         "post": {
+            "summary": "Cari satu mahasiswa untuk keperluan surat; mahasiswa null bila NIM tidak dikenal",
+            "tags": [
+               "Mahasiswa"
+            ],
+            "requestBody": {
+               "required": true,
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "type": "object",
+                        "required": [
+                           "nim"
+                        ],
+                        "properties": {
+                           "nim": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 50
+                           }
+                        },
+                        "additionalProperties": false
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "periode_berjalan": {
+                                 "type": "object",
+                                 "properties": {
+                                    "kode": {
+                                       "type": "string"
+                                    },
+                                    "nama": {
+                                       "type": "string"
+                                    }
+                                 }
+                              },
+                              "periode_sebelumnya": {
+                                 "type": "object",
+                                 "properties": {
+                                    "kode": {
+                                       "type": "string"
+                                    },
+                                    "nama": {
+                                       "type": "string"
+                                    }
+                                 }
+                              },
+                              "mahasiswa": {
+                                 "type": "object",
+                                 "properties": {
+                                    "nim": {
+                                       "type": "string"
+                                    },
+                                    "nama": {
+                                       "type": "string"
+                                    },
+                                    "prodi": {
+                                       "type": "object",
+                                       "properties": {
+                                          "kode_pddikti": {
+                                             "type": "string"
+                                          },
+                                          "nama": {
+                                             "type": "string"
+                                          }
+                                       }
+                                    },
+                                    "fakultas": {
+                                       "type": "object",
+                                       "properties": {
+                                          "id": {
+                                             "type": "string"
+                                          },
+                                          "singkatan": {
+                                             "type": "string"
+                                          },
+                                          "nama": {
+                                             "type": "string"
+                                          }
+                                       }
+                                    },
+                                    "status": {
+                                       "type": "string",
+                                       "enum": [
+                                          "aktif",
+                                          "cuti",
+                                          "nonaktif",
+                                          "lulus"
+                                       ]
+                                    },
+                                    "akm_terakhir": {
+                                       "type": "object",
+                                       "properties": {
+                                          "periode": {
+                                             "type": "object",
+                                             "properties": {
+                                                "kode": {
+                                                   "type": "string"
+                                                },
+                                                "nama": {
+                                                   "type": "string"
+                                                }
+                                             }
+                                          },
+                                          "semester": {
+                                             "type": "integer"
+                                          }
+                                       },
+                                       "nullable": true
+                                    },
+                                    "akm_dua_periode": {
+                                       "type": "array",
+                                       "items": {
+                                          "type": "object",
+                                          "properties": {
+                                             "periode": {
+                                                "type": "object",
+                                                "properties": {
+                                                   "kode": {
+                                                      "type": "string"
+                                                   },
+                                                   "nama": {
+                                                      "type": "string"
+                                                   }
+                                                }
+                                             },
+                                             "semester": {
+                                                "type": "integer"
+                                             },
+                                             "status": {
+                                                "type": "string",
+                                                "enum": [
+                                                   "aktif",
+                                                   "cuti",
+                                                   "nonaktif"
+                                                ]
+                                             }
+                                          }
+                                       }
+                                    },
+                                    "tempat_lahir": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "tanggal_lahir": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "kebangsaan": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "alamat": {
+                                       "type": "string",
+                                       "nullable": true
+                                    },
+                                    "judul_tugas_akhir": {
+                                       "type": "string",
+                                       "nullable": true
+                                    }
+                                 },
+                                 "nullable": true
+                              }
+                           }
+                        }
+                     }
+                  }
+               },
+               "503": {
+                  "description": "Default Response",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "success": {
+                                 "type": "boolean"
+                              },
+                              "message": {
+                                 "type": "string"
+                              },
+                              "errors": {
+                                 "type": "array",
+                                 "items": {
+                                    "type": "object",
+                                    "properties": {
+                                       "field": {
+                                          "type": "string"
+                                       },
+                                       "message": {
+                                          "type": "string"
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      }
+   },
+   "security": [
+      {
+         "apiKey": []
+      }
+   ]
+}

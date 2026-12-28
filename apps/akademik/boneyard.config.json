@@ -1,0 +1,38 @@
+{
+   "breakpoints": [
+      375,
+      768,
+      1280
+   ],
+   "out": "./src/bones",
+   "wait": 800,
+   "color": "#e5e5e5",
+   "darkColor": "#2a2a2a",
+   "animate": "shimmer",
+   "shimmerColor": "#ebebeb",
+   "darkShimmerColor": "#333333",
+   "speed": "2s",
+   "shimmerAngle": 110,
+   "stagger": 80,
+   "transition": 300,
+   "resolveEnvVars": true,
+   "routes": [
+      "/akademik"
+   ],
+   "auth": {
+      "provider": "keycloak",
+      "config": {
+         "url": "https://iam.ar-raniry.ac.id",
+         "realm": "uinar",
+         "clientId": "siakad"
+      },
+      "options": {
+         "onLoad": "login-required",
+         "pkceMethod": "S256",
+         "checkLoginIframe": false,
+         "tokenExpiredHandler": "auto-refresh"
+      },
+      "bypassEnv": "VITE_BYPASS_AUTH"
+   },
+   "select": "viewport"
+}
