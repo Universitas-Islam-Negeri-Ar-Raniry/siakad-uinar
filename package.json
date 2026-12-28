@@ -47,6 +47,7 @@
       "akademik": "bun run --parallel dev:akademik dev:akademik:service",
       "administrasi": "bun run --parallel dev:administrasi dev:administrasi:service",
       "dashboard-dan-pelaporan": "bun run --parallel dev:dashboard-dan-pelaporan dev:dashboard-dan-pelaporan:service",
+      "mahasiswa": "bun run --parallel dev:mahasiswa dev:mahasiswa:service",
       "dev:landing": "cd apps/landing-page && bun dev --open",
       "dev:akademik": "cd apps/akademik && bun dev --open",
       "dev:administrasi": "cd apps/administrasi && bun dev --open",
