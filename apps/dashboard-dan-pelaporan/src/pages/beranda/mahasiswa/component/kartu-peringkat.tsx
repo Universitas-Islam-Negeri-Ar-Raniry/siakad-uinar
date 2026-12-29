@@ -2,9 +2,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ArrowUpDown, FileText } from "lucide-react";
 import { useState } from "react";
 import Arah from "../../component/arah";
-import { formatDesimal } from "../../utils";
-import { persenPerubahan, urutkan, type Arah as ArahUrut } from "../utils";
-import KartuBagian from "./kartu-bagian";
+import KartuBagian from "../../component/kartu-bagian";
+import { formatDesimal, persenPerubahan, urutkan, type Arah as ArahUrut } from "../../utils";
 
 type Props = {
    judul: string;

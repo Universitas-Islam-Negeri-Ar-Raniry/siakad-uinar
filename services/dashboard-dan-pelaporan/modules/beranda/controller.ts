@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { Lingkup } from "./repository";
-import { getDashboardService, getDetailMahasiswaService, getFilterOptionsService } from "./service";
+import { getDashboardService, getDetailMahasiswaService, getDetailPerkuliahanService, getFilterOptionsService } from "./service";
 
 const responseBeranda = {
    type: "object",
@@ -43,6 +43,12 @@ export const berandaController: FastifyPluginAsync = async (fastify) => {
 
    fastify.get<{ Querystring: Lingkup }>("/mahasiswa", { schema: schemaLingkup }, async (request, reply) => {
       const data = await getDetailMahasiswaService(prisma, request.query);
+      if (!data) return reply.status(404).send(PERIODE_TIDAK_ADA);
+      return { success: true, data };
+   });
+
+   fastify.get<{ Querystring: Lingkup }>("/perkuliahan", { schema: schemaLingkup }, async (request, reply) => {
+      const data = await getDetailPerkuliahanService(prisma, request.query);
       if (!data) return reply.status(404).send(PERIODE_TIDAK_ADA);
       return { success: true, data };
    });

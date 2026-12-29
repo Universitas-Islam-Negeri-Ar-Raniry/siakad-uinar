@@ -30,29 +30,6 @@ export type DetailMahasiswa = {
    prestasi: ProdiPrestasi[];
 };
 
-/** Perubahan dalam persen, dua desimal. Dari nol ke suatu nilai dihitung naik 100%. */
-export function persenPerubahan(nilai: number | null, lalu: number | null) {
-   if (nilai === null || lalu === null) return null;
-   if (lalu === 0) return nilai === 0 ? 0 : 100;
-   return Math.round(((nilai - lalu) / lalu) * 10_000) / 100;
-}
-
-export type Arah = "naik" | "turun";
-
-type Nilai = string | number | null;
-
-/** Nilai kosong selalu di akhir; nilai yang sama diurutkan menurut nama. */
-export function urutkan<T extends { nama: string }>(baris: T[], ambil: (item: T) => Nilai, arah: Arah): T[] {
-   const tanda = arah === "naik" ? 1 : -1;
-
-   return [...baris].sort((a, b) => {
-      const [x, y] = [ambil(a), ambil(b)];
-      if (x === null || y === null) return Number(x === null) - Number(y === null) || a.nama.localeCompare(b.nama);
-      const beda = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
-      return beda * tanda || a.nama.localeCompare(b.nama);
-   });
-}
-
 /** Langkah sumbu bulat (1, 2, 5, 10, 20, …) agar garis kisi paling banyak sepuluh; nilai sampai 100 memakai kelipatan 10. */
 export function langkahSumbu(terbesar: number) {
    for (let pangkat = 1; ; pangkat *= 10) {

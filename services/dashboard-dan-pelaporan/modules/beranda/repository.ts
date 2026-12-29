@@ -205,12 +205,13 @@ export const getLulusan = (prisma: PrismaClient, lingkup: Lingkup) => {
    });
 };
 
-/** Sesi yang masuk realisasi pembelajaran; DIGANTI tidak dihitung. Prodi mengikuti kelasnya. */
+/** Sesi yang masuk realisasi pembelajaran; DIGANTI tidak dihitung. */
+export const sesiAktifWhere = ({ id_periode }: Lingkup) =>
+   ({ id_periode, status_jadwal: { in: ["TERJADWAL", "DIMULAI", "SELESAI"] } }) satisfies Prisma.kelas_kuliah_jadwalWhereInput;
+
+/** Prodi mengikuti kelasnya. */
 export async function getPembelajaran(prisma: PrismaClient, lingkup: Lingkup) {
-   const sesi = {
-      id_periode: lingkup.id_periode,
-      status_jadwal: { in: ["TERJADWAL", "DIMULAI", "SELESAI"] },
-   } satisfies Prisma.kelas_kuliah_jadwalWhereInput;
+   const sesi = sesiAktifWhere(lingkup);
    const kelasWhere: Prisma.kelas_kuliahWhereInput = { program_studi: prodiWhere(lingkup) };
 
    const [jumlah, kelas] = await Promise.all([
