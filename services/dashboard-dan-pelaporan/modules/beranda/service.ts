@@ -1,10 +1,22 @@
 import type { PrismaClient } from "../../../../generated/prisma/client";
-import { hariIniWib, rasio, ringkasAkreditasi, ringkasLulusan, statusPeriode } from "./hitung";
+import {
+   hariIniWib,
+   rasio,
+   ringkasAkreditasi,
+   ringkasKehadiran,
+   ringkasLulusan,
+   ringkasMahasiswaPerProdi,
+   ringkasPembelajaran,
+   statusPeriode,
+} from "./hitung";
 import {
    getAkreditasi,
    getFilterOptions,
+   getKehadiran,
    getLulusan,
    getMahasiswa,
+   getMahasiswaPerProdi,
+   getPembelajaran,
    getPenerimaan,
    getPengajaran,
    getPeriode,
@@ -34,16 +46,19 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
    const periode = await getPeriode(prisma, lingkup.id_periode);
    if (!periode) return null;
 
-   const [mahasiswa, akreditasi, penerimaan, pengajaran, lulusan] = await Promise.all([
+   const hariIni = hariIniWib();
+   const [mahasiswa, mahasiswaPerProdi, akreditasi, penerimaan, pengajaran, lulusan, pembelajaran, kehadiran] = await Promise.all([
       getMahasiswa(prisma, lingkup),
+      getMahasiswaPerProdi(prisma, lingkup),
       getAkreditasi(prisma, lingkup),
       getPenerimaan(prisma, lingkup),
       getPengajaran(prisma, lingkup),
       getLulusan(prisma, lingkup),
+      getPembelajaran(prisma, lingkup),
+      getKehadiran(prisma, lingkup, hariIni),
    ]);
    const penerimaanTerakhir = penerimaan.pendaftar === 0 ? await getPeriodePenerimaanTerakhir(prisma, lingkup) : null;
 
-   const hariIni = hariIniWib();
    const namaStatus = new Map(mahasiswa.namaStatus.map(({ id, nama }) => [id, nama]));
    const namaKeluar = new Map(mahasiswa.namaKeluar.map(({ id, nama }) => [id, nama]));
    const status = mahasiswa.status.map(({ id_status_mahasiswa: id, _count }) => ({
@@ -61,10 +76,11 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
          aktif,
          status,
          rerata_ips: mahasiswa.ips._avg.ips === null ? null : Number(mahasiswa.ips._avg.ips),
-         aktif_tanpa_ips: aktif - mahasiswa.ips._count._all,
+         tanpa_status: mahasiswa.tanpaStatus,
          keluar: mahasiswa.keluar
             .map(({ id_jenis_keluar: id, _count }) => ({ id, nama: namaKeluar.get(id) ?? id, jumlah: _count._all }))
             .sort((a, b) => b.jumlah - a.jumlah),
+         per_prodi: ringkasMahasiswaPerProdi(mahasiswaPerProdi.prodi, mahasiswaPerProdi.jumlah),
       },
       akreditasi: {
          perguruan_tinggi: perguruanTinggi && {
@@ -79,5 +95,7 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
       },
       dosen: { ...pengajaran, rasio_mahasiswa: aktif > 0 ? rasio(aktif, pengajaran.dosen) : null },
       lulusan: ringkasLulusan(lulusan, lingkup.id_periode),
+      pembelajaran: ringkasPembelajaran(pembelajaran.jumlah, pembelajaran.kelas),
+      kehadiran: ringkasKehadiran(kehadiran),
    };
 }

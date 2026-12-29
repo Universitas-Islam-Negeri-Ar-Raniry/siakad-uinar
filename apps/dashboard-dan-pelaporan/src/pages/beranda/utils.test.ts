@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { filterDariUrl, formatPersen, susunPeringatan, type Dashboard, type OpsiFilter } from "./utils";
+import {
+   filterDariUrl,
+   formatPersen,
+   levelPerguruanTinggi,
+   susunPeringatan,
+   susunTingkatAkreditasi,
+   tingkatCapaian,
+   urutkanStatus,
+   type Dashboard,
+   type OpsiFilter,
+} from "./utils";
 
 const opsi: OpsiFilter = {
    periode: [
@@ -34,6 +44,56 @@ describe("formatPersen", () => {
       expect(formatPersen(1, 2)).toBe("50%");
       expect(formatPersen(0, 5)).toBe("0%");
       expect(formatPersen(9999, 10000)).toBe(">99,9%");
+   });
+});
+
+describe("urutkanStatus", () => {
+   test("urutan tetap, status yang tidak dikenal di akhir", () => {
+      expect(urutkanStatus([{ id: "X" }, { id: "C" }, { id: "N" }, { id: "A" }]).map((item) => item.id)).toEqual(["A", "N", "C", "X"]);
+   });
+});
+
+describe("tingkatCapaian", () => {
+   test("batas 75% dan 85%, mengikuti angka yang tampil", () => {
+      expect(tingkatCapaian(85, 100)).toBe("baik");
+      expect(tingkatCapaian(849, 1000)).toBe("cukup");
+      expect(tingkatCapaian(75, 100)).toBe("cukup");
+      expect(tingkatCapaian(7496, 10000)).toBe("cukup");
+      expect(tingkatCapaian(749, 1000)).toBe("rendah");
+   });
+});
+
+describe("levelPerguruanTinggi", () => {
+   test("mengikuti peringkat, dan 0 bila belum diisi atau sudah lewat", () => {
+      const level = (peringkat: string | null, tanggal_berakhir: string | null) =>
+         levelPerguruanTinggi({ peringkat, tanggal_berakhir }, "2026-12-28");
+
+      expect(level("Unggul", "2028-10-24")).toBe(3);
+      expect(level("Baik Sekali", "2026-12-28")).toBe(2);
+      expect(level("Baik", null)).toBe(1);
+      expect(level("Unggul", "2026-12-27")).toBe(0);
+      expect(level(null, null)).toBe(0);
+      expect(levelPerguruanTinggi(null, "2026-12-28")).toBe(0);
+   });
+});
+
+describe("susunTingkatAkreditasi", () => {
+   test("peringkat baku selalu tampil, peringkat lama dan yang belum diisi hanya bila ada", () => {
+      const dasar = { perguruan_tinggi: null, berakhir: [], segera_berakhir: [], per_prodi: [] };
+      const per_peringkat = [
+         { peringkat: "Unggul", jumlah: 17 },
+         { peringkat: "B", jumlah: 2 },
+      ];
+
+      expect(susunTingkatAkreditasi({ ...dasar, total: 61, per_peringkat, kedaluwarsa: 16, belum_diisi: 26 })).toEqual([
+         { nama: "Unggul", jumlah: 17, level: 3 },
+         { nama: "Baik Sekali", jumlah: 0, level: 2 },
+         { nama: "Baik", jumlah: 0, level: 1 },
+         { nama: "B (peringkat lama)", jumlah: 2, level: 2 },
+         { nama: "Kedaluwarsa", jumlah: 16, level: 0 },
+         { nama: "Belum diisi", jumlah: 26, level: 0 },
+      ]);
+      expect(susunTingkatAkreditasi({ ...dasar, total: 0, per_peringkat: [], kedaluwarsa: 0, belum_diisi: 0 })).toHaveLength(4);
    });
 });
 

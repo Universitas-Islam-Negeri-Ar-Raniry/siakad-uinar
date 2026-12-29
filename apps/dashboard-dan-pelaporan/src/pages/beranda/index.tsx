@@ -1,29 +1,56 @@
 import { GagalMemuat } from "@/components/gagal-memuat";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApiQuery } from "@/hooks/use-api-query";
 import { cn } from "@/lib/utils";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Skeleton } from "boneyard-js/react";
-import { motion, useReducedMotion } from "framer-motion";
 import { RefreshCw } from "lucide-react";
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import DaftarPeringatan from "./component/daftar-peringatan";
 import FilterDashboard from "./component/filter-dashboard";
-import KartuAkreditasi from "./component/kartu-akreditasi";
-import KartuDosen from "./component/kartu-dosen";
-import KartuLulusan from "./component/kartu-lulusan";
-import KartuMahasiswa from "./component/kartu-mahasiswa";
-import KartuPenerimaan from "./component/kartu-penerimaan";
-import { endpoint, filterDariUrl, paramsDashboard, susunPeringatan, type Dashboard, type OpsiFilter } from "./utils";
+import IsiAkreditasi from "./component/isi-akreditasi";
+import IsiKehadiran from "./component/isi-kehadiran";
+import IsiMahasiswa from "./component/isi-mahasiswa";
+import IsiPembelajaran from "./component/isi-pembelajaran";
+import IsiPelaporan from "./component/isi-pelaporan";
+import { PELAPORAN_CONTOH } from "./component/pelaporan-contoh";
+import { endpoint, filterDariUrl, paramsDashboard, type Dashboard, type OpsiFilter } from "./utils";
 
 const jam = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
 
+/** Sketsa layout sementara: card masih kosong, `null` berarti judulnya belum ditentukan. */
+const BARIS: { kolom: string; judul: string | null; isi?: (data: Dashboard) => ReactNode }[][] = [
+   [
+      { kolom: "col-12 col-lg-6", judul: "Mahasiswa", isi: (data) => <IsiMahasiswa data={data.mahasiswa} periode={data.periode.nama} /> },
+      {
+         kolom: "col-12 col-lg-3",
+         judul: "Rerata Aktivitas Pembelajaran",
+         isi: (data) => <IsiPembelajaran data={data.pembelajaran} periode={data.periode.nama} />,
+      },
+      {
+         kolom: "col-12 col-lg-3",
+         judul: "Rerata Kehadiran Mahasiswa",
+         isi: (data) => <IsiKehadiran data={data.kehadiran} periode={data.periode.nama} />,
+      },
+   ],
+   [
+      { kolom: "col-12 col-lg-6", judul: "Pelaporan PDDikti", isi: () => <IsiPelaporan data={PELAPORAN_CONTOH} /> },
+      { kolom: "col-12 col-lg-6", judul: "Akreditasi PT", isi: (data) => <IsiAkreditasi data={data.akreditasi} /> },
+   ],
+   [
+      { kolom: "col-12 col-lg-6", judul: null },
+      { kolom: "col-12 col-lg-6", judul: null },
+   ],
+   [{ kolom: "col-12", judul: null }],
+];
+
 export default function Page() {
-   const reduceMotion = useReducedMotion();
    const [params, setParams] = useSearchParams();
 
    const queryOpsi = useApiQuery<{ data: OpsiFilter }>({ url: `${endpoint}/filter-options`, options: { enabled: true } });
    const opsi = queryOpsi.data?.data;
+
    const filter = opsi ? filterDariUrl(params, opsi) : { id_periode: null, unit: null };
 
    const query = useApiQuery<{ data: Dashboard }>({
@@ -49,14 +76,9 @@ export default function Page() {
    return (
       <Skeleton loading={queryOpsi.isLoading || query.isLoading} name="beranda_dashboard" select="viewport" stagger={false}>
          {opsi && (
-            <motion.div
-               initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-               animate={{ opacity: 1, y: 0 }}
-               transition={{ duration: 0.2 }}
-               className="flex flex-col gap-4"
-            >
-               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="flex items-center justify-between gap-3 lg:justify-start">
+            <div className="flex flex-col gap-4">
+               <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                  <div className="flex items-center justify-between gap-3 xl:justify-start">
                      <h1 className="text-xl font-semibold">Dashboard Pimpinan</h1>
                      {data && (
                         <div className="text-muted-foreground flex items-center gap-1 text-xs">
@@ -84,22 +106,25 @@ export default function Page() {
                      className={cn("flex flex-col gap-4 transition-opacity", query.isPlaceholderData && "opacity-50")}
                      aria-busy={query.isFetching}
                   >
-                     <DaftarPeringatan daftar={susunPeringatan(data)} />
-                     <div className="grid gap-4 lg:grid-cols-3">
-                        <KartuMahasiswa data={data.mahasiswa} periode={data.periode.nama} className="lg:col-span-2" />
-                        <KartuAkreditasi data={data.akreditasi} />
-                        <KartuPenerimaan
-                           data={data.penerimaan}
-                           periode={data.periode.nama}
-                           onPilihPeriode={(idPeriode) => ubahFilter("periode", String(idPeriode))}
-                           className="lg:col-span-2"
-                        />
-                        <KartuDosen data={data.dosen} />
-                     </div>
-                     <KartuLulusan data={data.lulusan} periode={data.periode.nama} />
+                     {BARIS.map((card, i) => (
+                        <section key={i} className="row md:gap-y-4" aria-label={`Baris ${i + 1}`}>
+                           {card.map(({ kolom, judul, isi }, j) => (
+                              <div key={j} className={kolom}>
+                                 <Card className="h-full min-h-40">
+                                    <CardHeader>
+                                       <CardTitle className={judul ? undefined : "text-muted-foreground font-normal"}>
+                                          <h2>{judul ?? `Baris ${i + 1}, card ${j + 1}`}</h2>
+                                       </CardTitle>
+                                    </CardHeader>
+                                    {isi && <CardContent className="flex flex-1 flex-col">{isi(data)}</CardContent>}
+                                 </Card>
+                              </div>
+                           ))}
+                        </section>
+                     ))}
                   </div>
                )}
-            </motion.div>
+            </div>
          )}
       </Skeleton>
    );
