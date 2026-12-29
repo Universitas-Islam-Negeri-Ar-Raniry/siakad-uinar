@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { Lingkup } from "./repository";
-import { getDashboardService, getFilterOptionsService } from "./service";
+import { getDashboardService, getDetailMahasiswaService, getFilterOptionsService } from "./service";
 
 const responseBeranda = {
    type: "object",
@@ -11,6 +11,22 @@ const responseBeranda = {
    },
 } as const;
 
+const schemaLingkup = {
+   tags: ["Beranda"],
+   querystring: {
+      type: "object",
+      required: ["id_periode"],
+      properties: {
+         id_periode: { type: "integer", minimum: 10000, maximum: 99999 },
+         id_fakultas: { type: "string", format: "uuid" },
+         id_program_studi: { type: "string", format: "uuid" },
+      },
+   },
+   response: { 200: responseBeranda },
+} as const;
+
+const PERIODE_TIDAK_ADA = { success: false, message: "Periode tidak ditemukan" };
+
 export const berandaController: FastifyPluginAsync = async (fastify) => {
    const { prisma } = fastify;
 
@@ -19,27 +35,15 @@ export const berandaController: FastifyPluginAsync = async (fastify) => {
       data: await getFilterOptionsService(prisma),
    }));
 
-   fastify.get<{ Querystring: Lingkup }>(
-      "",
-      {
-         schema: {
-            tags: ["Beranda"],
-            querystring: {
-               type: "object",
-               required: ["id_periode"],
-               properties: {
-                  id_periode: { type: "integer", minimum: 10000, maximum: 99999 },
-                  id_fakultas: { type: "string", format: "uuid" },
-                  id_program_studi: { type: "string", format: "uuid" },
-               },
-            },
-            response: { 200: responseBeranda },
-         },
-      },
-      async (request, reply) => {
-         const data = await getDashboardService(prisma, request.query);
-         if (!data) return reply.status(404).send({ success: false, message: "Periode tidak ditemukan" });
-         return { success: true, data };
-      },
-   );
+   fastify.get<{ Querystring: Lingkup }>("", { schema: schemaLingkup }, async (request, reply) => {
+      const data = await getDashboardService(prisma, request.query);
+      if (!data) return reply.status(404).send(PERIODE_TIDAK_ADA);
+      return { success: true, data };
+   });
+
+   fastify.get<{ Querystring: Lingkup }>("/mahasiswa", { schema: schemaLingkup }, async (request, reply) => {
+      const data = await getDetailMahasiswaService(prisma, request.query);
+      if (!data) return reply.status(404).send(PERIODE_TIDAK_ADA);
+      return { success: true, data };
+   });
 };

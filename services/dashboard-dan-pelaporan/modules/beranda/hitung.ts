@@ -226,29 +226,6 @@ export function ringkasPembelajaran(jumlah: SesiKelas[], kelas: KelasProdi[]) {
 }
 
 type ProdiJenjang = { id: string; nama: string; tingkat_pend: { jenjang: string } };
-type JumlahStatus = { id_status: string; prodi: { id_prodi: string; _count: { _all: number } }[] };
-
-/** Prodi tanpa mahasiswa pada periode itu tidak dicantumkan. Diurutkan dari mahasiswa terbanyak. */
-export function ringkasMahasiswaPerProdi(daftarProdi: ProdiJenjang[], jumlah: JumlahStatus[]) {
-   const perProdi = new Map(
-      daftarProdi.map(({ id, nama, tingkat_pend }) => [
-         id,
-         { id, nama: `${tingkat_pend.jenjang} ${nama}`, total: 0, status: {} as Record<string, number> },
-      ]),
-   );
-
-   for (const { id_status, prodi } of jumlah) {
-      for (const { id_prodi, _count } of prodi) {
-         const isi = perProdi.get(id_prodi);
-         if (!isi) continue;
-         isi.status[id_status] = _count._all;
-         isi.total += _count._all;
-      }
-   }
-
-   return [...perProdi.values()].filter(({ total }) => total > 0).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
-}
-
 type PeminatProdi = { id_program_studi: string; _count: { _all: number } };
 
 /** Prodi tanpa peminat tidak dicantumkan. Diurutkan dari peminat terbanyak. */

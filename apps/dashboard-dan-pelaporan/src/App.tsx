@@ -58,7 +58,7 @@ function App() {
       <TooltipProvider>
          <SidebarProvider>
             <AppSidebar />
-            <SidebarInset>
+            <SidebarInset className="min-w-0">
                <BoneSuspense name="header" select="viewport">
                   <Header breadcrumbTrail={breadcrumbTrail} />
                </BoneSuspense>

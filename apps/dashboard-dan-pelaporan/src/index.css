@@ -84,6 +84,11 @@
   --kategori-4: #f2a600;
   --kategori-5: #ee7fac;
   --kategori-6: #008a17;
+  --mutasi-1: #2563eb;
+  --mutasi-2: #f47230;
+  --mutasi-3: #22b8e0;
+  --mutasi-4: #f2a600;
+  --mutasi-5: #0b5394;
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -125,6 +130,11 @@
   --kategori-4: #d28e05;
   --kategori-5: #e24d8b;
   --kategori-6: #0aac23;
+  --mutasi-1: #2f6fe0;
+  --mutasi-2: #e76624;
+  --mutasi-3: #12a5c6;
+  --mutasi-4: #c98a05;
+  --mutasi-5: #8a7bf0;
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);

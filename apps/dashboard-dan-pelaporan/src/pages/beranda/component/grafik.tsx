@@ -33,6 +33,7 @@ export default function Grafik({ jenis, series, kategori, label, tinggi, formatN
                   toolbar: { show: false },
                   zoom: { enabled: false },
                   animations: { enabled: !window.matchMedia("(prefers-reduced-motion: reduce)").matches },
+                  ...options?.chart,
                },
                xaxis: {
                   categories: kategori,

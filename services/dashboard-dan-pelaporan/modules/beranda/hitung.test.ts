@@ -7,7 +7,6 @@ import {
    ringkasKehadiran,
    ringkasLulusan,
    ringkasLulusanTahunan,
-   ringkasMahasiswaPerProdi,
    ringkasPembelajaran,
    statusPeriode,
    urutkanPeminatProdi,
@@ -237,25 +236,6 @@ describe("ringkasPembelajaran", () => {
 
    test("tanpa sesi", () => {
       expect(ringkasPembelajaran([], [])).toEqual({ terlaksana: 0, sesi: 0, per_prodi: [] });
-   });
-});
-
-describe("ringkasMahasiswaPerProdi", () => {
-   const prodi = (id: string) => ({ id, nama: id, tingkat_pend: { jenjang: "S1" } });
-   const isi = (id_prodi: string, jumlah: number) => ({ id_prodi, _count: { _all: jumlah } });
-
-   test("status digabung per prodi, terbanyak lebih dulu, prodi tanpa mahasiswa dilewati", () => {
-      const hasil = ringkasMahasiswaPerProdi(
-         [prodi("A"), prodi("B"), prodi("Kosong")],
-         [
-            { id_status: "A", prodi: [isi("A", 5), isi("B", 8)] },
-            { id_status: "N", prodi: [isi("A", 2)] },
-         ],
-      );
-      expect(hasil).toEqual([
-         { id: "B", nama: "S1 B", total: 8, status: { A: 8 } },
-         { id: "A", nama: "S1 A", total: 7, status: { A: 5, N: 2 } },
-      ]);
    });
 });
 

@@ -7,7 +7,6 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { Skeleton } from "boneyard-js/react";
 import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
 import FilterDashboard from "./component/filter-dashboard";
 import IsiAkreditasi from "./component/isi-akreditasi";
 import IsiKehadiran from "./component/isi-kehadiran";
@@ -19,7 +18,8 @@ import IsiPelaporan from "./component/isi-pelaporan";
 import IsiPenerimaan from "./component/isi-penerimaan";
 import { keuanganContoh } from "./component/keuangan-contoh";
 import { PELAPORAN_CONTOH } from "./component/pelaporan-contoh";
-import { endpoint, filterDariUrl, paramsDashboard, ringkasPeriode, type Dashboard, type OpsiFilter } from "./utils";
+import { useFilterDashboard } from "./use-filter-dashboard";
+import { endpoint, paramsDashboard, ringkasPeriode, type Dashboard } from "./utils";
 
 const jam = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
 
@@ -39,7 +39,7 @@ const KARTU_BARU = "rounded-xl shadow-sm ring-foreground/10 [&_h2]:font-semibold
 
 const BARIS: KartuBaris[][] = [
    [
-      { kolom: "col-12 col-lg-6", judul: "Mahasiswa", isi: (data) => <IsiMahasiswa data={data.mahasiswa} periode={data.periode.nama} /> },
+      { kolom: "col-12 col-lg-6", judul: "Mahasiswa", isi: (data) => <IsiMahasiswa data={data.mahasiswa} /> },
       {
          kolom: "col-12 col-lg-3",
          judul: "Rerata Aktivitas Pembelajaran",
@@ -75,12 +75,7 @@ const BARIS: KartuBaris[][] = [
 ];
 
 export default function Page() {
-   const [params, setParams] = useSearchParams();
-
-   const queryOpsi = useApiQuery<{ data: OpsiFilter }>({ url: `${endpoint}/filter-options`, options: { enabled: true } });
-   const opsi = queryOpsi.data?.data;
-
-   const filter = opsi ? filterDariUrl(params, opsi) : { id_periode: null, unit: null };
+   const { queryOpsi, opsi, filter, ubahFilter } = useFilterDashboard();
 
    const query = useApiQuery<{ data: Dashboard }>({
       url: endpoint,
@@ -88,17 +83,6 @@ export default function Page() {
       options: { enabled: filter.id_periode !== null, placeholderData: keepPreviousData },
    });
    const data = query.data?.data;
-
-   const ubahFilter = (kunci: "periode" | "unit", nilai: string | null) =>
-      setParams(
-         (lama) => {
-            const baru = new URLSearchParams(lama);
-            if (nilai) baru.set(kunci, nilai);
-            else baru.delete(kunci);
-            return baru;
-         },
-         { replace: true },
-      );
 
    const pilihPeriode = (idPeriode: number) => ubahFilter("periode", String(idPeriode));
 

@@ -73,5 +73,6 @@ export default function Header({ breadcrumbTrail }: Readonly<HeaderProps>) {
    );
 }
 function pathPartsHas(pathParts: Set<string>) {
+   if (pathParts.has("mahasiswa")) return "Detail Mahasiswa";
    return pathParts.has("detail") ? "Detail" : "Halaman";
 }
