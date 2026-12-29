@@ -6,9 +6,11 @@ import {
    ringkasAkreditasi,
    ringkasKehadiran,
    ringkasLulusan,
+   ringkasLulusanTahunan,
    ringkasMahasiswaPerProdi,
    ringkasPembelajaran,
    statusPeriode,
+   urutkanPeminatProdi,
 } from "./hitung";
 
 describe("hariIniWib", () => {
@@ -102,28 +104,69 @@ describe("ringkasAkreditasi", () => {
 });
 
 describe("ringkasLulusan", () => {
-   const lulus = (jenjang: string, batas: number, masuk: number, ipk: number | null) => ({
+   const lulus = (jenjang: string, batas: number, masuk: number, ipk: number | null, keluar = 20252) => ({
       ipk,
+      id_periode_keluar: keluar,
       riwayat_pendidikan: { id_periode_masuk: masuk, program_studi: { tingkat_pend: { jenjang, masa_studi: batas } } },
    });
 
    test("dihitung per jenjang dengan urutan tetap", () => {
-      const hasil = ringkasLulusan([lulus("S2", 4, 20241, 3.9), lulus("S1", 8, 20221, 3.5), lulus("S1", 8, 20212, 3)], 20252);
+      const hasil = ringkasLulusan([lulus("S2", 4, 20241, 3.9), lulus("S1", 8, 20221, 3.5), lulus("S1", 8, 20212, 3)]);
 
       expect(hasil.jumlah).toBe(3);
       expect(hasil.per_jenjang).toEqual([
-         { jenjang: "S1", jumlah: 2, rerata_ipk: 3.25, rerata_masa_studi: 8.5, batas_masa_studi: 8, tepat_waktu: 1, terhitung: 2 },
-         { jenjang: "S2", jumlah: 1, rerata_ipk: 3.9, rerata_masa_studi: 4, batas_masa_studi: 4, tepat_waktu: 1, terhitung: 1 },
+         {
+            jenjang: "S1",
+            jumlah: 2,
+            rerata_ipk: 3.25,
+            terhitung_ipk: 2,
+            rerata_masa_studi: 8.5,
+            batas_masa_studi: 8,
+            tepat_waktu: 1,
+            terhitung: 2,
+         },
+         {
+            jenjang: "S2",
+            jumlah: 1,
+            rerata_ipk: 3.9,
+            terhitung_ipk: 1,
+            rerata_masa_studi: 4,
+            batas_masa_studi: 4,
+            tepat_waktu: 1,
+            terhitung: 1,
+         },
       ]);
    });
 
    test("IPK kosong dan masa studi di bawah satu semester tidak ikut dirata-rata", () => {
-      const [baris] = ringkasLulusan([lulus("S1", 8, 20261, null)], 20252).per_jenjang;
+      const [baris] = ringkasLulusan([lulus("S1", 8, 20261, null)]).per_jenjang;
       expect(baris).toMatchObject({ jumlah: 1, rerata_ipk: null, rerata_masa_studi: null, tepat_waktu: 0, terhitung: 0 });
    });
 
    test("tanpa lulusan", () => {
-      expect(ringkasLulusan([], 20252)).toEqual({ jumlah: 0, per_jenjang: [] });
+      expect(ringkasLulusan([])).toEqual({ jumlah: 0, per_jenjang: [] });
+   });
+
+   test("tahunan: semua semester satu tahun akademik digabung dan dibandingkan dengan tahun sebelumnya", () => {
+      const jenjang = (nama: string) => ({ tingkat_pend: { jenjang: nama, keterangan: `Ket ${nama}` } });
+      const hasil = ringkasLulusanTahunan(
+         [
+            lulus("S1", 8, 20221, 3, 20251),
+            lulus("S1", 8, 20221, 4, 20252),
+            lulus("S1", 8, 20211, 3.2, 20242),
+            lulus("S1", 8, 20201, 2, 20232),
+         ],
+         [jenjang("S1"), jenjang("D3"), jenjang("S1")],
+         20251,
+      );
+      expect(hasil.tahun).toBe("2025/2026");
+      expect(hasil.jenjang.map(({ jenjang, nama }) => [jenjang, nama])).toEqual([
+         ["D3", "Ket D3"],
+         ["S1", "Ket S1"],
+      ]);
+      expect(hasil.jenjang[0]).toMatchObject({ tahun_ini: null, tahun_lalu: null });
+      expect(hasil.jenjang[1].tahun_ini).toMatchObject({ jumlah: 2, rerata_ipk: 3.5, rerata_masa_studi: 7.5 });
+      expect(hasil.jenjang[1].tahun_lalu).toMatchObject({ jumlah: 1, rerata_ipk: 3.2, rerata_masa_studi: 8 });
    });
 });
 
@@ -212,6 +255,19 @@ describe("ringkasMahasiswaPerProdi", () => {
       expect(hasil).toEqual([
          { id: "B", nama: "S1 B", total: 8, status: { A: 8 } },
          { id: "A", nama: "S1 A", total: 7, status: { A: 5, N: 2 } },
+      ]);
+   });
+});
+
+describe("urutkanPeminatProdi", () => {
+   const pilihan = (id_program_studi: string, jumlah: number) => ({ id_program_studi, _count: { _all: jumlah } });
+   const prodi = (id: string) => ({ id, nama: id, tingkat_pend: { jenjang: "S1" } });
+
+   test("terbanyak lebih dulu, jumlah sama menurut nama, prodi tanpa peminat dilewati", () => {
+      expect(urutkanPeminatProdi([pilihan("D", 5), pilihan("B", 5), pilihan("A", 9)], ["A", "B", "C", "D"].map(prodi))).toEqual([
+         { id: "A", nama: "S1 – A", jumlah: 9 },
+         { id: "B", nama: "S1 – B", jumlah: 5 },
+         { id: "D", nama: "S1 – D", jumlah: 5 },
       ]);
    });
 });

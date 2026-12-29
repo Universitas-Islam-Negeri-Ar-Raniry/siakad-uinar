@@ -3,14 +3,20 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-type Props = { judul: string; ringkasan: string; catatan: string; className?: string; children: ReactNode };
+type Props = {
+   judul: string;
+   ringkasan: string;
+   catatan: string;
+   className?: string;
+   children: ReactNode;
+};
 
 export default function DialogDetail({ judul, ringkasan, catatan, className, children }: Readonly<Props>) {
    return (
       <Dialog>
          <DialogTrigger asChild>
-            <Button variant="link" size="sm" aria-label={`Detail ${judul}`}>
-               Detail
+            <Button variant="link" size="sm" className="text-blue-600 dark:text-blue-400" aria-label={`Lihat Detail ${judul}`}>
+               Lihat Detail
             </Button>
          </DialogTrigger>
          <DialogContent className={cn("sm:max-w-2xl", className)}>

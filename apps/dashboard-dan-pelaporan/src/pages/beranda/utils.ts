@@ -6,7 +6,22 @@ export type OpsiFilter = {
    fakultas: { id: string; nama: string; program_studi: { id: string; nama: string }[] }[];
 };
 
+/** `peminat` belum membayar formulir, `pendaftar` sudah; keduanya tidak tumpang tindih. */
+type TahapPenerimaan = { peminat: number; pendaftar: number; diterima: number; daftar_ulang: number };
+
 type ProdiBerakhir = { nama: string; tanggal: string };
+
+export type LulusanJenjang = {
+   jenjang: string;
+   jumlah: number;
+   rerata_ipk: number | null;
+   terhitung_ipk: number;
+   /** Dalam semester. */
+   rerata_masa_studi: number | null;
+   batas_masa_studi: number;
+   tepat_waktu: number;
+   terhitung: number;
+};
 
 export type Dashboard = {
    periode: { id_periode: number; nama: string; status: "belum_mulai" | "berjalan" | "selesai" };
@@ -38,25 +53,26 @@ export type Dashboard = {
          kondisi: "kedaluwarsa" | "segera_berakhir" | "belum_diisi" | "berlaku";
       }[];
    };
-   penerimaan: {
-      pendaftar: number;
-      diterima: number;
-      daftar_ulang: number;
+   /** Diterima bagian dari pendaftar, daftar ulang bagian dari diterima. */
+   penerimaan: TahapPenerimaan & {
       nim: number;
+      /** Semester yang sama tahun lalu; null bila periodenya tidak ada. */
+      pembanding: (TahapPenerimaan & { nama: string }) | null;
+      /** Calon mahasiswa, sudah atau belum membayar, menurut pilihan pertama; terbanyak lebih dulu. */
+      per_prodi: { id: string; nama: string; jumlah: number }[];
+      /** Hanya diisi bila periode terpilih tidak punya calon mahasiswa. */
       periode_terakhir: { id_periode: number; nama: string } | null;
    };
    dosen: { dosen: number; kelas: number; rasio_mahasiswa: number | null };
    lulusan: {
       jumlah: number;
-      per_jenjang: {
-         jenjang: string;
-         jumlah: number;
-         rerata_ipk: number | null;
-         rerata_masa_studi: number | null;
-         batas_masa_studi: number;
-         tepat_waktu: number;
-         terhitung: number;
-      }[];
+      per_jenjang: LulusanJenjang[];
+   };
+   lulusan_tahunan: {
+      /** Tahun akademik, misalnya 2026/2027. */
+      tahun: string;
+      /** Semua jenjang yang punya prodi; null berarti tidak ada lulusan pada tahun itu. */
+      jenjang: { jenjang: string; nama: string; tahun_ini: LulusanJenjang | null; tahun_lalu: LulusanJenjang | null }[];
    };
    pembelajaran: {
       terlaksana: number;
@@ -102,6 +118,14 @@ export const formatAngka = (nilai: number) => angka.format(nilai);
 export const formatDesimal = (nilai: number | null, digit = 2) =>
    nilai === null ? "—" : new Intl.NumberFormat("id-ID", { minimumFractionDigits: digit, maximumFractionDigits: digit }).format(nilai);
 
+/** Dibulatkan satu desimal: 8,6 semester menjadi 4,3 tahun. */
+export const semesterKeTahun = (semester: number | null) => (semester === null ? null : Math.round(semester * 5) / 10);
+
+export function formatTahun(semester: number | null) {
+   const tahun = semesterKeTahun(semester);
+   return tahun === null ? "—" : angka.format(tahun);
+}
+
 export function formatPersen(jumlah: number, total: number) {
    if (total <= 0) return "—";
    const nilai = (jumlah / total) * 100;
@@ -109,6 +133,26 @@ export function formatPersen(jumlah: number, total: number) {
    if (nilai < 100 && nilai > 99.9) return ">99,9%";
    return `${persen.format(nilai)}%`;
 }
+
+const rupiahRingkas = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
+
+/** Contoh: Rp 92,4 M (miliar). */
+export const formatRupiahRingkas = (nilai: number) => `Rp ${rupiahRingkas.format(nilai)}`;
+
+/** Sumbu dari 0 sampai kelipatan `langkah` terdekat di atas nilai terbesar. */
+export function skalaSumbu(nilai: number[], langkah: number) {
+   const jumlahLangkah = Math.max(1, Math.ceil(Math.max(0, ...nilai) / langkah));
+   return { min: 0, max: jumlahLangkah * langkah, tickAmount: jumlahLangkah };
+}
+
+/** Pembagi semua persentase penerimaan. */
+export const totalCalon = ({ peminat, pendaftar }: Pick<TahapPenerimaan, "peminat" | "pendaftar">) => peminat + pendaftar;
+
+/** "2026/2027 Ganjil" menjadi "2026 Ganjil". */
+export const ringkasPeriode = (nama: string) => nama.replace(/^(\d{4})\/\d{4}/, "$1");
+
+/** Persentase bulat terhadap nilai sebelumnya; null bila tidak ada pembanding. */
+export const hitungPerubahan = (nilai: number, lalu: number) => (lalu > 0 ? Math.round(((nilai - lalu) / lalu) * 100) : null);
 
 const URUTAN_STATUS = ["A", "N", "U", "C", "M", "G"];
 

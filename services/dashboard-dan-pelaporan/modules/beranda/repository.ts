@@ -33,7 +33,10 @@ export async function getFilterOptions(prisma: PrismaClient) {
    ]);
    const periode = new Map([...periodeKuliah, ...periodePenerimaan].map((item) => [Number(item.id_periode), item]));
 
-   return { periode: [...periode.values()].sort((a, b) => Number(b.id_periode) - Number(a.id_periode)), fakultas };
+   return {
+      periode: [...periode.values()].sort((a, b) => Number(b.id_periode) - Number(a.id_periode)),
+      fakultas,
+   };
 }
 
 export const getPeriode = (prisma: PrismaClient, id_periode: number) =>
@@ -85,7 +88,7 @@ export async function getMahasiswaPerProdi(prisma: PrismaClient, lingkup: Lingku
       prisma.status_mahasiswa.findMany({ select: { id: true } }),
       prisma.program_studi.findMany({
          where: prodiWhere(lingkup),
-         select: { id: true, nama: true, tingkat_pend: { select: { jenjang: true } } },
+         select: { id: true, nama: true, tingkat_pend: { select: { jenjang: true, keterangan: true } } },
       }),
    ]);
    const jumlah = await Promise.all(
@@ -127,36 +130,68 @@ export async function getAkreditasi(prisma: PrismaClient, lingkup: Lingkup) {
 
 const pilihanWhere = (lingkup: Lingkup): Prisma.pilihan_prodi_pendaftarWhereInput => ({ program_studi: prodiWhere(lingkup) });
 
-/** Tanpa filter fakultas/prodi, pendaftar yang belum memilih prodi tetap dihitung. */
-const pendaftarWhere = (lingkup: Lingkup): Prisma.pendaftarWhereInput => ({
-   ...SYARAT_PENDAFTAR,
+/**
+ * Calon mahasiswa = peminat (belum membayar formulir) + pendaftar (aktif dan sudah membayar); akun nonaktif yang sudah
+ * membayar tidak termasuk keduanya. Dengan filter fakultas/prodi, yang dihitung adalah akun yang memilihnya pada pilihan
+ * ke berapa pun; tanpa filter, akun yang belum memilih prodi tetap dihitung.
+ */
+const calonWhere = (lingkup: Lingkup): Prisma.pendaftarWhereInput => ({
+   OR: [{ status_bayar_formulir: "TIDAK" }, SYARAT_PENDAFTAR],
    ...((lingkup.id_fakultas || lingkup.id_program_studi) && { pilihan_prodi_pendaftar: { some: pilihanWhere(lingkup) } }),
 });
 
-/** Setiap tahap adalah bagian dari tahap sebelumnya, sehingga angkanya tidak pernah naik. */
+/** Peminat dan pendaftar tidak tumpang tindih. Diterima bagian dari pendaftar, daftar ulang bagian dari diterima. */
 export async function getPenerimaan(prisma: PrismaClient, lingkup: Lingkup) {
-   const pendaftar: Prisma.pendaftarWhereInput = {
-      ...pendaftarWhere(lingkup),
+   const calon: Prisma.pendaftarWhereInput = {
+      ...calonWhere(lingkup),
       periode_pendaftaran: { id_periode: lingkup.id_periode },
    };
+   const pendaftar: Prisma.pendaftarWhereInput = { ...calon, ...SYARAT_PENDAFTAR };
    const diterima: Prisma.pendaftarWhereInput = {
       ...pendaftar,
       pilihan_prodi_pendaftar: { some: { ...pilihanWhere(lingkup), status_lulus: "DITERIMA" } },
    };
 
-   const [jumlahPendaftar, jumlahDiterima, jumlahDaftarUlang, jumlahNim] = await Promise.all([
+   const [jumlahPeminat, jumlahPendaftar, jumlahDiterima, jumlahDaftarUlang, jumlahNim] = await Promise.all([
+      prisma.pendaftar.count({ where: { ...calon, status_bayar_formulir: "TIDAK" } }),
       prisma.pendaftar.count({ where: pendaftar }),
       prisma.pendaftar.count({ where: diterima }),
       prisma.pendaftar.count({ where: { ...diterima, daftar_ulang_pendaftar: { lunas_pada: { not: null } } } }),
       prisma.pendaftar.count({ where: { ...diterima, daftar_ulang_pendaftar: { lunas_pada: { not: null }, nim: { not: null } } } }),
    ]);
-   return { pendaftar: jumlahPendaftar, diterima: jumlahDiterima, daftar_ulang: jumlahDaftarUlang, nim: jumlahNim };
+   return {
+      peminat: jumlahPeminat,
+      pendaftar: jumlahPendaftar,
+      diterima: jumlahDiterima,
+      daftar_ulang: jumlahDaftarUlang,
+      nim: jumlahNim,
+   };
 }
 
-/** Periode terakhir yang punya pendaftar, untuk mengarahkan pengguna saat periode terpilih tidak punya pendaftar. */
+/** Calon mahasiswa per prodi, sudah atau belum membayar, menurut pilihan pertama supaya satu orang hanya dihitung sekali. */
+export async function getPeminatProdi(prisma: PrismaClient, lingkup: Lingkup) {
+   const [pilihanPertama, prodi] = await Promise.all([
+      prisma.pilihan_prodi_pendaftar.groupBy({
+         by: ["id_program_studi"],
+         where: {
+            ...pilihanWhere(lingkup),
+            pilihan_ke: 1,
+            pendaftar: { ...calonWhere({ id_periode: lingkup.id_periode }), periode_pendaftaran: { id_periode: lingkup.id_periode } },
+         },
+         _count: { _all: true },
+      }),
+      prisma.program_studi.findMany({
+         where: prodiWhere(lingkup),
+         select: { id: true, nama: true, tingkat_pend: { select: { jenjang: true } } },
+      }),
+   ]);
+   return { pilihanPertama, prodi };
+}
+
+/** Periode terakhir yang punya calon mahasiswa, untuk mengarahkan pengguna saat periode terpilih kosong. */
 export const getPeriodePenerimaanTerakhir = (prisma: PrismaClient, lingkup: Lingkup) =>
    prisma.periode.findFirst({
-      where: { periode_pendaftaran: { some: { pendaftar: { some: pendaftarWhere(lingkup) } } } },
+      where: { periode_pendaftaran: { some: { pendaftar: { some: calonWhere(lingkup) } } } },
       select: { id_periode: true, nama: true },
       orderBy: { id_periode: "desc" },
    });
@@ -174,15 +209,19 @@ export async function getPengajaran(prisma: PrismaClient, lingkup: Lingkup) {
    return { dosen: dosen.length, kelas: jumlahKelas };
 }
 
-export const getLulusan = (prisma: PrismaClient, lingkup: Lingkup) =>
-   prisma.lulus_do.findMany({
+/** Lulusan pada tahun akademik periode terpilih dan tahun sebelumnya. Kode periode berbentuk tahun + semester (20261). */
+export const getLulusan = (prisma: PrismaClient, lingkup: Lingkup) => {
+   const awalTahun = Math.floor(lingkup.id_periode / 10) * 10;
+
+   return prisma.lulus_do.findMany({
       where: {
-         id_periode_keluar: lingkup.id_periode,
+         id_periode_keluar: { gte: awalTahun - 10, lt: awalTahun + 10 },
          id_jenis_keluar: ID_LULUS,
          riwayat_pendidikan: { program_studi: prodiWhere(lingkup) },
       },
       select: {
          ipk: true,
+         id_periode_keluar: true,
          riwayat_pendidikan: {
             select: {
                id_periode_masuk: true,
@@ -191,6 +230,7 @@ export const getLulusan = (prisma: PrismaClient, lingkup: Lingkup) =>
          },
       },
    });
+};
 
 /** Sesi yang masuk realisasi pembelajaran; DIGANTI tidak dihitung. Prodi mengikuti kelasnya. */
 export async function getPembelajaran(prisma: PrismaClient, lingkup: Lingkup) {
