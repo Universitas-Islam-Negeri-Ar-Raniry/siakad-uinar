@@ -1,12 +1,20 @@
+import type { ReactNode } from "react";
 import { formatPersen } from "../utils";
-import DetailRerata, { type Rerata } from "./detail-rerata";
 import Gauge from "./gauge";
 import LabelPersen from "./label-persen";
 
-type Props = Rerata & { keterangan: string; kosong: string };
+type Props = {
+   judul: string;
+   nilai: number;
+   total: number;
+   perProdi: { id: string; nama: string; nilai: number; total: number }[];
+   keterangan: string;
+   kosong: string;
+   /** Tombol atau tautan menuju rinciannya. */
+   detail: ReactNode;
+};
 
-export default function IsiRerata({ keterangan, kosong, ...rerata }: Readonly<Props>) {
-   const { judul, nilai, total, perProdi } = rerata;
+export default function IsiRerata({ judul, nilai, total, perProdi, keterangan, kosong, detail }: Readonly<Props>) {
    if (total === 0) return <p className="text-muted-foreground text-sm">{kosong}</p>;
 
    return (
@@ -27,9 +35,7 @@ export default function IsiRerata({ keterangan, kosong, ...rerata }: Readonly<Pr
                </li>
             ))}
          </ul>
-         <div className="mt-auto flex justify-end border-t pt-3">
-            <DetailRerata {...rerata} />
-         </div>
+         <div className="mt-auto flex justify-end border-t pt-3">{detail}</div>
       </div>
    );
 }

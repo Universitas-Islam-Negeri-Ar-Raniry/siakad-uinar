@@ -1,12 +1,10 @@
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useState } from "react";
-import { formatAngka, formatDesimal } from "../../utils";
-import { urutkan, type ProdiMahasiswa } from "../utils";
-import BarisTooltip from "./baris-tooltip";
-import KepalaUrut, { type Urutan } from "./kepala-urut";
-
-const BARIS_PER_MUAT = 10;
+import MuatLebihBanyak, { BARIS_PER_MUAT } from "../../component/muat-lebih-banyak";
+import { formatAngka, formatDesimal, urutkan } from "../../utils";
+import type { ProdiMahasiswa } from "../utils";
+import BarisTooltip from "../../component/baris-tooltip";
+import KepalaUrut, { type Urutan } from "../../component/kepala-urut";
 
 type Kolom = { kunci: string; judul: string; keterangan?: string; ambil: (prodi: ProdiMahasiswa) => number | null; desimal?: boolean };
 
@@ -93,20 +91,7 @@ export default function TabelMahasiswaAktif({ data }: Readonly<{ data: ProdiMaha
                </TableBody>
             </Table>
          </div>
-         <div className="flex flex-col items-center gap-2">
-            <p className="text-muted-foreground text-xs" aria-live="polite">
-               Menampilkan {formatAngka(Math.min(batas, baris.length))} dari {formatAngka(baris.length)} program studi
-            </p>
-            {batas < baris.length && (
-               <Button
-                  variant="outline"
-                  className="border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-400/10 dark:hover:text-blue-300"
-                  onClick={() => setBatas((lama) => lama + BARIS_PER_MUAT)}
-               >
-                  Muat Lebih Banyak
-               </Button>
-            )}
-         </div>
+         <MuatLebihBanyak tampil={batas} total={baris.length} onMuat={() => setBatas((lama) => lama + BARIS_PER_MUAT)} />
       </>
    );
 }

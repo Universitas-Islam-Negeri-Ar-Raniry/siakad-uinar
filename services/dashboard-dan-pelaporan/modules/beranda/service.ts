@@ -11,6 +11,7 @@ import {
    urutkanPeminatProdi,
 } from "./hitung";
 import { periodeSebelumnya, ringkasMahasiswa, ringkasMutasi, ringkasPrestasi } from "./hitung-mahasiswa";
+import { pekanBerjalan, ringkasPekan, ringkasPerkuliahan } from "./hitung-perkuliahan";
 import {
    getAkreditasi,
    getFilterOptions,
@@ -26,6 +27,7 @@ import {
    type Lingkup,
 } from "./repository";
 import { getDataMahasiswa, getMutasi, getPrestasi, getProdiMahasiswa } from "./repository-mahasiswa";
+import { getDataPerkuliahan } from "./repository-perkuliahan";
 
 const ID_STATUS_AKTIF = "A";
 
@@ -148,5 +150,27 @@ export async function getDetailMahasiswaService(prisma: PrismaClient, lingkup: L
       per_prodi,
       mutasi: ringkasMutasi(prodi, mutasi.jenis, mutasi.keluar),
       prestasi: ringkasPrestasi(prodi, prestasi),
+   };
+}
+
+/** `null` bila periode tidak ada. */
+export async function getDetailPerkuliahanService(prisma: PrismaClient, lingkup: Lingkup) {
+   const periode = await getPeriode(prisma, lingkup.id_periode);
+   if (!periode) return null;
+
+   const lingkupLalu = { ...lingkup, id_periode: periodeSebelumnya(lingkup.id_periode) };
+   const [prodi, data, dataLalu, periodeLalu] = await Promise.all([
+      getProdiMahasiswa(prisma, lingkup),
+      getDataPerkuliahan(prisma, lingkup),
+      getDataPerkuliahan(prisma, lingkupLalu),
+      getPeriode(prisma, lingkupLalu.id_periode),
+   ]);
+
+   return {
+      periode: { id_periode: Number(periode.id_periode), nama: periode.nama },
+      pekan_berjalan: pekanBerjalan(data.sesi, hariIniWib()),
+      ...ringkasPerkuliahan(prodi, data),
+      periode_lalu: periodeLalu && { nama: periodeLalu.nama, ringkasan: ringkasPerkuliahan(prodi, dataLalu).ringkasan },
+      per_pekan: ringkasPekan(data.sesi),
    };
 }

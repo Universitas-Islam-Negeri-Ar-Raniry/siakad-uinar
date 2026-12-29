@@ -1,9 +1,9 @@
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { useState } from "react";
-import { formatAngka } from "../../utils";
-import { urutkan, type ProdiPrestasi } from "../utils";
-import BarisTooltip from "./baris-tooltip";
-import KepalaUrut, { type Urutan } from "./kepala-urut";
+import { formatAngka, urutkan } from "../../utils";
+import type { ProdiPrestasi } from "../utils";
+import BarisTooltip from "../../component/baris-tooltip";
+import KepalaUrut, { type Urutan } from "../../component/kepala-urut";
 
 /** Id sesuai tabel `tingkat_prestasi`. */
 const TINGKAT = [

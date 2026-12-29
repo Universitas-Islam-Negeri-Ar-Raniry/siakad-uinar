@@ -3,24 +3,24 @@ import { formatAngka } from "../utils";
 import DialogDetail from "./dialog-detail";
 import LabelPersen from "./label-persen";
 
-export type Rerata = {
+type Props = {
    judul: string;
-   nilai: number;
-   total: number;
    perProdi: { id: string; nama: string; nilai: number; total: number }[];
-   detail: { ringkasan: string; kolom: { nilai: string; sisa: string; persen: string }; catatan: string };
+   ringkasan: string;
+   kolom: { nilai: string; sisa: string; persen: string };
+   catatan: string;
 };
 
-export default function DetailRerata({ judul, perProdi, detail }: Readonly<Rerata>) {
+export default function DetailRerata({ judul, perProdi, ringkasan, kolom, catatan }: Readonly<Props>) {
    return (
-      <DialogDetail judul={judul} ringkasan={detail.ringkasan} catatan={detail.catatan}>
+      <DialogDetail judul={judul} ringkasan={ringkasan} catatan={catatan}>
          <Table className="max-sm:[&_:is(th,td)]:px-1.5 max-sm:[&_th]:whitespace-normal">
             <TableHeader>
                <TableRow>
                   <TableHead>Program studi</TableHead>
-                  <TableHead className="text-right">{detail.kolom.nilai}</TableHead>
-                  <TableHead className="text-right">{detail.kolom.sisa}</TableHead>
-                  <TableHead className="text-right">{detail.kolom.persen}</TableHead>
+                  <TableHead className="text-right">{kolom.nilai}</TableHead>
+                  <TableHead className="text-right">{kolom.sisa}</TableHead>
+                  <TableHead className="text-right">{kolom.persen}</TableHead>
                </TableRow>
             </TableHeader>
             <TableBody>

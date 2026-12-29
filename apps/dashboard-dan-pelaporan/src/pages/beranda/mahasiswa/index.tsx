@@ -1,22 +1,12 @@
-import { GagalMemuat } from "@/components/gagal-memuat";
-import { Button } from "@/components/ui/button";
-import { useApiQuery } from "@/hooks/use-api-query";
-import { cn } from "@/lib/utils";
-import { keepPreviousData } from "@tanstack/react-query";
-import { Skeleton } from "boneyard-js/react";
-import { ArrowLeft } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
-import FilterDashboard from "../component/filter-dashboard";
-import { useFilterDashboard } from "../use-filter-dashboard";
-import { endpoint, formatAngka, formatDesimal, paramsDashboard, ringkasPeriode } from "../utils";
+import HalamanDetail from "../component/halaman-detail";
+import KartuBagian from "../component/kartu-bagian";
+import { endpoint, formatAngka, formatDesimal, ringkasPeriode } from "../utils";
 import GrafikMutasi from "./component/grafik-mutasi";
-import KartuBagian from "./component/kartu-bagian";
 import KartuPeringkat from "./component/kartu-peringkat";
 import TabelMahasiswaAktif from "./component/tabel-mahasiswa-aktif";
 import TabelPrestasi from "./component/tabel-prestasi";
 import type { DetailMahasiswa } from "./utils";
 
-const SNAPSHOT = { excludeSelectors: ["[data-tanpa-skeleton]"] };
 const KOSONG_AKM = "Belum ada mahasiswa yang memiliki AKM pada periode ini.";
 
 function Isi({ data }: Readonly<{ data: DetailMahasiswa }>) {
@@ -86,53 +76,9 @@ function Isi({ data }: Readonly<{ data: DetailMahasiswa }>) {
 }
 
 export default function Page() {
-   const { search } = useLocation();
-   const { queryOpsi, opsi, filter, ubahFilter } = useFilterDashboard();
-
-   const query = useApiQuery<{ data: DetailMahasiswa }>({
-      url: `${endpoint}/mahasiswa`,
-      params: paramsDashboard(filter),
-      options: { enabled: filter.id_periode !== null, placeholderData: keepPreviousData },
-   });
-   const data = query.data?.data;
-
-   if (queryOpsi.isError) return <GagalMemuat title="Detail Mahasiswa" onRetry={() => void queryOpsi.refetch()} />;
-
    return (
-      <Skeleton
-         loading={queryOpsi.isLoading || query.isLoading}
-         name="beranda_mahasiswa"
-         select="viewport"
-         stagger={false}
-         snapshotConfig={SNAPSHOT}
-      >
-         {opsi && (
-            <div className="flex flex-col gap-4">
-               <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                  <div className="flex items-center gap-2">
-                     <Button asChild variant="ghost" size="icon-sm">
-                        <Link to={{ pathname: "/beranda", search }} aria-label="Kembali ke Dashboard Pimpinan">
-                           <ArrowLeft />
-                        </Link>
-                     </Button>
-                     <h1 className="text-xl font-semibold">Detail Mahasiswa</h1>
-                  </div>
-                  <FilterDashboard opsi={opsi} filter={filter} onChange={ubahFilter} />
-               </div>
-
-               {filter.id_periode === null && <p className="text-muted-foreground text-sm">Belum ada periode yang memiliki data.</p>}
-               {query.isError && <GagalMemuat title="Data mahasiswa" onRetry={() => void query.refetch()} />}
-
-               {data && !query.isError && (
-                  <div
-                     className={cn("flex min-w-0 flex-col gap-4 transition-opacity", query.isPlaceholderData && "opacity-50")}
-                     aria-busy={query.isFetching}
-                  >
-                     <Isi data={data} />
-                  </div>
-               )}
-            </div>
-         )}
-      </Skeleton>
+      <HalamanDetail<DetailMahasiswa> judul="Detail Mahasiswa" url={`${endpoint}/mahasiswa`} skeleton="beranda_mahasiswa">
+         {(data) => <Isi data={data} />}
+      </HalamanDetail>
    );
 }
