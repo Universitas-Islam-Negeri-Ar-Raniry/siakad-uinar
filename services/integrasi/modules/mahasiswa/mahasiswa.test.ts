@@ -103,6 +103,31 @@ test("NIM tidak ditemukan menghasilkan 404", async () => {
    expect(hasil.json()).toEqual({ success: false, message: "Mahasiswa tidak ditemukan", errors: [] });
 });
 
+test("cari dengan NIM di badan menjawab sama dengan detail", async () => {
+   const args: unknown[] = [];
+   const model = { riwayat_pendidikan: { findUnique: async (a: unknown) => (args.push(a), baris) } };
+   const hasil = await (await siapkanModul(["mahasiswa"], model))("/mahasiswa/cari", { nim: "220101001" });
+
+   expect(hasil.statusCode).toBe(200);
+   expect(hasil.json()).toEqual({ success: true, data: detail });
+   expect(args).toEqual([expect.objectContaining({ where: { nim: "220101001" } })]);
+});
+
+test("cari NIM yang tidak dikenal menghasilkan 404 yang sama", async () => {
+   const hasil = await (await dengan(null))("/mahasiswa/cari", { nim: "1" });
+
+   expect(hasil.statusCode).toBe(404);
+   expect(hasil.json()).toEqual({ success: false, message: "Mahasiswa tidak ditemukan", errors: [] });
+});
+
+test.each([{}, { nim: "" }, { nim: "1".repeat(51) }, { nim: "1", nama: "x" }])("cari dengan badan %j ditolak 400", async (badan) => {
+   expect((await (await dengan(baris))("/mahasiswa/cari", badan)).statusCode).toBe(400);
+});
+
+test("cari membutuhkan izin mahasiswa", async () => {
+   expect((await (await siapkanModul(["referensi"], {}))("/mahasiswa/cari", { nim: "1" })).statusCode).toBe(403);
+});
+
 test("daftar memakai halaman bawaan dan urutan NIM", async () => {
    const panggilan: unknown[] = [];
    const hasil = await (await dengan(null, [baris], (args) => panggilan.push(args)))("/mahasiswa");

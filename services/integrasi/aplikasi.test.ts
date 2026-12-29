@@ -302,7 +302,7 @@ describe("dokumentasi", () => {
       expect((await aplikasi.inject("/health")).statusCode).toBe(200);
    });
 
-   test("OpenAPI memuat delapan endpoint data ber-key; hanya pencarian mahasiswa yang memakai POST", async () => {
+   test("OpenAPI memuat sembilan endpoint data ber-key; hanya pencarian mahasiswa yang memakai POST", async () => {
       const dokumen = (await bangun(true)).swagger() as unknown as {
          paths: Record<string, Record<string, unknown>>;
          components: { securitySchemes: Record<string, unknown> };
@@ -312,6 +312,7 @@ describe("dokumentasi", () => {
       expect(Object.keys(dokumen.paths).sort()).toEqual([
          "/api/v1/mahasiswa/cari",
          "/mahasiswa",
+         "/mahasiswa/cari",
          "/mahasiswa/{nim}",
          "/referensi/fakultas",
          "/referensi/periode",
@@ -320,7 +321,7 @@ describe("dokumentasi", () => {
          "/rekap/mahasiswa",
       ]);
       for (const [alamat, metode] of Object.entries(dokumen.paths)) {
-         expect(Object.keys(metode)).toEqual([alamat === "/api/v1/mahasiswa/cari" ? "post" : "get"]);
+         expect(Object.keys(metode)).toEqual([alamat.endsWith("/mahasiswa/cari") ? "post" : "get"]);
       }
       expect(dokumen.components.securitySchemes.apiKey).toEqual({ type: "apiKey", in: "header", name: "X-API-Key" });
       expect(dokumen.security).toEqual([{ apiKey: [] }]);

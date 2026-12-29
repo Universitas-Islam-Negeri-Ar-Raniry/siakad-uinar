@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { queryKosong, responsHalaman, responsSatu } from "../../common/schema";
 import type { FilterMahasiswa } from "./aturan";
-import { paramsNim, propertiDetailMahasiswa, propertiMahasiswa, queryMahasiswa } from "./schema";
+import { badanNim, paramsNim, propertiDetailMahasiswa, propertiMahasiswa, queryMahasiswa } from "./schema";
 import { getDaftarService, getDetailService } from "./service";
 
 export const mahasiswaController: FastifyPluginAsync = async (fastify) => {
@@ -31,5 +31,21 @@ export const mahasiswaController: FastifyPluginAsync = async (fastify) => {
          },
       },
       (request, reply) => getDetailService(prisma, (request.params as { nim: string }).nim, reply),
+   );
+
+   // POST walau hanya membaca: NIM di badan tidak ikut tercatat di log akses proxy.
+   fastify.post(
+      "/cari",
+      {
+         config,
+         schema: {
+            tags,
+            summary: "Satu mahasiswa berdasarkan NIM di badan permintaan",
+            querystring: queryKosong,
+            body: badanNim,
+            response: { 200: responsSatu(propertiDetailMahasiswa) },
+         },
+      },
+      (request, reply) => getDetailService(prisma, (request.body as { nim: string }).nim, reply),
    );
 };

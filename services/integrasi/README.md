@@ -16,7 +16,7 @@ Jangan menaruh key di kode browser, aplikasi mobile, URL, atau repository. Bila 
 
 ## Memanggil API
 
-Kirim key lewat header `X-API-Key`. Semua endpoint memakai metode `GET`, kecuali `/api/v1/mahasiswa/cari` yang memakai `POST`.
+Kirim key lewat header `X-API-Key`. Semua endpoint memakai metode `GET`, kecuali `/mahasiswa/cari` dan `/api/v1/mahasiswa/cari` yang memakai `POST`.
 
 ```bash
 curl -H "X-API-Key: $SIAKAD_API_KEY" "https://ALAMAT-API/mahasiswa/220101001"
@@ -50,6 +50,7 @@ curl -H "X-API-Key: $SIAKAD_API_KEY" "https://ALAMAT-API/mahasiswa/220101001"
 | Endpoint | Izin | Filter |
 |---|---|---|
 | `/mahasiswa/:nim` | `mahasiswa` | |
+| `POST /mahasiswa/cari` | `mahasiswa` | badan `{"nim": "..."}` |
 | `/mahasiswa` | `mahasiswa` | `id_program_studi`, `id_fakultas`, `angkatan`, `status_jenis` + `status`, `page`, `limit` |
 | `POST /api/v1/mahasiswa/cari` | `mahasiswa_rinci` | badan `{"nim": "..."}` |
 | `/rekap/mahasiswa` | `rekap` | `id_program_studi`, `id_fakultas`, `angkatan` |
@@ -61,6 +62,7 @@ curl -H "X-API-Key: $SIAKAD_API_KEY" "https://ALAMAT-API/mahasiswa/220101001"
 - **Status mahasiswa** berasal dari dua daftar yang kodenya bisa sama. Karena itu, `status_jenis` dan `status` harus dikirim bersama, misalnya `?status_jenis=STATUS_MAHASISWA&status=A`. Daftarnya ada di `/referensi/status-mahasiswa`. Bila mahasiswa sudah lulus atau keluar, status berasal dari data kelulusan atau keluar; selain itu dari status mahasiswa saat ini.
 - **Status per semester** (`status_semester`) berasal dari data AKM, diurutkan dari semester terbaru, dan hanya ada di `/mahasiswa/:nim`. Nilainya `[]` bila belum ada AKM.
 - **Biodata** (`jenis_kelamin`, `tempat_lahir`, `tanggal_lahir`, `kewarganegaraan`) hanya ada di `/mahasiswa/:nim`. `jenis_kelamin` bernilai `L` (laki-laki) atau `P` (perempuan), dan `tanggal_lahir` berformat `YYYY-MM-DD`.
+- **`POST /mahasiswa/cari`** menjawab sama dengan `/mahasiswa/:nim`, termasuk `404` bila NIM tidak dikenal. NIM dikirim di badan supaya tidak tercatat di log akses proxy.
 - **Rekap** menunjukkan kondisi saat diminta, bukan riwayat per semester.
 - **Pembagian halaman** pada `/mahasiswa`: `page` mulai dari 1, `limit` bawaan 50 dan maksimal 200. Jumlah seluruh data ada di `meta.total`.
 

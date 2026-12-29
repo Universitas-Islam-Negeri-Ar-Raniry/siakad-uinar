@@ -12,6 +12,8 @@ export const paramsNim = {
    properties: { nim: { type: "string", minLength: 1, maxLength: 50 } },
 };
 
+export const badanNim = { ...paramsNim, additionalProperties: false };
+
 export const queryMahasiswa = {
    type: "object",
    properties: {
