@@ -33,8 +33,6 @@ export type Dashboard = {
       /** Belum keluar sampai periode ini, tetapi tidak punya status semester. */
       tanpa_status: number;
       keluar: { id: string; nama: string; jumlah: number }[];
-      /** `status` berisi jumlah per id status; status tanpa mahasiswa tidak dicantumkan. */
-      per_prodi: { id: string; nama: string; total: number; status: Record<string, number> }[];
    };
    akreditasi: {
       perguruan_tinggi: { peringkat: string | null; tanggal_berakhir: string | null } | null;

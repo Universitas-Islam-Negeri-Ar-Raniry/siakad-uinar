@@ -2,12 +2,12 @@ import { Prisma, type PrismaClient } from "../../../../generated/prisma/client";
 
 export type Lingkup = { id_periode: number; id_fakultas?: string; id_program_studi?: string };
 
-const ID_LULUS = "1";
+export const ID_LULUS = "1";
 
 /** Sama dengan `SYARAT_PENDAFTAR` di modul PMB: aktif dan sudah membayar formulir. */
 const SYARAT_PENDAFTAR = { aktif: "IYA", status_bayar_formulir: "IYA" } as const satisfies Prisma.pendaftarWhereInput;
 
-const prodiWhere = ({ id_fakultas, id_program_studi }: Lingkup): Prisma.program_studiWhereInput => ({
+export const prodiWhere = ({ id_fakultas, id_program_studi }: Lingkup): Prisma.program_studiWhereInput => ({
    ...(id_fakultas && { id_fakultas }),
    ...(id_program_studi && { id: id_program_studi }),
 });
@@ -45,6 +45,14 @@ export const getPeriode = (prisma: PrismaClient, id_periode: number) =>
       select: { id_periode: true, nama: true, status: true, tanggal_awal_kuliah: true, tanggal_akhir_kuliah: true },
    });
 
+/** Sudah masuk dan belum keluar sampai periode ini, tetapi tidak punya status semester. */
+export const tanpaStatusWhere = (lingkup: Lingkup): Prisma.riwayat_pendidikanWhereInput => ({
+   program_studi: prodiWhere(lingkup),
+   id_periode_masuk: { lte: lingkup.id_periode },
+   status_semester: { none: { id_semester: lingkup.id_periode } },
+   OR: [{ lulus_do: { is: null } }, { lulus_do: { is: { id_periode_keluar: { gt: lingkup.id_periode } } } }],
+});
+
 export async function getMahasiswa(prisma: PrismaClient, lingkup: Lingkup) {
    const where: Prisma.status_semesterWhereInput = {
       id_semester: lingkup.id_periode,
@@ -67,44 +75,9 @@ export async function getMahasiswa(prisma: PrismaClient, lingkup: Lingkup) {
          _count: { _all: true },
       }),
       prisma.jenis_keluar.findMany({ select: { id: true, nama: true } }),
-      prisma.riwayat_pendidikan.count({
-         where: {
-            program_studi: prodiWhere(lingkup),
-            id_periode_masuk: { lte: lingkup.id_periode },
-            status_semester: { none: { id_semester: lingkup.id_periode } },
-            OR: [{ lulus_do: { is: null } }, { lulus_do: { is: { id_periode_keluar: { gt: lingkup.id_periode } } } }],
-         },
-      }),
+      prisma.riwayat_pendidikan.count({ where: tanpaStatusWhere(lingkup) }),
    ]);
    return { status, namaStatus, ips, keluar, namaKeluar, tanpaStatus };
-}
-
-/**
- * Jumlah mahasiswa per prodi untuk tiap status. `groupBy` tidak bisa memakai kolom relasi, jadi dikelompokkan dari
- * `riwayat_pendidikan`, satu query per status. Satu mahasiswa hanya punya satu status per semester.
- */
-export async function getMahasiswaPerProdi(prisma: PrismaClient, lingkup: Lingkup) {
-   const [status, prodi] = await Promise.all([
-      prisma.status_mahasiswa.findMany({ select: { id: true } }),
-      prisma.program_studi.findMany({
-         where: prodiWhere(lingkup),
-         select: { id: true, nama: true, tingkat_pend: { select: { jenjang: true, keterangan: true } } },
-      }),
-   ]);
-   const jumlah = await Promise.all(
-      status.map(async ({ id }) => ({
-         id_status: id,
-         prodi: await prisma.riwayat_pendidikan.groupBy({
-            by: ["id_prodi"],
-            where: {
-               program_studi: prodiWhere(lingkup),
-               status_semester: { some: { id_semester: lingkup.id_periode, id_status_mahasiswa: id } },
-            },
-            _count: { _all: true },
-         }),
-      })),
-   );
-   return { prodi, jumlah };
 }
 
 export async function getAkreditasi(prisma: PrismaClient, lingkup: Lingkup) {

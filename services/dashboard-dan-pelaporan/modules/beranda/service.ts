@@ -6,18 +6,17 @@ import {
    ringkasKehadiran,
    ringkasLulusan,
    ringkasLulusanTahunan,
-   ringkasMahasiswaPerProdi,
    ringkasPembelajaran,
    statusPeriode,
    urutkanPeminatProdi,
 } from "./hitung";
+import { periodeSebelumnya, ringkasMahasiswa, ringkasMutasi, ringkasPrestasi } from "./hitung-mahasiswa";
 import {
    getAkreditasi,
    getFilterOptions,
    getKehadiran,
    getLulusan,
    getMahasiswa,
-   getMahasiswaPerProdi,
    getPembelajaran,
    getPeminatProdi,
    getPenerimaan,
@@ -26,6 +25,7 @@ import {
    getPeriodePenerimaanTerakhir,
    type Lingkup,
 } from "./repository";
+import { getDataMahasiswa, getMutasi, getPrestasi, getProdiMahasiswa } from "./repository-mahasiswa";
 
 const ID_STATUS_AKTIF = "A";
 
@@ -56,7 +56,7 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
    const lingkupLalu = { ...lingkup, id_periode: lingkup.id_periode - SELISIH_SETAHUN };
    const [
       mahasiswa,
-      mahasiswaPerProdi,
+      prodi,
       akreditasi,
       penerimaan,
       pengajaran,
@@ -68,7 +68,7 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
       penerimaanLalu,
    ] = await Promise.all([
       getMahasiswa(prisma, lingkup),
-      getMahasiswaPerProdi(prisma, lingkup),
+      getProdiMahasiswa(prisma, lingkup),
       getAkreditasi(prisma, lingkup),
       getPenerimaan(prisma, lingkup),
       getPengajaran(prisma, lingkup),
@@ -102,7 +102,6 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
          keluar: mahasiswa.keluar
             .map(({ id_jenis_keluar: id, _count }) => ({ id, nama: namaKeluar.get(id) ?? id, jumlah: _count._all }))
             .sort((a, b) => b.jumlah - a.jumlah),
-         per_prodi: ringkasMahasiswaPerProdi(mahasiswaPerProdi.prodi, mahasiswaPerProdi.jumlah),
       },
       akreditasi: {
          perguruan_tinggi: perguruanTinggi && {
@@ -119,8 +118,35 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
       },
       dosen: { ...pengajaran, rasio_mahasiswa: aktif > 0 ? rasio(aktif, pengajaran.dosen) : null },
       lulusan: ringkasLulusan(lulusan.filter((item) => Number(item.id_periode_keluar) === lingkup.id_periode)),
-      lulusan_tahunan: ringkasLulusanTahunan(lulusan, mahasiswaPerProdi.prodi, lingkup.id_periode),
+      lulusan_tahunan: ringkasLulusanTahunan(lulusan, prodi, lingkup.id_periode),
       pembelajaran: ringkasPembelajaran(pembelajaran.jumlah, pembelajaran.kelas),
       kehadiran: ringkasKehadiran(kehadiran),
+   };
+}
+
+/** `null` bila periode tidak ada. */
+export async function getDetailMahasiswaService(prisma: PrismaClient, lingkup: Lingkup) {
+   const periode = await getPeriode(prisma, lingkup.id_periode);
+   if (!periode) return null;
+
+   const lingkupLalu = { ...lingkup, id_periode: periodeSebelumnya(lingkup.id_periode) };
+   const [prodi, data, dataLalu, periodeLalu, mutasi, prestasi] = await Promise.all([
+      getProdiMahasiswa(prisma, lingkup),
+      getDataMahasiswa(prisma, lingkup),
+      getDataMahasiswa(prisma, lingkupLalu),
+      getPeriode(prisma, lingkupLalu.id_periode),
+      getMutasi(prisma, lingkup),
+      getPrestasi(prisma, lingkup),
+   ]);
+   const { per_prodi, ...ringkasan } = ringkasMahasiswa(prodi, data, lingkup.id_periode);
+   const lalu = ringkasMahasiswa(prodi, dataLalu, lingkupLalu.id_periode);
+
+   return {
+      periode: { id_periode: Number(periode.id_periode), nama: periode.nama },
+      ringkasan,
+      periode_lalu: periodeLalu && { nama: periodeLalu.nama, ips: lalu.ips, ipk: lalu.ipk, melebihi_batas: lalu.melebihi_batas },
+      per_prodi,
+      mutasi: ringkasMutasi(prodi, mutasi.jenis, mutasi.keluar),
+      prestasi: ringkasPrestasi(prodi, prestasi),
    };
 }
