@@ -15,16 +15,28 @@ export type Dashboard = {
       aktif: number;
       status: { id: string; nama: string; jumlah: number }[];
       rerata_ips: number | null;
-      aktif_tanpa_ips: number;
+      /** Belum keluar sampai periode ini, tetapi tidak punya status semester. */
+      tanpa_status: number;
       keluar: { id: string; nama: string; jumlah: number }[];
+      /** `status` berisi jumlah per id status; status tanpa mahasiswa tidak dicantumkan. */
+      per_prodi: { id: string; nama: string; total: number; status: Record<string, number> }[];
    };
    akreditasi: {
       perguruan_tinggi: { peringkat: string | null; tanggal_berakhir: string | null } | null;
+      /** Sama dengan jumlah `per_peringkat`, `kedaluwarsa`, dan `belum_diisi`; setiap prodi masuk satu kelompok. */
       total: number;
       per_peringkat: { peringkat: string; jumlah: number }[];
+      kedaluwarsa: number;
       belum_diisi: number;
       berakhir: ProdiBerakhir[];
       segera_berakhir: ProdiBerakhir[];
+      per_prodi: {
+         id: string;
+         nama: string;
+         peringkat: string | null;
+         tanggal: string | null;
+         kondisi: "kedaluwarsa" | "segera_berakhir" | "belum_diisi" | "berlaku";
+      }[];
    };
    penerimaan: {
       pendaftar: number;
@@ -45,6 +57,17 @@ export type Dashboard = {
          tepat_waktu: number;
          terhitung: number;
       }[];
+   };
+   pembelajaran: {
+      terlaksana: number;
+      sesi: number;
+      per_prodi: { id: string; nama: string; terlaksana: number; sesi: number }[];
+   };
+   kehadiran: {
+      pertemuan: number;
+      hadir: number;
+      tercatat: number;
+      per_prodi: { id: string; nama: string; hadir: number; tercatat: number }[];
    };
 };
 
@@ -87,8 +110,53 @@ export function formatPersen(jumlah: number, total: number) {
    return `${persen.format(nilai)}%`;
 }
 
+const URUTAN_STATUS = ["A", "N", "U", "C", "M", "G"];
+
+/** Urutan tetap supaya posisi dan warna status tidak berganti saat filter berubah. */
+export function urutkanStatus<T extends { id: string }>(status: T[]): T[] {
+   const posisi = (id: string) => (URUTAN_STATUS.includes(id) ? URUTAN_STATUS.indexOf(id) : URUTAN_STATUS.length);
+   return [...status].sort((a, b) => posisi(a.id) - posisi(b.id));
+}
+
+/** Ambang sementara: SIAKAD belum menyimpan batas minimal kehadiran maupun realisasi sesi. Dibulatkan seperti `formatPersen` agar warna cocok dengan angkanya. */
+export function tingkatCapaian(nilai: number, total: number): "baik" | "cukup" | "rendah" {
+   const persen = Math.round((nilai / total) * 1000) / 10;
+   if (persen >= 85) return "baik";
+   return persen >= 75 ? "cukup" : "rendah";
+}
+
 export const formatTanggal = (tanggal: string) =>
    new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(tanggal));
+
+export const formatTanggalPanjang = (tanggal: string) =>
+   new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(tanggal));
+
+/** Peringkat skema lama (A, B, C) disejajarkan levelnya, tetapi tetap ditulis dengan nama aslinya. */
+const LEVEL_PERINGKAT: Record<string, number> = { Unggul: 3, A: 3, "Baik Sekali": 2, B: 2, Baik: 1, C: 1, Minimum: 1 };
+const PERINGKAT_BAKU = ["Unggul", "Baik Sekali", "Baik"];
+
+/** Level sinyal perguruan tinggi: 0 bila peringkatnya belum diisi atau masa berlakunya sudah lewat. Tanggal dalam bentuk YYYY-MM-DD. */
+export function levelPerguruanTinggi(pt: Dashboard["akreditasi"]["perguruan_tinggi"], hariIni: string) {
+   if (!pt?.peringkat || (pt.tanggal_berakhir && pt.tanggal_berakhir.slice(0, 10) < hariIni)) return 0;
+   return LEVEL_PERINGKAT[pt.peringkat] ?? 0;
+}
+
+/** Ketiga peringkat baku selalu tampil walau nol; peringkat lain hanya bila ada prodinya. Level 0 berarti tidak berlaku. */
+export function susunTingkatAkreditasi({ per_peringkat, kedaluwarsa, belum_diisi }: Dashboard["akreditasi"]) {
+   const jumlah = new Map(per_peringkat.map((item) => [item.peringkat, item.jumlah]));
+   const lain = per_peringkat.filter(({ peringkat }) => !PERINGKAT_BAKU.includes(peringkat));
+
+   return [
+      ...PERINGKAT_BAKU.map((nama) => ({ nama, jumlah: jumlah.get(nama) ?? 0, level: LEVEL_PERINGKAT[nama] })),
+      ...lain.map((item) => ({
+         nama: `${item.peringkat} (peringkat lama)`,
+         jumlah: item.jumlah,
+         level: LEVEL_PERINGKAT[item.peringkat] ?? 1,
+      })),
+      { nama: "Kedaluwarsa", jumlah: kedaluwarsa, level: 0 },
+      ...(belum_diisi > 0 ? [{ nama: "Belum diisi", jumlah: belum_diisi, level: 0 }] : []),
+   ];
+}
 
 export type Peringatan = { id: string; tingkat: "penting" | "info"; pesan: string; prodi?: ProdiBerakhir[] };
 

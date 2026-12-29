@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { hariIniWib, masaStudiSemester, rasio, ringkasAkreditasi, ringkasLulusan, statusPeriode } from "./hitung";
+import {
+   hariIniWib,
+   masaStudiSemester,
+   rasio,
+   ringkasAkreditasi,
+   ringkasKehadiran,
+   ringkasLulusan,
+   ringkasMahasiswaPerProdi,
+   ringkasPembelajaran,
+   statusPeriode,
+} from "./hitung";
 
 describe("hariIniWib", () => {
    test("memakai tanggal WIB, bukan UTC", () => {
@@ -39,6 +49,7 @@ describe("masaStudiSemester", () => {
 
 describe("ringkasAkreditasi", () => {
    const prodi = (nama: string, peringkat: string | null, berakhir: string | null) => ({
+      id: nama,
       nama,
       tingkat_pend: { jenjang: "S1" },
       akreditasi_program_studi: {
@@ -55,19 +66,30 @@ describe("ringkasAkreditasi", () => {
             prodi("Tepat setahun", "B", "2027-12-28"),
             prodi("Masih lama", "B", "2027-12-29"),
             prodi("Kosong", null, null),
-            { nama: "Tanpa baris", tingkat_pend: { jenjang: "S2" }, akreditasi_program_studi: null },
+            prodi("Tidak terakreditasi", "Tidak Terakreditasi/Kadaluwarsa", null),
+            { id: "Tanpa baris", nama: "Tanpa baris", tingkat_pend: { jenjang: "S2" }, akreditasi_program_studi: null },
          ],
          "2026-12-28",
       );
 
-      expect(hasil.total).toBe(6);
+      expect(hasil.total).toBe(7);
+      expect(hasil.kedaluwarsa).toBe(2);
       expect(hasil.per_peringkat).toEqual([
-         { peringkat: "Unggul", jumlah: 2 },
+         { peringkat: "Unggul", jumlah: 1 },
          { peringkat: "B", jumlah: 2 },
       ]);
       expect(hasil.berakhir.map((item) => item.nama)).toEqual(["S1 Lewat"]);
       expect(hasil.segera_berakhir.map((item) => item.nama)).toEqual(["S1 Hari ini", "S1 Tepat setahun"]);
       expect(hasil.belum_diisi).toBe(2);
+      expect(hasil.per_prodi.map((item) => [item.id, item.kondisi])).toEqual([
+         ["Lewat", "kedaluwarsa"],
+         ["Tidak terakreditasi", "kedaluwarsa"],
+         ["Hari ini", "segera_berakhir"],
+         ["Tepat setahun", "segera_berakhir"],
+         ["Kosong", "belum_diisi"],
+         ["Tanpa baris", "belum_diisi"],
+         ["Masih lama", "berlaku"],
+      ]);
    });
 
    test("urutan peringkat tetap, bukan menurut jumlah", () => {
@@ -102,5 +124,94 @@ describe("ringkasLulusan", () => {
 
    test("tanpa lulusan", () => {
       expect(ringkasLulusan([], 20252)).toEqual({ jumlah: 0, per_jenjang: [] });
+   });
+});
+
+describe("ringkasKehadiran", () => {
+   const prodi = (id: string, hadir: number, tercatat: number, pertemuan: number) => ({
+      id,
+      nama: id,
+      jenjang: "S1",
+      hadir,
+      tercatat,
+      pertemuan,
+   });
+   const total = (hadir: number, tercatat: number, pertemuan: number) => ({
+      id: null,
+      nama: null,
+      jenjang: null,
+      hadir,
+      tercatat,
+      pertemuan,
+   });
+
+   test("total dari baris total, karena satu pertemuan bisa diikuti beberapa prodi; prodi terendah lebih dulu", () => {
+      expect(ringkasKehadiran([prodi("B", 2, 2, 1), total(6, 8, 2), prodi("A", 4, 6, 2)])).toEqual({
+         pertemuan: 2,
+         hadir: 6,
+         tercatat: 8,
+         per_prodi: [
+            { id: "A", nama: "S1 A", hadir: 4, tercatat: 6 },
+            { id: "B", nama: "S1 B", hadir: 2, tercatat: 2 },
+         ],
+      });
+   });
+
+   test("tanpa presensi hanya ada baris total bernilai nol", () => {
+      expect(ringkasKehadiran([total(0, 0, 0)])).toEqual({ pertemuan: 0, hadir: 0, tercatat: 0, per_prodi: [] });
+   });
+});
+
+describe("ringkasPembelajaran", () => {
+   const kelas = (id: string, prodi: string) => ({ id, program_studi: { id: prodi, nama: prodi, tingkat_pend: { jenjang: "S1" } } });
+   const sesi = (id_kelas_kuliah: string, status_jadwal: string, jumlah: number) => ({
+      id_kelas_kuliah,
+      status_jadwal,
+      _count: { _all: jumlah },
+   });
+
+   test("dimulai dan selesai dibanding seluruh sesi, prodi terendah lebih dulu", () => {
+      const hasil = ringkasPembelajaran(
+         [
+            sesi("k1", "TERJADWAL", 10),
+            sesi("k1", "SELESAI", 90),
+            sesi("k2", "DIMULAI", 10),
+            sesi("k2", "SELESAI", 50),
+            sesi("k3", "TERJADWAL", 40),
+         ],
+         [kelas("k1", "A"), kelas("k2", "B"), kelas("k3", "B")],
+      );
+
+      expect(hasil).toEqual({
+         terlaksana: 150,
+         sesi: 200,
+         per_prodi: [
+            { id: "B", nama: "S1 B", terlaksana: 60, sesi: 100 },
+            { id: "A", nama: "S1 A", terlaksana: 90, sesi: 100 },
+         ],
+      });
+   });
+
+   test("tanpa sesi", () => {
+      expect(ringkasPembelajaran([], [])).toEqual({ terlaksana: 0, sesi: 0, per_prodi: [] });
+   });
+});
+
+describe("ringkasMahasiswaPerProdi", () => {
+   const prodi = (id: string) => ({ id, nama: id, tingkat_pend: { jenjang: "S1" } });
+   const isi = (id_prodi: string, jumlah: number) => ({ id_prodi, _count: { _all: jumlah } });
+
+   test("status digabung per prodi, terbanyak lebih dulu, prodi tanpa mahasiswa dilewati", () => {
+      const hasil = ringkasMahasiswaPerProdi(
+         [prodi("A"), prodi("B"), prodi("Kosong")],
+         [
+            { id_status: "A", prodi: [isi("A", 5), isi("B", 8)] },
+            { id_status: "N", prodi: [isi("A", 2)] },
+         ],
+      );
+      expect(hasil).toEqual([
+         { id: "B", nama: "S1 B", total: 8, status: { A: 8 } },
+         { id: "A", nama: "S1 A", total: 7, status: { A: 5, N: 2 } },
+      ]);
    });
 });

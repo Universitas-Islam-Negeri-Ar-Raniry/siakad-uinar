@@ -1,4 +1,6 @@
-type Props = { label: string; nilai: string; keterangan?: string };
+import type { ReactNode } from "react";
+
+type Props = { label: string; nilai: string; keterangan?: ReactNode };
 
 export default function Angka({ label, nilai, keterangan }: Readonly<Props>) {
    return (
