@@ -106,6 +106,7 @@ export const masaStudiSemester = (periodeMasuk: number, periodeKeluar: number): 
 
 type Lulusan = {
    ipk: Angka | null;
+   id_periode_keluar: Angka;
    riwayat_pendidikan: {
       id_periode_masuk: Angka;
       program_studi: { tingkat_pend: { jenjang: string; masa_studi: Angka } };
@@ -113,13 +114,13 @@ type Lulusan = {
 };
 
 /** Dirinci per jenjang karena batas masa studi berbeda jauh (Prof 2 semester, S1 8 semester); rerata gabungan menyesatkan. */
-export function ringkasLulusan(daftar: Lulusan[], periodeKeluar: number) {
+export function ringkasLulusan(daftar: Lulusan[]) {
    const kelompok = new Map<string, { batas: number; jumlah: number; ipk: number[]; masaStudi: number[] }>();
 
-   for (const { ipk, riwayat_pendidikan: riwayat } of daftar) {
+   for (const { ipk, id_periode_keluar, riwayat_pendidikan: riwayat } of daftar) {
       const { jenjang, masa_studi } = riwayat.program_studi.tingkat_pend;
       const isi = kelompok.get(jenjang) ?? { batas: Number(masa_studi), jumlah: 0, ipk: [], masaStudi: [] };
-      const masaStudi = masaStudiSemester(Number(riwayat.id_periode_masuk), periodeKeluar);
+      const masaStudi = masaStudiSemester(Number(riwayat.id_periode_masuk), Number(id_periode_keluar));
 
       isi.jumlah += 1;
       if (Number(ipk) > 0) isi.ipk.push(Number(ipk));
@@ -136,12 +137,41 @@ export function ringkasLulusan(daftar: Lulusan[], periodeKeluar: number) {
             jenjang,
             jumlah: isi.jumlah,
             rerata_ipk: rerata(isi.ipk),
+            terhitung_ipk: isi.ipk.length,
             rerata_masa_studi: rerata(isi.masaStudi),
             batas_masa_studi: isi.batas,
             tepat_waktu: isi.masaStudi.filter((semester) => semester <= isi.batas).length,
             terhitung: isi.masaStudi.length,
          }))
          .sort((a, b) => urutan(a.jenjang, b.jenjang)),
+   };
+}
+
+type JenjangProdi = { tingkat_pend: { jenjang: string; keterangan: string | null } };
+
+const tahunPeriode = (idPeriode: Angka) => Math.floor(Number(idPeriode) / 10);
+
+/** Rerata satu tahun akademik (semua semesternya) dan tahun sebelumnya, untuk setiap jenjang yang punya prodi. */
+export function ringkasLulusanTahunan(daftar: Lulusan[], daftarProdi: JenjangProdi[], idPeriode: number) {
+   const tahun = tahunPeriode(idPeriode);
+   const perJenjang = (dicari: number) =>
+      new Map(
+         ringkasLulusan(daftar.filter((item) => tahunPeriode(item.id_periode_keluar) === dicari)).per_jenjang.map((item) => [
+            item.jenjang,
+            item,
+         ]),
+      );
+   const [tahunIni, tahunLalu] = [perJenjang(tahun), perJenjang(tahun - 1)];
+   const namaJenjang = new Map(daftarProdi.map(({ tingkat_pend: { jenjang, keterangan } }) => [jenjang, keterangan ?? jenjang]));
+
+   return {
+      tahun: `${tahun}/${tahun + 1}`,
+      jenjang: [...namaJenjang.keys()].sort(urutMenurut(URUTAN_JENJANG)).map((jenjang) => ({
+         jenjang,
+         nama: namaJenjang.get(jenjang) ?? jenjang,
+         tahun_ini: tahunIni.get(jenjang) ?? null,
+         tahun_lalu: tahunLalu.get(jenjang) ?? null,
+      })),
    };
 }
 
@@ -217,4 +247,16 @@ export function ringkasMahasiswaPerProdi(daftarProdi: ProdiJenjang[], jumlah: Ju
    }
 
    return [...perProdi.values()].filter(({ total }) => total > 0).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
+}
+
+type PeminatProdi = { id_program_studi: string; _count: { _all: number } };
+
+/** Prodi tanpa peminat tidak dicantumkan. Diurutkan dari peminat terbanyak. */
+export function urutkanPeminatProdi(pilihanPertama: PeminatProdi[], daftarProdi: ProdiJenjang[]) {
+   const jumlahProdi = new Map(pilihanPertama.map(({ id_program_studi, _count }) => [id_program_studi, _count._all]));
+
+   return daftarProdi
+      .map(({ id, nama, tingkat_pend }) => ({ id, nama: `${tingkat_pend.jenjang} – ${nama}`, jumlah: jumlahProdi.get(id) ?? 0 }))
+      .filter(({ jumlah }) => jumlah > 0)
+      .sort((a, b) => b.jumlah - a.jumlah || a.nama.localeCompare(b.nama));
 }

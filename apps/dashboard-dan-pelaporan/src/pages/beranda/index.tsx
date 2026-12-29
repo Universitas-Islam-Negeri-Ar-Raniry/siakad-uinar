@@ -1,6 +1,6 @@
 import { GagalMemuat } from "@/components/gagal-memuat";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApiQuery } from "@/hooks/use-api-query";
 import { cn } from "@/lib/utils";
 import { keepPreviousData } from "@tanstack/react-query";
@@ -11,16 +11,33 @@ import { useSearchParams } from "react-router-dom";
 import FilterDashboard from "./component/filter-dashboard";
 import IsiAkreditasi from "./component/isi-akreditasi";
 import IsiKehadiran from "./component/isi-kehadiran";
+import IsiKeuangan from "./component/isi-keuangan";
+import IsiLulusan from "./component/isi-lulusan";
 import IsiMahasiswa from "./component/isi-mahasiswa";
 import IsiPembelajaran from "./component/isi-pembelajaran";
 import IsiPelaporan from "./component/isi-pelaporan";
+import IsiPenerimaan from "./component/isi-penerimaan";
+import { keuanganContoh } from "./component/keuangan-contoh";
 import { PELAPORAN_CONTOH } from "./component/pelaporan-contoh";
-import { endpoint, filterDariUrl, paramsDashboard, type Dashboard, type OpsiFilter } from "./utils";
+import { endpoint, filterDariUrl, paramsDashboard, ringkasPeriode, type Dashboard, type OpsiFilter } from "./utils";
 
 const jam = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
 
-/** Sketsa layout sementara: card masih kosong, `null` berarti judulnya belum ditentukan. */
-const BARIS: { kolom: string; judul: string | null; isi?: (data: Dashboard) => ReactNode }[][] = [
+const KEUANGAN_CONTOH = keuanganContoh(new Date());
+
+type KartuBaris = {
+   kolom: string;
+   /** Tanpa judul berarti isi kartu punya judulnya sendiri. */
+   judul?: string;
+   keterangan?: (data: Dashboard) => string;
+   className?: string;
+   isi: (data: Dashboard, pilihPeriode: (idPeriode: number) => void) => ReactNode;
+};
+
+/** Gaya kartu desain baru: sudut lebih kecil, garis tepi tipis, bayangan halus. */
+const KARTU_BARU = "rounded-xl shadow-sm ring-foreground/10 [&_h2]:font-semibold";
+
+const BARIS: KartuBaris[][] = [
    [
       { kolom: "col-12 col-lg-6", judul: "Mahasiswa", isi: (data) => <IsiMahasiswa data={data.mahasiswa} periode={data.periode.nama} /> },
       {
@@ -39,10 +56,22 @@ const BARIS: { kolom: string; judul: string | null; isi?: (data: Dashboard) => R
       { kolom: "col-12 col-lg-6", judul: "Akreditasi PT", isi: (data) => <IsiAkreditasi data={data.akreditasi} /> },
    ],
    [
-      { kolom: "col-12 col-lg-6", judul: null },
-      { kolom: "col-12 col-lg-6", judul: null },
+      {
+         kolom: "col-12 col-lg-6",
+         judul: "Keuangan Akademik",
+         keterangan: () => `Sampai dengan ${KEUANGAN_CONTOH.per_periode.at(-1)?.nama}`,
+         className: KARTU_BARU,
+         isi: () => <IsiKeuangan data={KEUANGAN_CONTOH} />,
+      },
+      {
+         kolom: "col-12 col-lg-6",
+         judul: "Penerimaan Mahasiswa Baru",
+         keterangan: (data) => ringkasPeriode(data.periode.nama),
+         className: KARTU_BARU,
+         isi: (data, pilihPeriode) => <IsiPenerimaan data={data.penerimaan} periode={data.periode.nama} onPilihPeriode={pilihPeriode} />,
+      },
    ],
-   [{ kolom: "col-12", judul: null }],
+   [{ kolom: "col-12", className: KARTU_BARU, isi: (data) => <IsiLulusan data={data.lulusan_tahunan} /> }],
 ];
 
 export default function Page() {
@@ -70,6 +99,8 @@ export default function Page() {
          },
          { replace: true },
       );
+
+   const pilihPeriode = (idPeriode: number) => ubahFilter("periode", String(idPeriode));
 
    if (queryOpsi.isError) return <GagalMemuat title="Dashboard Pimpinan" onRetry={() => void queryOpsi.refetch()} />;
 
@@ -108,15 +139,18 @@ export default function Page() {
                   >
                      {BARIS.map((card, i) => (
                         <section key={i} className="row md:gap-y-4" aria-label={`Baris ${i + 1}`}>
-                           {card.map(({ kolom, judul, isi }, j) => (
+                           {card.map(({ kolom, judul, keterangan, className, isi }, j) => (
                               <div key={j} className={kolom}>
-                                 <Card className="h-full min-h-40">
-                                    <CardHeader>
-                                       <CardTitle className={judul ? undefined : "text-muted-foreground font-normal"}>
-                                          <h2>{judul ?? `Baris ${i + 1}, card ${j + 1}`}</h2>
-                                       </CardTitle>
-                                    </CardHeader>
-                                    {isi && <CardContent className="flex flex-1 flex-col">{isi(data)}</CardContent>}
+                                 <Card className={cn("h-full min-h-40", className)}>
+                                    {judul && (
+                                       <CardHeader>
+                                          <CardTitle>
+                                             <h2>{judul}</h2>
+                                          </CardTitle>
+                                          {keterangan && <CardDescription>{keterangan(data)}</CardDescription>}
+                                       </CardHeader>
+                                    )}
+                                    <CardContent className="flex flex-1 flex-col">{isi(data, pilihPeriode)}</CardContent>
                                  </Card>
                               </div>
                            ))}

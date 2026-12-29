@@ -2,7 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
    filterDariUrl,
    formatPersen,
+   formatTahun,
+   hitungPerubahan,
    levelPerguruanTinggi,
+   ringkasPeriode,
+   skalaSumbu,
    susunPeringatan,
    susunTingkatAkreditasi,
    tingkatCapaian,
@@ -115,5 +119,37 @@ describe("susunPeringatan", () => {
          akreditasi: { ...data.akreditasi, belum_diisi: 2, berakhir: prodi, segera_berakhir: prodi },
       });
       expect(hasil.map((item) => item.id)).toEqual(["akreditasi-berakhir", "akreditasi-segera", "akreditasi-kosong", "periode"]);
+   });
+});
+
+describe("skalaSumbu", () => {
+   test("dibulatkan ke atas ke kelipatan langkah, minimal satu langkah", () => {
+      expect(skalaSumbu([92, 71], 20)).toEqual({ min: 0, max: 100, tickAmount: 5 });
+      expect(skalaSumbu([40], 20)).toEqual({ min: 0, max: 40, tickAmount: 2 });
+      expect(skalaSumbu([], 20)).toEqual({ min: 0, max: 20, tickAmount: 1 });
+   });
+});
+
+describe("ringkasPeriode", () => {
+   test("tahun akademik diringkas, bentuk lain dibiarkan", () => {
+      expect(ringkasPeriode("2026/2027 Ganjil")).toBe("2026 Ganjil");
+      expect(ringkasPeriode("Ganjil 2026")).toBe("Ganjil 2026");
+   });
+});
+
+describe("hitungPerubahan", () => {
+   test("turun, naik, tetap, dan tanpa pembanding", () => {
+      expect(hitungPerubahan(80, 100)).toBe(-20);
+      expect(hitungPerubahan(150, 100)).toBe(50);
+      expect(hitungPerubahan(100, 100)).toBe(0);
+      expect(hitungPerubahan(5, 0)).toBeNull();
+   });
+});
+
+describe("formatTahun", () => {
+   test("semester diubah menjadi tahun dengan satu desimal", () => {
+      expect(formatTahun(8.64)).toBe("4,3");
+      expect(formatTahun(8)).toBe("4");
+      expect(formatTahun(null)).toBe("—");
    });
 });

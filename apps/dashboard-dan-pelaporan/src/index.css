@@ -448,3 +448,11 @@
     padding-top: 16px;
   }
 }
+
+/* ApexCharts memakai warna terang bawaan untuk tooltip; disamakan dengan popover agar mengikuti tema. */
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light,
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-color: var(--border);
+}
