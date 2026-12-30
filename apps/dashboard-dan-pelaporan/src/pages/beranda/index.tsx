@@ -48,7 +48,7 @@ const BARIS: KartuBaris[][] = [
       {
          kolom: "col-12 col-lg-3",
          judul: "Rerata Kehadiran Mahasiswa",
-         isi: (data) => <IsiKehadiran data={data.kehadiran} periode={data.periode.nama} />,
+         isi: (data) => <IsiKehadiran data={data.kehadiran} />,
       },
    ],
    [
