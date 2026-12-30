@@ -8,6 +8,7 @@ import {
    ringkasPeriode,
    skalaSumbu,
    susunPeringatan,
+   kelompokAkreditasi,
    susunTingkatAkreditasi,
    tingkatCapaian,
    urutkanStatus,
@@ -101,6 +102,16 @@ describe("susunTingkatAkreditasi", () => {
       ]);
       expect(susunTingkatAkreditasi({ ...dasar, total: 0, per_peringkat: [], kedaluwarsa: 0, belum_diisi: 0 })).toHaveLength(4);
    });
+});
+
+test("kelompokAkreditasi memakai nama kelompok yang sama dengan susunTingkatAkreditasi", () => {
+   const kelompok = [
+      { peringkat: "Unggul", kondisi: "berlaku" },
+      { peringkat: "B", kondisi: "segera_berakhir" },
+      { peringkat: "Unggul", kondisi: "kedaluwarsa" },
+      { peringkat: null, kondisi: "belum_diisi" },
+   ] as const;
+   expect(kelompok.map(kelompokAkreditasi)).toEqual(["Unggul", "B (peringkat lama)", "Kedaluwarsa", "Belum diisi"]);
 });
 
 describe("susunPeringatan", () => {

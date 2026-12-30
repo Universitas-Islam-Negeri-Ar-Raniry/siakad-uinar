@@ -40,7 +40,11 @@ type ProdiAkreditasi = {
    id: string;
    nama: string;
    tingkat_pend: { jenjang: string };
-   akreditasi_program_studi: { tanggal_berakhir_akreditasi: Tanggal; akreditasi: { nama: string | null } | null } | null;
+   akreditasi_program_studi: {
+      tanggal_berakhir_akreditasi: Tanggal;
+      akreditasi: { nama: string | null } | null;
+      lembaga_akreditasi: { nama: string | null } | null;
+   } | null;
 };
 
 type KondisiAkreditasi = "kedaluwarsa" | "segera_berakhir" | "belum_diisi" | "berlaku";
@@ -54,7 +58,14 @@ export function ringkasAkreditasi(daftar: ProdiAkreditasi[], hariIni: string) {
    const jumlahPeringkat = new Map<string, number>();
    const berakhir: { nama: string; tanggal: string }[] = [];
    const segeraBerakhir: { nama: string; tanggal: string }[] = [];
-   const perProdi: { id: string; nama: string; peringkat: string | null; tanggal: string | null; kondisi: KondisiAkreditasi }[] = [];
+   const perProdi: {
+      id: string;
+      nama: string;
+      lembaga: string | null;
+      peringkat: string | null;
+      tanggal: string | null;
+      kondisi: KondisiAkreditasi;
+   }[] = [];
    let kedaluwarsa = 0;
    let belumDiisi = 0;
 
@@ -74,7 +85,14 @@ export function ringkasAkreditasi(daftar: ProdiAkreditasi[], hariIni: string) {
       if (segera) segeraBerakhir.push({ nama, tanggal });
 
       const kondisi = tidakBerlaku ? "kedaluwarsa" : segera ? "segera_berakhir" : peringkat ? "berlaku" : "belum_diisi";
-      perProdi.push({ id: prodi.id, nama, peringkat, tanggal, kondisi });
+      perProdi.push({
+         id: prodi.id,
+         nama,
+         lembaga: prodi.akreditasi_program_studi?.lembaga_akreditasi?.nama ?? null,
+         peringkat,
+         tanggal,
+         kondisi,
+      });
    }
 
    const menurutTanggal = (a: { tanggal: string }, b: { tanggal: string }) => a.tanggal.localeCompare(b.tanggal);

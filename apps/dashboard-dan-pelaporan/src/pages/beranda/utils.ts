@@ -46,6 +46,7 @@ export type Dashboard = {
       per_prodi: {
          id: string;
          nama: string;
+         lembaga: string | null;
          peringkat: string | null;
          tanggal: string | null;
          kondisi: "kedaluwarsa" | "segera_berakhir" | "belum_diisi" | "berlaku";
@@ -189,6 +190,8 @@ export function levelPerguruanTinggi(pt: Dashboard["akreditasi"]["perguruan_ting
    return LEVEL_PERINGKAT[pt.peringkat] ?? 0;
 }
 
+const namaPeringkatLama = (peringkat: string) => `${peringkat} (peringkat lama)`;
+
 /** Ketiga peringkat baku selalu tampil walau nol; peringkat lain hanya bila ada prodinya. Level 0 berarti tidak berlaku. */
 export function susunTingkatAkreditasi({ per_peringkat, kedaluwarsa, belum_diisi }: Dashboard["akreditasi"]) {
    const jumlah = new Map(per_peringkat.map((item) => [item.peringkat, item.jumlah]));
@@ -197,13 +200,20 @@ export function susunTingkatAkreditasi({ per_peringkat, kedaluwarsa, belum_diisi
    return [
       ...PERINGKAT_BAKU.map((nama) => ({ nama, jumlah: jumlah.get(nama) ?? 0, level: LEVEL_PERINGKAT[nama] })),
       ...lain.map((item) => ({
-         nama: `${item.peringkat} (peringkat lama)`,
+         nama: namaPeringkatLama(item.peringkat),
          jumlah: item.jumlah,
          level: LEVEL_PERINGKAT[item.peringkat] ?? 1,
       })),
       { nama: "Kedaluwarsa", jumlah: kedaluwarsa, level: 0 },
       ...(belum_diisi > 0 ? [{ nama: "Belum diisi", jumlah: belum_diisi, level: 0 }] : []),
    ];
+}
+
+/** Nama kelompok prodi, sama dengan `nama` pada `susunTingkatAkreditasi`. */
+export function kelompokAkreditasi({ peringkat, kondisi }: Pick<Dashboard["akreditasi"]["per_prodi"][number], "peringkat" | "kondisi">) {
+   if (kondisi === "kedaluwarsa") return "Kedaluwarsa";
+   if (!peringkat) return "Belum diisi";
+   return PERINGKAT_BAKU.includes(peringkat) ? peringkat : namaPeringkatLama(peringkat);
 }
 
 export type Peringatan = { id: string; tingkat: "penting" | "info"; pesan: string; prodi?: ProdiBerakhir[] };
