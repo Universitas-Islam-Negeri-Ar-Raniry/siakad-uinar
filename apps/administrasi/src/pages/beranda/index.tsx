@@ -21,6 +21,8 @@ export default function Index() {
    const biodata = useStatusSinkron("/sinkron-data/biodata-mahasiswa");
    const riwayat = useStatusSinkron("/sinkron-data/riwayat-pendidikan");
    const kurikulum = useStatusSinkron("/sinkron-data/kurikulum-prodi");
+   const mataKuliah = useStatusSinkron("/sinkron-data/mata-kuliah");
+   const mataKuliahKurikulum = useStatusSinkron("/sinkron-data/mata-kuliah-kurikulum");
    const kurikulumMahasiswa = useStatusSinkron("/sinkron-data/kurikulum-mahasiswa");
    const kelasKuliah = useStatusSinkron("/sinkron-data/kelas-kuliah");
    const statusSemester = useStatusSinkron("/sinkron-data/status-semester");
@@ -31,6 +33,8 @@ export default function Index() {
       { nama: "Biodata mahasiswa", ...biodata },
       { nama: "Riwayat pendidikan", ...riwayat },
       { nama: "Kurikulum prodi", ...kurikulum, satuan: "kurikulum baru" },
+      { nama: "Mata kuliah", ...mataKuliah, satuan: "mata kuliah baru" },
+      { nama: "Mata kuliah kurikulum", ...mataKuliahKurikulum, satuan: "mata kuliah kurikulum baru" },
       { nama: "Kurikulum mahasiswa", ...kurikulumMahasiswa, satuan: "mahasiswa diperbarui" },
       { nama: "Kelas kuliah", ...kelasKuliah, satuan: "kelas baru" },
       { nama: "Status semester", ...statusSemester, satuan: "baris ditambah atau diperbarui" },
