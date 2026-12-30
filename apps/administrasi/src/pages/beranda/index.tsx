@@ -26,6 +26,7 @@ export default function Index() {
    const kurikulumMahasiswa = useStatusSinkron("/sinkron-data/kurikulum-mahasiswa");
    const kelasKuliah = useStatusSinkron("/sinkron-data/kelas-kuliah");
    const krsMahasiswa = useStatusSinkron("/sinkron-data/krs-mahasiswa");
+   const nilaiMahasiswa = useStatusSinkron("/sinkron-data/nilai-mahasiswa");
    const statusSemester = useStatusSinkron("/sinkron-data/status-semester");
    const universitasLuar = useStatusSinkron("/sinkron-data/universitas-luar");
    const prodiLuar = useStatusSinkron("/sinkron-data/prodi-luar");
@@ -39,6 +40,7 @@ export default function Index() {
       { nama: "Kurikulum mahasiswa", ...kurikulumMahasiswa, satuan: "mahasiswa diperbarui" },
       { nama: "Kelas kuliah", ...kelasKuliah, satuan: "kelas baru" },
       { nama: "KRS mahasiswa", ...krsMahasiswa, satuan: "mata kuliah KRS ditambah atau disetujui" },
+      { nama: "Nilai mahasiswa", ...nilaiMahasiswa, satuan: "nilai diisi atau diperbarui" },
       { nama: "Status semester", ...statusSemester, satuan: "baris ditambah atau diperbarui" },
       { nama: "Universitas luar", ...universitasLuar },
       { nama: "Prodi luar", ...prodiLuar },
