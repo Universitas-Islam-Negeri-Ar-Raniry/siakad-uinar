@@ -18,7 +18,9 @@
  * mencatat posisi remote sebelum push sebagai @{u}@{1}.
  *
  * PDF ditulis manual memakai font standar Courier/Helvetica, lalu otomatis
- * diunggah ke Google Drive akun pribadi (OAuth) ke folder DRIVE_FOLDER_ID.
+ * diunggah ke Google Drive akun pribadi (OAuth) ke folder DRIVE_FOLDER_ID. Tiap
+ * unggahan menjadi file baru dengan jam unggah di namanya (YYYY-MM-DD_HHMMSS.pdf),
+ * sedangkan file lokal di report/ tetap satu per tanggal dan ditimpa.
  *
  * Setup upload (sekali):
  *   1. Google Cloud Console -> aktifkan "Google Drive API".
@@ -34,7 +36,7 @@ import { randomUUID } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { basename, dirname, resolve } from "node:path";
+import { dirname, parse, resolve } from "node:path";
 import { deflateSync } from "node:zlib";
 import { google, type drive_v3 } from "googleapis";
 
@@ -734,26 +736,22 @@ async function getAuthClient(): Promise<OAuthClient> {
    return client;
 }
 
-const escapeQuery = (value: string) => value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+/** Menambahkan waktu unggah: 2026-12-30.pdf menjadi 2026-12-30_101233.pdf. */
+function uploadName(filePath: string, now = new Date()) {
+   const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((part) => String(part).padStart(2, "0")).join("");
+   const { name, ext } = parse(filePath);
+   return `${name}_${time}${ext}`;
+}
 
-/** Upload PDF; jika nama yang sama sudah ada di folder (tanggal yang sama), isinya ditimpa. */
+/** Selalu membuat file baru; file yang sudah ada di folder tidak pernah diubah. */
 async function uploadToDrive(filePath: string): Promise<drive_v3.Schema$File> {
    const drive = google.drive({ version: "v3", auth: await getAuthClient() });
-   const name = basename(filePath);
-   const media = { mimeType: "application/pdf", body: createReadStream(filePath) };
-   const fields = "id, name, webViewLink";
-
-   const { data } = await drive.files.list({
-      q: `name = '${escapeQuery(name)}' and '${escapeQuery(DRIVE_FOLDER_ID)}' in parents and trashed = false`,
-      fields: "files(id)",
+   const response = await drive.files.create({
+      requestBody: { name: uploadName(filePath), parents: [DRIVE_FOLDER_ID] },
+      media: { mimeType: "application/pdf", body: createReadStream(filePath) },
+      fields: "id, name, webViewLink",
       supportsAllDrives: true,
-      includeItemsFromAllDrives: true,
    });
-   const existingId = data.files?.[0]?.id;
-
-   const response = existingId
-      ? await drive.files.update({ fileId: existingId, media, fields, supportsAllDrives: true })
-      : await drive.files.create({ requestBody: { name, parents: [DRIVE_FOLDER_ID] }, media, fields, supportsAllDrives: true });
    return response.data;
 }
 
