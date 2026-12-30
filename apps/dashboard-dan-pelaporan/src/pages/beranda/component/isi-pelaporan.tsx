@@ -1,65 +1,90 @@
-import { Badge } from "@/components/ui/badge";
-import { formatAngka, formatPersen, formatTanggalPanjang } from "../utils";
-import CatatanPenting from "./catatan-penting";
-import type { Pelaporan } from "./pelaporan-contoh";
+import { GagalMemuat } from "@/components/gagal-memuat";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { Skeleton } from "boneyard-js/react";
+import Donat from "../pelaporan/component/donat";
+import { FEEDER_GAGAL, URL_PELAPORAN, persenPelaporan, siakadBelumLengkap, type DetailPelaporan } from "../pelaporan/utils";
+import { useFilterDashboard } from "../use-filter-dashboard";
+import { formatAngka, paramsDashboard } from "../utils";
 import TautanDetail from "./tautan-detail";
 
-export default function IsiPelaporan({ data }: Readonly<{ data: Pelaporan }>) {
-   const total = data.per_data.reduce((jumlah, item) => jumlah + item.total, 0);
-   const tersinkron = data.per_data.reduce((jumlah, item) => jumlah + item.tersinkron, 0);
+type Ringkasan = DetailPelaporan["ringkasan"];
 
-   if (total === 0) {
-      return <p className="text-muted-foreground text-sm">Data pelaporan PDDikti tidak ada. Silakan periksa data di Profeeder.</p>;
+function teksSelisih(siakad: number, feeder: number) {
+   if (feeder === siakad) return "Tidak ada";
+   return `${formatAngka(Math.abs(feeder - siakad))} lebih ${feeder > siakad ? "banyak" : "sedikit"} di Feeder`;
+}
+
+function pesan({ siakad, feeder }: Ringkasan) {
+   if (feeder === null) return FEEDER_GAGAL;
+   if (siakadBelumLengkap({ siakad, feeder })) return "AKM Siakad belum lengkap, jadi persentase pelaporannya belum bisa dihitung.";
+   return null;
+}
+
+function Isi({ ringkasan }: Readonly<{ ringkasan: Ringkasan }>) {
+   const { siakad, feeder } = ringkasan;
+
+   if (siakad === 0 && feeder === 0) {
+      return <p className="text-muted-foreground text-sm">Belum ada AKM pada periode ini. Silakan periksa data di Profeeder.</p>;
    }
 
-   const persen = (tersinkron / total) * 100;
-   const rincian = [
-      { nama: "Sudah tersinkron", jumlah: tersinkron, warna: "bg-kategori-1" },
-      { nama: "Belum tersinkron", jumlah: total - tersinkron, warna: "bg-muted-foreground/30" },
-   ];
+   const persen = persenPelaporan(ringkasan);
+   const keterangan = pesan(ringkasan);
+
+   return (
+      <div className="flex flex-col items-center gap-6 sm:flex-row lg:flex-col xl:flex-row">
+         {keterangan || persen === null ? (
+            <p className="text-muted-foreground w-full min-w-0 flex-1 text-sm">{keterangan}</p>
+         ) : (
+            <Donat
+               persen={persen}
+               label="Pelaporan"
+               rincian={`AKM Feeder ${formatAngka(feeder ?? 0)} dari AKM Siakad ${formatAngka(siakad)}`}
+               warna="stroke-kategori-1"
+               className="mx-0 size-44 shrink-0 text-sm"
+            />
+         )}
+         <dl className="flex w-full min-w-0 flex-1 flex-col gap-2 text-sm">
+            <div className="flex items-center justify-between gap-2">
+               <dt>AKM Siakad</dt>
+               <dd className="font-medium tabular-nums">{formatAngka(siakad)}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+               <dt className="flex items-center gap-2">
+                  <span className="bg-kategori-1 size-2.5 shrink-0 rounded-sm" aria-hidden="true" />
+                  AKM Feeder
+               </dt>
+               <dd className="font-medium tabular-nums">{feeder === null ? "—" : formatAngka(feeder)}</dd>
+            </div>
+            {feeder !== null && (
+               <div className="flex flex-wrap items-center justify-between gap-x-2 border-t pt-2">
+                  <dt>Selisih</dt>
+                  <dd className="font-medium tabular-nums">{teksSelisih(siakad, feeder)}</dd>
+               </div>
+            )}
+         </dl>
+      </div>
+   );
+}
+
+/** Mengambil datanya sendiri: Feeder bisa lambat atau mati, dan card lain tidak boleh ikut menunggu. */
+export default function IsiPelaporan() {
+   const { filter } = useFilterDashboard();
+   const query = useApiQuery<{ data: DetailPelaporan }>({
+      url: URL_PELAPORAN,
+      params: paramsDashboard(filter),
+      options: { enabled: filter.id_periode !== null },
+   });
+   const ringkasan = query.data?.data.ringkasan;
 
    return (
       <div className="flex flex-1 flex-col gap-4">
-         <Badge variant="outline">Data contoh</Badge>
-         <div className="flex flex-1 flex-col items-center gap-6 sm:flex-row">
-            <div className="relative size-40 shrink-0">
-               <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
-                  <circle cx="50" cy="50" r="42" fill="none" strokeWidth="14" className="stroke-muted-foreground/30" />
-                  {tersinkron > 0 && (
-                     <circle
-                        cx="50"
-                        cy="50"
-                        r="42"
-                        fill="none"
-                        pathLength={100}
-                        strokeWidth="14"
-                        strokeDasharray={`${persen} 100`}
-                        className="stroke-kategori-1"
-                     />
-                  )}
-               </svg>
-               <span className="absolute inset-0 flex items-center justify-center text-2xl font-semibold tabular-nums">
-                  {formatPersen(tersinkron, total)}
-               </span>
-            </div>
-            <ul className="flex w-full min-w-0 flex-1 flex-col gap-2 text-sm">
-               {rincian.map(({ nama, jumlah, warna }) => (
-                  <li key={nama} className="flex items-center gap-2">
-                     <span className={`size-2.5 shrink-0 rounded-sm ${warna}`} aria-hidden="true" />
-                     <span className="min-w-0 flex-1">{nama}</span>
-                     <span className="font-medium tabular-nums">{formatAngka(jumlah)}</span>
-                  </li>
-               ))}
-               <li className="flex items-center justify-between gap-2 border-t pt-2">
-                  <span>Total data di SIAKAD</span>
-                  <span className="font-medium tabular-nums">{formatAngka(total)}</span>
-               </li>
-            </ul>
-         </div>
-         <CatatanPenting>
-            Segera selesaikan pelaporan sebelum {formatTanggalPanjang(data.batas)} agar Perguruan Tinggi Anda tidak terkena sanksi oleh
-            PDDikti.
-         </CatatanPenting>
+         {query.isError ? (
+            <GagalMemuat title="Pelaporan PDDikti" onRetry={() => void query.refetch()} />
+         ) : (
+            <Skeleton loading={query.isLoading} name="beranda_kartu_pelaporan" select="viewport" stagger={false} className="my-auto">
+               {ringkasan && <Isi ringkasan={ringkasan} />}
+            </Skeleton>
+         )}
          <div className="flex justify-end border-t pt-3">
             <TautanDetail ke="/beranda/pelaporan" judul="Pelaporan PDDikti" />
          </div>
