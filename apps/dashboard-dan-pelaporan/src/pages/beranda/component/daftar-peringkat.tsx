@@ -21,7 +21,7 @@ type Props<T extends Baris> = {
 /** Baris yang muat tanpa menggulir; sisanya tidak ikut direkam sebagai skeleton. */
 const BARIS_TERLIHAT = 6;
 
-/** Program studi bernomor urut yang arah urutannya bisa dibalik. */
+/** Daftar bernomor urut yang arah urutannya bisa dibalik. */
 export default function DaftarPeringkat<T extends Baris>({
    judul,
    baris,
@@ -46,7 +46,7 @@ export default function DaftarPeringkat<T extends Baris>({
          </button>
          <div
             role="region"
-            aria-label={`${judul} per program studi`}
+            aria-label={`Daftar ${judul}`}
             tabIndex={0}
             className={cn(
                "[&::-webkit-scrollbar-thumb]:bg-border max-h-66 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full",

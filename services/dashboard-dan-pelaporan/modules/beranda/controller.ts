@@ -4,6 +4,7 @@ import {
    getDashboardService,
    getDetailMahasiswaService,
    getDetailPelaporanService,
+   getDetailPenerimaanService,
    getDetailPerkuliahanService,
    getFilterOptionsService,
 } from "./service";
@@ -61,6 +62,12 @@ export const berandaController: FastifyPluginAsync = async (fastify) => {
 
    fastify.get<{ Querystring: Lingkup }>("/pelaporan", { schema: schemaLingkup }, async (request, reply) => {
       const data = await getDetailPelaporanService(prisma, request.query, request.log);
+      if (!data) return reply.status(404).send(PERIODE_TIDAK_ADA);
+      return { success: true, data };
+   });
+
+   fastify.get<{ Querystring: Lingkup }>("/penerimaan", { schema: schemaLingkup }, async (request, reply) => {
+      const data = await getDetailPenerimaanService(prisma, request.query);
       if (!data) return reply.status(404).send(PERIODE_TIDAK_ADA);
       return { success: true, data };
    });
