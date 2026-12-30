@@ -120,8 +120,9 @@ export const samakanTerisiRepository = async (prisma: PrismaClient, id_periode: 
       else perJumlah.set(seharusnya, [id]);
    }
 
-   // Satu perintah untuk tiap nilai, bukan untuk tiap kelas.
-   await prisma.$transaction(
-      [...perJumlah].map(([terisi, id]) => prisma.kelas_kuliah.updateMany({ where: { id: { in: id } }, data: { terisi } })),
-   );
+   // Satu perintah untuk tiap nilai, bukan untuk tiap kelas. Tanpa transaksi: tiap perintah berdiri sendiri dan
+   // aman diulang, sedangkan jumlahnya bisa ratusan sehingga melewati batas waktu transaksi.
+   for (const [terisi, id] of perJumlah) {
+      await prisma.kelas_kuliah.updateMany({ where: { id: { in: id } }, data: { terisi } });
+   }
 };

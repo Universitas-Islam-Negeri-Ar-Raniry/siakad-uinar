@@ -70,10 +70,11 @@ export const simpanStatusSemesterRepository = async (prisma: PrismaClient, baris
       if (berbeda) perubahan.push({ id: ada.id, data });
    }
 
-   if (baru.length === 0 && perubahan.length === 0) return 0;
-
-   const [{ count }] = await prisma.$transaction([
-      prisma.status_semester.createMany({
+   // Tanpa transaksi: tiap baris berdiri sendiri dan aman diulang, sedangkan perubahan bisa seratus baris sekali simpan
+   // sehingga melewati batas waktu transaksi.
+   let ditambah = 0;
+   if (baru.length > 0) {
+      const { count } = await prisma.status_semester.createMany({
          data: baru.map((item) => ({
             ...item,
             ...NILAI_BAWAAN_STATUS_SEMESTER,
@@ -81,15 +82,16 @@ export const simpanStatusSemesterRepository = async (prisma: PrismaClient, baris
             user_modified: username,
          })),
          skipDuplicates: true,
-      }),
-      ...perubahan.map(({ id, data }) =>
-         prisma.status_semester.update({
-            where: { id },
-            data: { ...data, update_at: waktu, user_modified: username ?? undefined },
-            select: { id: true },
-         }),
-      ),
-   ]);
+      });
+      ditambah = count;
+   }
+   for (const { id, data } of perubahan) {
+      await prisma.status_semester.update({
+         where: { id },
+         data: { ...data, update_at: waktu, user_modified: username ?? undefined },
+         select: { id: true },
+      });
+   }
 
-   return count + perubahan.length;
+   return ditambah + perubahan.length;
 };

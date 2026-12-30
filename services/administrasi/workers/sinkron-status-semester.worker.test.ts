@@ -84,7 +84,6 @@ const siapkan = ({
 
    const prisma = {
       $queryRaw: async () => [{ app_key: "key-a", secret_key: "s" }],
-      $transaction: (operasi: Promise<unknown>[]) => Promise.all(operasi),
       periode: { findMany: async () => periode.map((id_periode) => ({ id_periode })) },
       status_mahasiswa: { findMany: async () => [{ id: "A" }] },
       riwayat_pendidikan: { findMany: async () => riwayat },

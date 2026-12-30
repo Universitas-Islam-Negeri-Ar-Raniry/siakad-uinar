@@ -94,7 +94,8 @@ const buatPrisma = (periode = [20262, 20261]) => {
    };
    const prisma = {
       ...tabel,
-      $transaction: async (isi: unknown) => (typeof isi === "function" ? await isi(tabel) : await Promise.all(isi as Promise<unknown>[])),
+      // Bentuk larik sengaja tidak didukung: batas waktunya hanya 5 detik dan pernah menggagalkan sinkron di produksi.
+      $transaction: async (isi: (tx: unknown) => unknown) => await isi(tabel),
    };
    return { prisma, detail, terisi };
 };
