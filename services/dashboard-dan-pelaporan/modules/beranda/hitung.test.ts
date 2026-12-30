@@ -56,6 +56,7 @@ describe("ringkasAkreditasi", () => {
       akreditasi_program_studi: {
          tanggal_berakhir_akreditasi: berakhir && `${berakhir}T00:00:00.000Z`,
          akreditasi: peringkat ? { nama: peringkat } : null,
+         lembaga_akreditasi: peringkat ? { nama: "BAN-PT" } : null,
       },
    });
 
@@ -82,6 +83,7 @@ describe("ringkasAkreditasi", () => {
       expect(hasil.berakhir.map((item) => item.nama)).toEqual(["S1 Lewat"]);
       expect(hasil.segera_berakhir.map((item) => item.nama)).toEqual(["S1 Hari ini", "S1 Tepat setahun"]);
       expect(hasil.belum_diisi).toBe(2);
+      expect(hasil.per_prodi.filter(({ lembaga }) => lembaga === "BAN-PT")).toHaveLength(5);
       expect(hasil.per_prodi.map((item) => [item.id, item.kondisi])).toEqual([
          ["Lewat", "kedaluwarsa"],
          ["Tidak terakreditasi", "kedaluwarsa"],

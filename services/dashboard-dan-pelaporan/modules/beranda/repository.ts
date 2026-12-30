@@ -92,7 +92,11 @@ export async function getAkreditasi(prisma: PrismaClient, lingkup: Lingkup) {
             nama: true,
             tingkat_pend: { select: { jenjang: true } },
             akreditasi_program_studi: {
-               select: { tanggal_berakhir_akreditasi: true, akreditasi: { select: { nama: true } } },
+               select: {
+                  tanggal_berakhir_akreditasi: true,
+                  akreditasi: { select: { nama: true } },
+                  lembaga_akreditasi: { select: { nama: true } },
+               },
             },
          },
          orderBy: { nama: "asc" },

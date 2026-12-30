@@ -48,7 +48,7 @@ export default function IsiAkreditasi({ data }: Readonly<{ data: Dashboard["akre
          )}
          {data.total > 0 && (
             <div className="flex justify-end border-t pt-3">
-               <DetailAkreditasi data={data} />
+               <DetailAkreditasi data={data} levelPt={levelPt} />
             </div>
          )}
       </div>
