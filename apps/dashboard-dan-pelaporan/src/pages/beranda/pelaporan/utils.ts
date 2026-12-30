@@ -1,4 +1,6 @@
-import { formatDesimal } from "../utils";
+import { endpoint, formatDesimal } from "../utils";
+
+export const URL_PELAPORAN = `${endpoint}/pelaporan`;
 
 export type ProdiPelaporan = {
    id: string;
@@ -16,6 +18,15 @@ export type DetailPelaporan = {
    ringkasan: { siakad: number; feeder: number | null };
    per_prodi: ProdiPelaporan[];
 };
+
+export const FEEDER_GAGAL =
+   "AKM Neo Feeder sedang tidak bisa diambil. Muat ulang halaman beberapa saat lagi atau periksa data di Profeeder.";
+
+/** Pada periode 20231 sampai 20252, AKM Feeder satu prodi paling banyak 1,23 kali AKM Siakad. */
+const RASIO_WAJAR = 1.5;
+
+/** Benar bila AKM Feeder jauh melebihi AKM Siakad, sehingga persentasenya tidak bermakna. */
+export const siakadBelumLengkap = ({ siakad, feeder }: { siakad: number; feeder: number }) => feeder > siakad * RASIO_WAJAR;
 
 /** Dua desimal; null bila tidak bisa dihitung. Selisih sekecil apa pun tidak dibulatkan menjadi 100. */
 export function persenPelaporan({ siakad, feeder }: { siakad: number; feeder: number | null }) {

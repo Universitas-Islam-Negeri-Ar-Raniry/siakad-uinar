@@ -5,6 +5,7 @@ import { configureBoneyard } from 'boneyard-js/react'
 
 import _header from './header.bones.json'
 import _beranda_dashboard from './beranda_dashboard.bones.json'
+import _beranda_kartu_pelaporan from './beranda_kartu_pelaporan.bones.json'
 import _beranda_lulusan from './beranda_lulusan.bones.json'
 import _beranda_mahasiswa from './beranda_mahasiswa.bones.json'
 import _beranda_pelaporan from './beranda_pelaporan.bones.json'
@@ -19,6 +20,7 @@ configureBoneyard({"color":"#e5e5e5","darkColor":"#2a2a2a","animate":"shimmer","
 registerBones({
   "header": _header,
   "beranda_dashboard": _beranda_dashboard,
+  "beranda_kartu_pelaporan": _beranda_kartu_pelaporan,
   "beranda_lulusan": _beranda_lulusan,
   "beranda_mahasiswa": _beranda_mahasiswa,
   "beranda_pelaporan": _beranda_pelaporan,

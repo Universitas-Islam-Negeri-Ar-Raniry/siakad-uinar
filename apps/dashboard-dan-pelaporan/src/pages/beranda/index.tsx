@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApiQuery } from "@/hooks/use-api-query";
 import { cn } from "@/lib/utils";
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "boneyard-js/react";
 import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
@@ -17,7 +17,7 @@ import IsiPembelajaran from "./component/isi-pembelajaran";
 import IsiPelaporan from "./component/isi-pelaporan";
 import IsiPenerimaan from "./component/isi-penerimaan";
 import { keuanganContoh } from "./component/keuangan-contoh";
-import { PELAPORAN_CONTOH } from "./component/pelaporan-contoh";
+import { URL_PELAPORAN } from "./pelaporan/utils";
 import { useFilterDashboard } from "./use-filter-dashboard";
 import { endpoint, paramsDashboard, ringkasPeriode, type Dashboard } from "./utils";
 
@@ -52,7 +52,7 @@ const BARIS: KartuBaris[][] = [
       },
    ],
    [
-      { kolom: "col-12 col-lg-6", judul: "Pelaporan PDDikti", isi: () => <IsiPelaporan data={PELAPORAN_CONTOH} /> },
+      { kolom: "col-12 col-lg-6", judul: "Pelaporan PDDikti", isi: () => <IsiPelaporan /> },
       { kolom: "col-12 col-lg-6", judul: "Akreditasi PT", isi: (data) => <IsiAkreditasi data={data.akreditasi} /> },
    ],
    [
@@ -84,6 +84,12 @@ export default function Page() {
    });
    const data = query.data?.data;
 
+   const queryClient = useQueryClient();
+   const muatUlang = () => {
+      void query.refetch();
+      void queryClient.invalidateQueries({ queryKey: [URL_PELAPORAN] });
+   };
+
    const pilihPeriode = (idPeriode: number) => ubahFilter("periode", String(idPeriode));
 
    if (queryOpsi.isError) return <GagalMemuat title="Dashboard Pimpinan" onRetry={() => void queryOpsi.refetch()} />;
@@ -103,7 +109,7 @@ export default function Page() {
                               size="icon-sm"
                               aria-label="Muat ulang data"
                               disabled={query.isFetching}
-                              onClick={() => void query.refetch()}
+                              onClick={muatUlang}
                            >
                               <RefreshCw className={cn(query.isFetching && "motion-safe:animate-spin")} />
                            </Button>

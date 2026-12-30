@@ -4,12 +4,10 @@ import { Lightbulb } from "lucide-react";
 import DaftarPeringkat from "../component/daftar-peringkat";
 import HalamanDetail from "../component/halaman-detail";
 import KartuBagian from "../component/kartu-bagian";
-import { endpoint, formatAngka, ringkasPeriode } from "../utils";
+import { formatAngka, ringkasPeriode } from "../utils";
 import Donat from "./component/donat";
 import GrafikAkm from "./component/grafik-akm";
-import { persenPelaporan, teksPersen, type DetailPelaporan } from "./utils";
-
-const FEEDER_GAGAL = "AKM Neo Feeder sedang tidak bisa diambil. Muat ulang halaman beberapa saat lagi atau periksa data di Profeeder.";
+import { FEEDER_GAGAL, URL_PELAPORAN, persenPelaporan, teksPersen, type DetailPelaporan } from "./utils";
 
 const rincian = ({ siakad, feeder }: { siakad: number; feeder: number | null }) =>
    `AKM Feeder ${feeder === null ? "tidak diketahui" : formatAngka(feeder)} dari AKM Siakad ${formatAngka(siakad)}`;
@@ -85,7 +83,7 @@ function Isi({ data }: Readonly<{ data: DetailPelaporan }>) {
 
 export default function Page() {
    return (
-      <HalamanDetail<DetailPelaporan> judul="Detail Pelaporan PDDikti" url={`${endpoint}/pelaporan`} skeleton="beranda_pelaporan">
+      <HalamanDetail<DetailPelaporan> judul="Detail Pelaporan PDDikti" url={URL_PELAPORAN} skeleton="beranda_pelaporan">
          {(data) => <Isi data={data} />}
       </HalamanDetail>
    );

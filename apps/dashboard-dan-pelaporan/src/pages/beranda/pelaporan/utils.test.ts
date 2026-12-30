@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { langkahSumbu, persenPelaporan, teksPersen } from "./utils";
+import { siakadBelumLengkap, langkahSumbu, persenPelaporan, teksPersen } from "./utils";
 
 describe("persenPelaporan", () => {
    test("AKM Feeder dibagi AKM Siakad", () => {
@@ -26,4 +26,18 @@ test("teksPersen", () => {
 
 test("langkahSumbu", () => {
    expect([25, 1757, 1800, 1801, 4287].map(langkahSumbu)).toEqual([100, 100, 100, 200, 500]);
+});
+
+describe("siakadBelumLengkap", () => {
+   test("selisih wajar tetap dianggap lengkap", () => {
+      expect(siakadBelumLengkap({ siakad: 20597, feeder: 20681 })).toBe(false);
+      expect(siakadBelumLengkap({ siakad: 56, feeder: 69 })).toBe(false);
+      expect(siakadBelumLengkap({ siakad: 1184, feeder: 255 })).toBe(false);
+      expect(siakadBelumLengkap({ siakad: 0, feeder: 0 })).toBe(false);
+   });
+
+   test("Feeder jauh melebihi SIAKAD berarti AKM Siakad belum lengkap", () => {
+      expect(siakadBelumLengkap({ siakad: 2, feeder: 19079 })).toBe(true);
+      expect(siakadBelumLengkap({ siakad: 0, feeder: 26 })).toBe(true);
+   });
 });

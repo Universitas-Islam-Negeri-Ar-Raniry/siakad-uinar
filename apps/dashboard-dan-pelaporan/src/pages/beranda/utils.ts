@@ -177,9 +177,6 @@ export function tingkatCapaian(nilai: number, total: number): "baik" | "cukup" |
 export const formatTanggal = (tanggal: string) =>
    new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(tanggal));
 
-export const formatTanggalPanjang = (tanggal: string) =>
-   new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(tanggal));
-
 /** Peringkat skema lama (A, B, C) disejajarkan levelnya, tetapi tetap ditulis dengan nama aslinya. */
 const LEVEL_PERINGKAT: Record<string, number> = { Unggul: 3, A: 3, "Baik Sekali": 2, B: 2, Baik: 1, C: 1, Minimum: 1 };
 const PERINGKAT_BAKU = ["Unggul", "Baik Sekali", "Baik"];
