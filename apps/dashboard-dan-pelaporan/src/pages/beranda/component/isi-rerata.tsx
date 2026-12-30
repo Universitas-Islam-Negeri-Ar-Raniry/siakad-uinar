@@ -15,26 +15,30 @@ type Props = {
 };
 
 export default function IsiRerata({ judul, nilai, total, perProdi, keterangan, kosong, detail }: Readonly<Props>) {
-   if (total === 0) return <p className="text-muted-foreground text-sm">{kosong}</p>;
-
    return (
       <div className="flex flex-1 flex-col gap-4">
-         <div className="flex flex-col gap-1">
-            <Gauge nilai={nilai} total={total} teks={formatPersen(nilai, total)} label={judul} />
-            <p className="text-muted-foreground text-center text-xs">{keterangan}</p>
-         </div>
-         <ul
-            className="focus-visible:ring-ring/50 flex max-h-48 flex-col gap-2 overflow-y-auto rounded-md text-sm outline-none focus-visible:ring-3"
-            tabIndex={0}
-            aria-label={`${judul} per program studi`}
-         >
-            {perProdi.map((prodi) => (
-               <li key={prodi.id} className="flex items-baseline gap-3">
-                  <LabelPersen nilai={prodi.nilai} total={prodi.total} />
-                  <span className="min-w-0">{prodi.nama}</span>
-               </li>
-            ))}
-         </ul>
+         {total === 0 ? (
+            <p className="text-muted-foreground text-sm">{kosong}</p>
+         ) : (
+            <>
+               <div className="flex flex-col gap-1">
+                  <Gauge nilai={nilai} total={total} teks={formatPersen(nilai, total)} label={judul} />
+                  <p className="text-muted-foreground text-center text-xs">{keterangan}</p>
+               </div>
+               <ul
+                  className="focus-visible:ring-ring/50 flex max-h-48 flex-col gap-2 overflow-y-auto rounded-md text-sm outline-none focus-visible:ring-3"
+                  tabIndex={0}
+                  aria-label={`${judul} per program studi`}
+               >
+                  {perProdi.map((prodi) => (
+                     <li key={prodi.id} className="flex items-baseline gap-3">
+                        <LabelPersen nilai={prodi.nilai} total={prodi.total} />
+                        <span className="min-w-0">{prodi.nama}</span>
+                     </li>
+                  ))}
+               </ul>
+            </>
+         )}
          <div className="mt-auto flex justify-end border-t pt-3">{detail}</div>
       </div>
    );

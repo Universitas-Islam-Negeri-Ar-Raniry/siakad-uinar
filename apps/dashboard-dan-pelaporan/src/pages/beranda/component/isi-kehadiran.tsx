@@ -1,29 +1,17 @@
-import { formatAngka, formatPersen, type Dashboard } from "../utils";
-import DetailRerata from "./detail-rerata";
+import { formatAngka, type Dashboard } from "../utils";
 import IsiRerata from "./isi-rerata";
+import TautanDetail from "./tautan-detail";
 
-export default function IsiKehadiran({ data, periode }: Readonly<{ data: Dashboard["kehadiran"]; periode: string }>) {
-   const pertemuan = formatAngka(data.pertemuan);
-   const rerata = {
-      judul: "Rerata Kehadiran Mahasiswa",
-      perProdi: data.per_prodi.map(({ id, nama, hadir, tercatat }) => ({ id, nama, nilai: hadir, total: tercatat })),
-   };
-
+export default function IsiKehadiran({ data }: Readonly<{ data: Dashboard["kehadiran"] }>) {
    return (
       <IsiRerata
-         {...rerata}
+         judul="Rerata Kehadiran Mahasiswa"
          nilai={data.hadir}
          total={data.tercatat}
-         keterangan={`Dari ${pertemuan} pertemuan yang presensinya terisi`}
+         perProdi={data.per_prodi.map(({ id, nama, hadir, tercatat }) => ({ id, nama, nilai: hadir, total: tercatat }))}
+         keterangan={`Dari ${formatAngka(data.pertemuan)} pertemuan yang presensinya terisi`}
          kosong="Belum ada data presensi pada periode ini."
-         detail={
-            <DetailRerata
-               {...rerata}
-               ringkasan={`${periode}: ${formatPersen(data.hadir, data.tercatat)} dari ${formatAngka(data.tercatat)} catatan presensi pada ${pertemuan} pertemuan.`}
-               kolom={{ nilai: "Hadir", sisa: "Tidak hadir", persen: "Kehadiran" }}
-               catatan="Angka dalam catatan presensi. Tidak hadir mencakup ijin, sakit, dan alfa."
-            />
-         }
+         detail={<TautanDetail ke="/beranda/perkuliahan" judul="Rerata Kehadiran Mahasiswa" />}
       />
    );
 }
