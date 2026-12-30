@@ -44,6 +44,7 @@ export type KelasBaru = {
       is_mbkm: "IYA" | "TIDAK";
    };
    dosen: { nip: string; nama: string | null }[];
+   /** Hanya prodi mahasiswa pesertanya; prodi pemilik kelas tidak ikut bila tidak ada mahasiswanya. */
    id_prodi_sebaran: string[];
 };
 
@@ -63,7 +64,8 @@ export const petakanKelas = (data: SevimaKelas[], referensi: ReferensiKelas) => 
          kunciMatakuliah(item.id_program_studi, Number(item.id_kurikulum), item.kode_mata_kuliah.trim()),
       );
       const id_sistem_kuliah = referensi.sistemKuliah.get(item.sistem_kuliah);
-      if (!matakuliah) tidakDikenal.add(`mata kuliah ${item.kode_mata_kuliah} kurikulum ${item.id_kurikulum} prodi ${item.id_program_studi}`);
+      if (!matakuliah)
+         tidakDikenal.add(`mata kuliah ${item.kode_mata_kuliah} kurikulum ${item.id_kurikulum} prodi ${item.id_program_studi}`);
       if (!id_sistem_kuliah) tidakDikenal.add(`sistem kuliah ${item.sistem_kuliah || "kosong"}`);
       if (!matakuliah || !id_sistem_kuliah) continue;
 
@@ -72,7 +74,7 @@ export const petakanKelas = (data: SevimaKelas[], referensi: ReferensiKelas) => 
          if (nip) dosen.set(nip, nama);
       }
 
-      const sebaran = new Set([matakuliah.id_program_studi]);
+      const sebaran = new Set<string>();
       for (const { id_program_studi } of item.relation?.peserta ?? []) {
          const idProdi = referensi.prodi.get(id_program_studi);
          if (idProdi) sebaran.add(idProdi);
