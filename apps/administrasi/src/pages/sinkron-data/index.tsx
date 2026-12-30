@@ -28,14 +28,15 @@ export default function Index() {
             </Empty>
          ) : (
             daftarSumber.map((sumber) => (
-               <section key={sumber} aria-label={`Sumber ${sumber}`} className="flex flex-col gap-3 not-first-of-type:mt-4">
+               <section key={sumber} aria-label={`Sumber ${sumber}`} className="@container flex flex-col gap-3 not-first-of-type:mt-4">
                   <h2 className="text-lg font-semibold">{sumber}</h2>
-                  <ItemGroup className="gap-2.5">
+                  <ItemGroup className="grid grid-cols-1 gap-2.5 @xl:grid-cols-2 @4xl:grid-cols-3">
                      {syncItems
                         .filter((item) => item.source === sumber)
                         .map((item, index) => (
                            <motion.div
                               key={item.id}
+                              className="min-w-0"
                               initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ duration: 0.2, delay: index * 0.02 }}
