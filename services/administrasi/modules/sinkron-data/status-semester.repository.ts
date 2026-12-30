@@ -1,7 +1,8 @@
 import type { PrismaClient } from "../../../../generated/prisma/client";
 import type { BarisStatusSemester, ReferensiStatusSemester } from "./status-semester";
 
-const ID_PEMBIAYAAN_MANDIRI = 1;
+/** Tidak tersedia di Sevima; pembiayaan 1 adalah mandiri. */
+export const NILAI_BAWAAN_STATUS_SEMESTER = { biaya_kuliah_smt: 0, id_pembiayaan: 1 };
 
 export const getReferensiStatusSemesterRepository = async (prisma: PrismaClient): Promise<ReferensiStatusSemester> => {
    const [periode, status] = await Promise.all([
@@ -72,8 +73,7 @@ export const simpanStatusSemesterRepository = async (prisma: PrismaClient, baris
       prisma.status_semester.createMany({
          data: baru.map((item) => ({
             ...item,
-            biaya_kuliah_smt: 0,
-            id_pembiayaan: ID_PEMBIAYAAN_MANDIRI,
+            ...NILAI_BAWAAN_STATUS_SEMESTER,
             create_at: waktu,
             user_modified: username,
          })),
