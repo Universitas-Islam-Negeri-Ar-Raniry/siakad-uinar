@@ -24,7 +24,7 @@ BigInt.prototype.toJSON = function () {
 
 // routes
 import { normalizeEmptyString } from "./middleware/normalizeEmptyString";
-import { keycloakAuthPlugin, type KeycloakUser } from "../../prisma/keycloak-auth";
+import { keycloakAuthPlugin, pasangPemeriksaanAwal, type KeycloakUser } from "../../prisma/keycloak-auth";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -189,8 +189,7 @@ async function main() {
    } else if (process.env.BYPASS_AUTH !== "true") {
       await fastify.register(keycloakAuthPlugin);
 
-      fastify.addHook("preHandler", fastify.authenticate);
-      fastify.addHook("preHandler", fastify.requireRoles(["mahasiswa"]));
+      pasangPemeriksaanAwal(fastify, fastify.authenticate, fastify.requireRoles(["mahasiswa"]));
    } else {
       // Mode development tanpa Keycloak (BYPASS_AUTH sudah ditolak di production): login sebagai mahasiswa DEV_MAHASISWA_NIM.
       if (!DEV_MAHASISWA_NIM) {

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import jwt from "jsonwebtoken";
 import jwksClient from "jwks-rsa";
@@ -65,6 +65,24 @@ const verifyToken = (token: string): Promise<KeycloakUser> => {
       );
    });
 };
+
+type Pemeriksaan = (request: FastifyRequest, reply: FastifyReply) => Promise<unknown>;
+
+/**
+ * Memasang pemeriksaan akses sebelum body dibaca dan divalidasi, sehingga permintaan tanpa hak
+ * mendapat 401/403, bukan 400 yang membocorkan nama kolom.
+ *
+ * Tahapnya `preParsing`, bukan `onRequest`: hook onRequest global berjalan sebelum rate limit per IP
+ * (yang dipasang per route), sehingga permintaan tanpa token tidak akan ikut dibatasi.
+ */
+export function pasangPemeriksaanAwal(fastify: FastifyInstance, ...pemeriksaan: Pemeriksaan[]) {
+   for (const periksa of pemeriksaan) {
+      // Hasilnya sengaja tidak dikembalikan: nilai balik hook preParsing dianggap sebagai body pengganti.
+      fastify.addHook("preParsing", async (request, reply) => {
+         await periksa(request, reply);
+      });
+   }
+}
 
 export const keycloakAuthPlugin: FastifyPluginAsync = async (fastify) => {
    const { prisma } = fastify;

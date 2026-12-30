@@ -1,4 +1,5 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
+import { pasangPemeriksaanAwal } from "../../../../../prisma/keycloak-auth";
 import { getBerkasService, hapusBerkasService, simpanBerkasService, unduhBerkasService } from "./berkas";
 import { buktiDaftarUlangService, getKuesionerDaftarUlangService, konfirmasiDaftarUlangService, payloadKonfirmasiDaftarUlang } from "./daftar-ulang";
 import { requireAkunPendaftar } from "./guard";
@@ -50,7 +51,7 @@ export const portalPendaftaranController: FastifyPluginAsync = async (fastify) =
    const tags = ["Portal Pendaftaran"];
    const response = { 200: responseData };
 
-   fastify.addHook("preHandler", requireAkunPendaftar);
+   pasangPemeriksaanAwal(fastify, requireAkunPendaftar);
 
    const route = (
       method: "GET" | "POST" | "PUT" | "DELETE",
