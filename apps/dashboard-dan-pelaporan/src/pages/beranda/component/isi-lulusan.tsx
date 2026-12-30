@@ -1,9 +1,9 @@
 import { FileText, GraduationCap } from "lucide-react";
 import { formatAngka, formatDesimal, formatTahun, semesterKeTahun, type Dashboard } from "../utils";
 import AngkaLulusan from "./angka-lulusan";
-import DetailLulusan from "./detail-lulusan";
 import KesesuaianKerja from "./kesesuaian-kerja";
 import KolomLulusan from "./kolom-lulusan";
+import TautanDetail from "./tautan-detail";
 import { TRACER_KOSONG } from "./tracer-kosong";
 import WaktuTunggu from "./waktu-tunggu";
 
@@ -62,7 +62,7 @@ export default function IsiLulusan({ data }: Readonly<{ data: Dashboard["lulusan
             </KolomLulusan>
          </div>
          <div className="flex justify-end border-t pt-3">
-            <DetailLulusan data={data} />
+            <TautanDetail ke="/beranda/lulusan" judul="Lulusan" />
          </div>
       </div>
    );

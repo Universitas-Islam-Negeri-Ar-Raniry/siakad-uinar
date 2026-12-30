@@ -167,7 +167,7 @@ export function ringkasLulusan(daftar: Lulusan[]) {
 
 type JenjangProdi = { tingkat_pend: { jenjang: string; keterangan: string | null } };
 
-const tahunPeriode = (idPeriode: Angka) => Math.floor(Number(idPeriode) / 10);
+export const tahunPeriode = (idPeriode: Angka) => Math.floor(Number(idPeriode) / 10);
 
 /** Rerata satu tahun akademik (semua semesternya) dan tahun sebelumnya, untuk setiap jenjang yang punya prodi. */
 export function ringkasLulusanTahunan(daftar: Lulusan[], daftarProdi: JenjangProdi[], idPeriode: number) {
