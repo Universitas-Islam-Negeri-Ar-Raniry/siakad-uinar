@@ -249,6 +249,37 @@ export const unduhPeriode = async <T>(
    return berhasil && !signal.aborted;
 };
 
+/** Sama dengan isi satu halaman Sevima, jadi satu kelompok NIM cukup satu request. */
+const MAHASISWA_PER_REQUEST = 100;
+
+/**
+ * Mengambil perwalian sekelompok NIM; `null` bila gagal.
+ * Halaman `perwalian` tidak ditelusuri berurutan: urutannya berubah-ubah sehingga ada mahasiswa yang terlewat.
+ */
+export const ambilPerwalian = async <T>(ambil: PengambilSevima, id_periode: number, daftarNim: string[]) => {
+   const hasil = await ambil<T>("perwalian", { "f-id_periode": id_periode, "f-nim-in": daftarNim.join(",") });
+   return !hasil || hasil === "tidak-ada" ? null : hasil.data.map((item) => item.attributes);
+};
+
+/** Mengerjakan NIM per kelompok. Kelompok lain tetap dikerjakan bila ada yang gagal; hasilnya `true` bila semuanya selesai. */
+export const kerjakanPerKelompokNim = async (
+   daftarNim: string[],
+   signal: AbortSignal,
+   kerjakan: (kelompok: string[]) => Promise<boolean>,
+) => {
+   const antrean = [...daftarNim].sort();
+   let selesai = true;
+   await Promise.all(
+      Array.from({ length: CONCURRENCY }, async () => {
+         while (antrean.length > 0 && !signal.aborted) {
+            if (!(await kerjakan(antrean.splice(0, MAHASISWA_PER_REQUEST)))) selesai = false;
+         }
+      }),
+   );
+
+   return selesai && !signal.aborted;
+};
+
 /** Mengunduh dan menyimpan semua halaman yang belum selesai dari satu endpoint daftar Sevima. */
 export const prosesSemuaHalamanSevima = async <T>(opsi: Opsi<T>) => {
    const { job, signal, endpoint, simpanHalaman } = opsi;

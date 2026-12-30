@@ -17,13 +17,18 @@ import {
 import type { ReferensiStatusSemester } from "../modules/sinkron-data/status-semester";
 import { getReferensiStatusSemesterRepository } from "../modules/sinkron-data/status-semester.repository";
 import { krsMahasiswaState, type SyncJob } from "../modules/sinkron-data/sync-state";
-import { buatPengambilSevima, kerjakanHalaman, unduhPeriode, type HasilHalaman, type PengambilSevima } from "./halaman-sevima";
+import {
+   ambilPerwalian,
+   buatPengambilSevima,
+   kerjakanHalaman,
+   kerjakanPerKelompokNim,
+   unduhPeriode,
+   type HasilHalaman,
+   type PengambilSevima,
+} from "./halaman-sevima";
 import { startSyncWorker, type SyncRun } from "./sync-runner";
 
 const LABEL = "KRS mahasiswa";
-/** Sama dengan isi satu halaman Sevima, jadi satu kelompok NIM cukup satu request. */
-const MAHASISWA_PER_REQUEST = 100;
-const REQUEST_PARALEL = 4;
 
 export class KrsMahasiswaSyncRun implements SyncRun {
    constructor(
@@ -59,18 +64,11 @@ export class KrsMahasiswaSyncRun implements SyncRun {
       peserta: PesertaKelas,
       referensi: ReferensiStatusSemester,
    ) => {
-      // Halaman `perwalian` tidak ditelusuri berurutan: urutannya berubah-ubah sehingga ada mahasiswa yang terlewat.
-      const hasil = await ambil<SevimaPerwalianKrs>("perwalian", { "f-id_periode": id_periode, "f-nim-in": daftarNim.join(",") });
-      if (!hasil || hasil === "tidak-ada") return false;
+      const perwalian = await ambilPerwalian<SevimaPerwalianKrs>(ambil, id_periode, daftarNim);
+      if (!perwalian) return false;
 
       const riwayat = await getRiwayatMenurutNimRepository(this.prisma, daftarNim);
-      const { tidakDikenal, ...data } = petakanKrs(
-         daftarNim,
-         hasil.data.map((item) => item.attributes),
-         peserta,
-         riwayat,
-         referensi,
-      );
+      const { tidakDikenal, ...data } = petakanKrs(daftarNim, perwalian, peserta, riwayat, referensi);
       this.catatDilewati(tidakDikenal);
 
       // Dicatat tiap kelompok supaya progres terlihat di tengah periode.
@@ -93,19 +91,12 @@ export class KrsMahasiswaSyncRun implements SyncRun {
       );
       if (!terunduh) return { tersimpan: 0, selesai: false };
 
-      const daftarNim = [...peserta.keys()].sort();
-      let selesai = true;
-      await Promise.all(
-         Array.from({ length: REQUEST_PARALEL }, async () => {
-            while (daftarNim.length > 0 && !signal.aborted) {
-               const kelompok = daftarNim.splice(0, MAHASISWA_PER_REQUEST);
-               if (!(await this.simpanKelompok(kelompok, id_periode, ambil, peserta, referensi))) selesai = false;
-            }
-         }),
+      const selesai = await kerjakanPerKelompokNim([...peserta.keys()], signal, (daftarNim) =>
+         this.simpanKelompok(daftarNim, id_periode, ambil, peserta, referensi),
       );
 
       await samakanTerisiRepository(prisma, id_periode, new Set([...peserta.values()].flatMap((item) => [...item])));
-      return { tersimpan: 0, selesai: selesai && !signal.aborted };
+      return { tersimpan: 0, selesai };
    };
 
    run = async () => {

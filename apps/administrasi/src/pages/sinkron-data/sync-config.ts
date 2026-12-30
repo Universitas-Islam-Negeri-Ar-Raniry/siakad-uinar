@@ -24,6 +24,7 @@ import {
    MapPin,
    NotebookPen,
    Presentation,
+   ScrollText,
    School,
    Trophy,
    UserCheck,
@@ -136,6 +137,17 @@ export const syncItems: SyncConfig[] = [
       icon: NotebookPen,
       endpoint: "/sinkron-data/krs-mahasiswa",
       satuan: "mata kuliah KRS ditambah atau disetujui",
+      satuanProgres: "Periode",
+   },
+   {
+      id: "nilai-mahasiswa",
+      title: "Nilai Mahasiswa",
+      description:
+         "Mengisi dan menimpa nilai semua periode, kecuali yang diinput di SIAKAD. Unduh KRS Mahasiswa lebih dulu; bisa beberapa jam.",
+      source: "Sevima",
+      icon: ScrollText,
+      endpoint: "/sinkron-data/nilai-mahasiswa",
+      satuan: "nilai diisi atau diperbarui",
       satuanProgres: "Periode",
    },
    {
