@@ -7,10 +7,18 @@ import KartuBagian from "../component/kartu-bagian";
 import { formatAngka, ringkasPeriode } from "../utils";
 import Donat from "./component/donat";
 import GrafikAkm from "./component/grafik-akm";
-import { FEEDER_GAGAL, URL_PELAPORAN, persenPelaporan, teksPersen, type DetailPelaporan } from "./utils";
+import {
+   FEEDER_GAGAL,
+   URL_PELAPORAN,
+   kendalaPelaporan,
+   persenPelaporan,
+   siakadBelumLengkap,
+   teksPersen,
+   type DetailPelaporan,
+} from "./utils";
 
 const rincian = ({ siakad, feeder }: { siakad: number; feeder: number | null }) =>
-   `AKM Feeder ${feeder === null ? "tidak diketahui" : formatAngka(feeder)} dari AKM Siakad ${formatAngka(siakad)}`;
+   `AKM Feeder ${feeder === null ? "tidak diketahui" : formatAngka(feeder)} dari AKM Siakad ${formatAngka(siakad)}${siakadBelumLengkap({ siakad, feeder }) ? " (belum lengkap)" : ""}`;
 
 function LencanaPersen({ persen }: Readonly<{ persen: number | null }>) {
    return (
@@ -31,36 +39,30 @@ function Isi({ data }: Readonly<{ data: DetailPelaporan }>) {
    const { ringkasan, per_prodi } = data;
    const periode = ringkasPeriode(data.periode.nama);
    const persen = persenPelaporan(ringkasan);
+   const persenProdi = per_prodi.map((prodi) => ({ ...prodi, nilai: persenPelaporan(prodi) }));
    const kosong = <p className="text-muted-foreground">Belum ada AKM pada periode ini. Silakan periksa data di Profeeder.</p>;
 
    return (
       <div className="grid gap-4 xl:grid-cols-3">
          <KartuBagian
             judul="Persentase Pelaporan"
-            info="Persentase dihitung berdasarkan jumlah data yang sudah tersinkronisasi ke PDDikti dibandingkan dengan total data di SIM Akademik. Nilainya di atas 100% bila data di Feeder lebih banyak. Apabila data pelaporan PDDikti tidak muncul atau tidak ada, silakan periksa data di Profeeder."
+            info="Persentase dihitung berdasarkan jumlah data yang sudah tersinkronisasi ke PDDikti dibandingkan dengan total data di SIM Akademik. Nilainya di atas 100% bila data di Feeder lebih banyak, dan tidak dihitung bila AKM Siakad belum lengkap. Apabila data pelaporan PDDikti tidak muncul atau tidak ada, silakan periksa data di Profeeder."
             periode={periode}
          >
+            {per_prodi.length === 0 && kosong}
             {persen === null ? (
-               per_prodi.length === 0 ? (
-                  kosong
-               ) : (
-                  <p className="text-muted-foreground">
-                     {ringkasan.feeder === null
-                        ? FEEDER_GAGAL
-                        : "Persentase belum bisa dihitung karena belum ada AKM Siakad pada periode ini."}
-                  </p>
-               )
+               per_prodi.length > 0 && <p className="text-muted-foreground">{kendalaPelaporan(ringkasan)}</p>
             ) : (
-               <>
-                  <Donat persen={persen} label="Pelaporan" rincian={rincian(ringkasan)} />
-                  <DaftarPeringkat
-                     judul="Persentase Pelaporan"
-                     baris={per_prodi.map((prodi) => ({ ...prodi, nilai: persenPelaporan(prodi) }))}
-                     arahAwal="naik"
-                     tampilkan={({ nilai }) => <LencanaPersen persen={nilai} />}
-                     rincian={rincian}
-                  />
-               </>
+               <Donat persen={persen} label="Pelaporan" rincian={rincian(ringkasan)} />
+            )}
+            {persenProdi.some(({ nilai }) => nilai !== null) && (
+               <DaftarPeringkat
+                  judul="Persentase Pelaporan"
+                  baris={persenProdi}
+                  arahAwal="naik"
+                  tampilkan={({ nilai }) => <LencanaPersen persen={nilai} />}
+                  rincian={rincian}
+               />
             )}
             <p className="text-muted-foreground mt-auto flex gap-2 border-t pt-4 text-xs">
                <Lightbulb className="text-kategori-2 size-4 shrink-0" aria-hidden="true" />

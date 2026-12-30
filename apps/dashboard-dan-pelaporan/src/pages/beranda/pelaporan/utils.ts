@@ -25,12 +25,20 @@ export const FEEDER_GAGAL =
 /** Pada periode 20231 sampai 20252, AKM Feeder satu prodi paling banyak 1,23 kali AKM Siakad. */
 const RASIO_WAJAR = 1.5;
 
-/** Benar bila AKM Feeder jauh melebihi AKM Siakad, sehingga persentasenya tidak bermakna. */
-export const siakadBelumLengkap = ({ siakad, feeder }: { siakad: number; feeder: number }) => feeder > siakad * RASIO_WAJAR;
+type JumlahAkm = { siakad: number; feeder: number | null };
 
-/** Dua desimal; null bila tidak bisa dihitung. Selisih sekecil apa pun tidak dibulatkan menjadi 100. */
-export function persenPelaporan({ siakad, feeder }: { siakad: number; feeder: number | null }) {
-   if (feeder === null || siakad === 0) return null;
+/** Benar bila AKM Feeder jauh melebihi AKM Siakad, sehingga persentasenya tidak bermakna. */
+export const siakadBelumLengkap = ({ siakad, feeder }: JumlahAkm) => feeder !== null && feeder > siakad * RASIO_WAJAR;
+
+/** Alasan persentase tidak ditampilkan; null bila tidak ada kendala. */
+export function kendalaPelaporan(jumlah: JumlahAkm) {
+   if (jumlah.feeder === null) return FEEDER_GAGAL;
+   return siakadBelumLengkap(jumlah) ? "AKM Siakad belum lengkap, jadi persentase pelaporannya belum bisa dihitung." : null;
+}
+
+/** Dua desimal; null bila tidak bisa dihitung atau AKM Siakad belum lengkap. Selisih sekecil apa pun tidak dibulatkan menjadi 100. */
+export function persenPelaporan({ siakad, feeder }: JumlahAkm) {
+   if (feeder === null || siakad === 0 || siakadBelumLengkap({ siakad, feeder })) return null;
    const persen = Math.round((feeder / siakad) * 10_000) / 100;
    if (persen !== 100 || feeder === siakad) return persen;
    return feeder < siakad ? 99.99 : 100.01;

@@ -2,7 +2,7 @@ import { GagalMemuat } from "@/components/gagal-memuat";
 import { useApiQuery } from "@/hooks/use-api-query";
 import { Skeleton } from "boneyard-js/react";
 import Donat from "../pelaporan/component/donat";
-import { FEEDER_GAGAL, URL_PELAPORAN, persenPelaporan, siakadBelumLengkap, type DetailPelaporan } from "../pelaporan/utils";
+import { URL_PELAPORAN, kendalaPelaporan, persenPelaporan, type DetailPelaporan } from "../pelaporan/utils";
 import { useFilterDashboard } from "../use-filter-dashboard";
 import { formatAngka, paramsDashboard } from "../utils";
 import TautanDetail from "./tautan-detail";
@@ -14,12 +14,6 @@ function teksSelisih(siakad: number, feeder: number) {
    return `${formatAngka(Math.abs(feeder - siakad))} lebih ${feeder > siakad ? "banyak" : "sedikit"} di Feeder`;
 }
 
-function pesan({ siakad, feeder }: Ringkasan) {
-   if (feeder === null) return FEEDER_GAGAL;
-   if (siakadBelumLengkap({ siakad, feeder })) return "AKM Siakad belum lengkap, jadi persentase pelaporannya belum bisa dihitung.";
-   return null;
-}
-
 function Isi({ ringkasan }: Readonly<{ ringkasan: Ringkasan }>) {
    const { siakad, feeder } = ringkasan;
 
@@ -28,7 +22,7 @@ function Isi({ ringkasan }: Readonly<{ ringkasan: Ringkasan }>) {
    }
 
    const persen = persenPelaporan(ringkasan);
-   const keterangan = pesan(ringkasan);
+   const keterangan = kendalaPelaporan(ringkasan);
 
    return (
       <div className="flex flex-col items-center gap-6 sm:flex-row lg:flex-col xl:flex-row">
