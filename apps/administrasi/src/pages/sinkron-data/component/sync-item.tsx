@@ -5,18 +5,21 @@ import { usePostMutation } from "@/hooks/use-post-mutation";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "boneyard-js/react";
 import { Download, KeyRound, Loader2, Pause, Play, Square } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import type { SyncConfig } from "../sync-config";
 import { statusLabel, statusVariant, type SyncStatus } from "../sync-job";
 import { useStatusSinkron } from "../use-status-sinkron";
+import PilihPeriode from "./pilih-periode";
 
 const numberFormat = new Intl.NumberFormat("id-ID");
 
 type ErrorResponse = { message?: string };
 
-export default function SyncItem({ title, description, icon: Icon, endpoint, satuan }: SyncConfig) {
+export default function SyncItem({ title, description, icon: Icon, endpoint, satuan, pilihPeriode }: SyncConfig) {
    const { content, isLoading, refetch } = useStatusSinkron(endpoint);
+
+   const [periode, setPeriode] = useState<string | null>(null);
 
    const status: SyncStatus = content.status ?? "idle";
    const totalPage = content.total_page ?? 0;
@@ -34,9 +37,9 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
    const isMutating = start.isPending || pause.isPending || resume.isPending || cancel.isPending;
 
    const run = useCallback(
-      (mutation: typeof start) => {
+      (mutation: typeof start, payload: { id_periode?: string } = {}) => {
          mutation.mutate(
-            {},
+            payload,
             {
                onSuccess: (response: ErrorResponse) => {
                   toast.success(response?.message ?? "Berhasil");
@@ -136,10 +139,18 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
                   </Button>
                )}
                {!isActive && status !== "paused" && (
-                  <Button size="sm" variant={canResume ? "outline" : "default"} onClick={() => run(start)} disabled={isMutating}>
-                     {start.isPending ? <Loader2 className="animate-spin" /> : <Download />}
-                     Download
-                  </Button>
+                  <>
+                     {pilihPeriode && <PilihPeriode endpoint={endpoint} value={periode} onChange={setPeriode} disabled={isMutating} />}
+                     <Button
+                        size="sm"
+                        variant={canResume ? "outline" : "default"}
+                        onClick={() => run(start, periode ? { id_periode: periode } : {})}
+                        disabled={isMutating || (pilihPeriode && !periode)}
+                     >
+                        {start.isPending ? <Loader2 className="animate-spin" /> : <Download />}
+                        Download
+                     </Button>
+                  </>
                )}
             </ItemActions>
          </Item>

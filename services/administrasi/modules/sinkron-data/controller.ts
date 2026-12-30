@@ -1,9 +1,11 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
-import { responseSubmitSuccess, responseSuccess } from "../../common/schema";
+import { responseLists, responseSubmitSuccess, responseSuccess } from "../../common/schema";
+import { getDaftarPeriodeRepository } from "./kelas-kuliah.repository";
 import { createSyncService } from "./service";
 import {
    biodataState,
    daftarSinkronReferensi,
+   kelasKuliahState,
    kurikulumMahasiswaState,
    kurikulumProdiState,
    prodiLuarState,
@@ -25,18 +27,41 @@ const daftarSinkron = [
    ...daftarSinkronReferensi.map(({ path, state, label }) => ({ path, service: createSyncService(state, label) })),
 ];
 
+const kelasKuliah = { path: "/kelas-kuliah", service: createSyncService(kelasKuliahState, "kelas kuliah") };
+
+const bodyPeriode = {
+   type: "object",
+   required: ["id_periode"],
+   properties: { id_periode: { type: "string", pattern: String.raw`^\d{5}$` } },
+};
+
 const schemaStatus = { tags: ["Sinkron Data"], response: { 200: responseSuccess } };
 const schemaAksi = { tags: ["Sinkron Data"], response: { 200: responseSubmitSuccess } };
 
 export const sinkronDataController: FastifyPluginAsync = async (fastify) => {
    for (const { path, service } of daftarSinkron) {
-      fastify.get(path, { schema: schemaStatus }, async (_request: FastifyRequest, reply: FastifyReply) => await service.getStatus(reply));
-
       fastify.post(
          path,
          { schema: schemaAksi },
          async (request: FastifyRequest, reply: FastifyReply) => await service.start(request, reply),
       );
+   }
+
+   fastify.post<{ Body: { id_periode: string } }>(
+      kelasKuliah.path,
+      { schema: { ...schemaAksi, body: bodyPeriode } },
+      async (request, reply) => await kelasKuliah.service.start(request, reply, request.body.id_periode),
+   );
+
+   fastify.get(
+      `${kelasKuliah.path}/periode`,
+      { schema: { tags: schemaStatus.tags, response: { 200: responseLists } } },
+      async (_request: FastifyRequest, reply: FastifyReply) =>
+         reply.send({ success: true, data: await getDaftarPeriodeRepository(fastify.prisma) }),
+   );
+
+   for (const { path, service } of [...daftarSinkron, kelasKuliah]) {
+      fastify.get(path, { schema: schemaStatus }, async (_request: FastifyRequest, reply: FastifyReply) => await service.getStatus(reply));
 
       fastify.post(
          `${path}/pause`,

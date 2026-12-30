@@ -28,7 +28,7 @@ export const createSyncService = (state: SyncState, label: string) => {
       return reply.send({ success: true, message: successMessage });
    };
 
-   const start = async (request: FastifyRequest, reply: FastifyReply) => {
+   const start = async (request: FastifyRequest, reply: FastifyReply, id_periode: string | null = null) => {
       const current = await state.readJob();
 
       if (current.status === "queued" || current.status === "processing" || current.status === "paused") {
@@ -40,6 +40,7 @@ export const createSyncService = (state: SyncState, label: string) => {
          ...createEmptyJob(),
          started_by: request.user?.preferred_username ?? null,
          started_at: new Date().toISOString(),
+         id_periode,
       };
 
       return await enqueue(job, reply, `Sinkronisasi ${label} masuk antrean`);
