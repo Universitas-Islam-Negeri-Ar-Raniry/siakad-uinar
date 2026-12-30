@@ -1,31 +1,29 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
+import { petakanStatusSemester, type ReferensiStatusSemester, type SevimaPerwalian } from "../modules/sinkron-data/status-semester";
 import {
-   petakanStatusSemester,
-   type BarisStatusSemester,
-   type ReferensiStatusSemester,
-   type SevimaPerwalian,
-} from "../modules/sinkron-data/status-semester";
-import {
-   getHalamanRiwayatRepository,
-   getJumlahRiwayatRepository,
+   getDaftarRiwayatRepository,
    getReferensiStatusSemesterRepository,
    simpanStatusSemesterRepository,
 } from "../modules/sinkron-data/status-semester.repository";
 import { statusSemesterState, type SyncJob } from "../modules/sinkron-data/sync-state";
-import { buatPengambilSevima, kerjakanHalaman, type HasilHalaman } from "./halaman-sevima";
+import {
+   ambilPerwalian,
+   buatPengambilSevima,
+   kerjakanHalaman,
+   kerjakanPerKelompokNim,
+   type HasilHalaman,
+   type PengambilSevima,
+} from "./halaman-sevima";
 import { startSyncWorker, SyncPausedError, type SyncRun } from "./sync-runner";
 
 const LABEL = "status semester";
-/** Satu mahasiswa satu request, jadi halaman dibuat kecil supaya progres sering tersimpan. */
-const MAHASISWA_PER_HALAMAN = 25;
-const REQUEST_PARALEL = 4;
-/** Satu NIM bermasalah tidak boleh menahan sinkron terlalu lama. */
-const MAKS_GAGAL_PER_MAHASISWA = 4;
-/** Setelah sekian halaman gagal berturut-turut, Sevima dianggap mati dan sinkronisasi dijeda. */
-const MAKS_HALAMAN_GAGAL_BERTURUT = 3;
+/** Satu kelompok bermasalah tidak boleh menahan sinkron terlalu lama. */
+const MAKS_GAGAL_PER_REQUEST = 4;
+/** Setelah sekian request gagal berturut-turut, Sevima dianggap mati dan sinkronisasi dijeda. */
+const MAKS_GAGAL_BERTURUT = 3;
 
-type Pengambil = Awaited<ReturnType<typeof buatPengambilSevima>>;
+type Riwayat = Awaited<ReturnType<typeof getDaftarRiwayatRepository>>;
 
 export class StatusSemesterSyncRun implements SyncRun {
    private gagalBerturut = 0;
@@ -55,52 +53,78 @@ export class StatusSemesterSyncRun implements SyncRun {
       this.logger.warn({ kode: baru }, `sinkron ${LABEL}: kode tidak dikenal dilewati`);
    };
 
-   private kerjakan = async (page: number, ambil: Pengambil, referensi: ReferensiStatusSemester): Promise<HasilHalaman> => {
-      const antrean = await getHalamanRiwayatRepository(this.prisma, page, MAHASISWA_PER_HALAMAN);
-      const semuaBaris: BarisStatusSemester[] = [];
-      let selesai = true;
+   private catatHasil = (berhasil: boolean) => {
+      this.gagalBerturut = berhasil || this.signal.aborted ? 0 : this.gagalBerturut + 1;
+   };
 
-      const pekerja = Array.from({ length: REQUEST_PARALEL }, async () => {
-         for (let mahasiswa = antrean.shift(); mahasiswa; mahasiswa = antrean.shift()) {
-            const hasil = await ambil<SevimaPerwalian>(`mahasiswa/${encodeURIComponent(mahasiswa.nim.trim())}/perwalian`);
-            if (hasil === "tidak-ada") continue;
-            if (!hasil) {
-               selesai = false;
-               continue;
-            }
+   private simpanKelompok = async (
+      daftarNim: string[],
+      data: SevimaPerwalian[],
+      idPerNim: Map<string, string>,
+      referensi: ReferensiStatusSemester,
+   ) => {
+      const perMahasiswa = daftarNim.map((nim) =>
+         petakanStatusSemester(
+            idPerNim.get(nim) as string,
+            data.filter((item) => item.nim === nim),
+            referensi,
+         ),
+      );
+      this.catatTidakDikenal([...new Set(perMahasiswa.flatMap((item) => item.tidakDikenal))]);
 
-            const { baris, tidakDikenal } = petakanStatusSemester(
-               mahasiswa.id,
-               hasil.data.map((item) => item.attributes),
-               referensi,
-            );
-            semuaBaris.push(...baris);
-            this.catatTidakDikenal(tidakDikenal);
-         }
-      });
-      await Promise.all(pekerja);
+      // Dicatat tiap kelompok supaya progres terlihat di tengah periode.
+      const tersimpan = await simpanStatusSemesterRepository(
+         this.prisma,
+         perMahasiswa.flatMap((item) => item.baris),
+         this.job.started_by,
+      );
+      this.job.saved_data += tersimpan;
+      await this.persist();
+   };
 
-      // Yang berhasil diambil tetap disimpan walau ada mahasiswa lain di halaman ini yang gagal.
-      const tersimpan = await simpanStatusSemesterRepository(this.prisma, semuaBaris, this.job.started_by);
+   private kerjakan = async (
+      id_periode: number,
+      riwayat: Riwayat,
+      ambil: PengambilSevima,
+      referensi: ReferensiStatusSemester,
+   ): Promise<HasilHalaman> => {
+      const halamanPertama = await ambil<SevimaPerwalian>("perwalian", { "f-id_periode": id_periode });
+      const jumlahBaris = halamanPertama && halamanPertama !== "tidak-ada" ? halamanPertama.meta.total : null;
+      this.catatHasil(jumlahBaris !== null);
 
-      this.gagalBerturut = selesai || this.signal.aborted ? 0 : this.gagalBerturut + 1;
-      if (this.gagalBerturut >= MAKS_HALAMAN_GAGAL_BERTURUT) {
-         this.job.saved_data += tersimpan;
-         throw new SyncPausedError("Beberapa halaman gagal berturut-turut. Sinkronisasi dijeda; lanjutkan setelah Sevima normal.");
+      let selesai = jumlahBaris !== null;
+      if (jumlahBaris) {
+         const idPerNim = new Map(riwayat.filter((item) => item.id_periode_masuk <= id_periode).map((item) => [item.nim, item.id]));
+         let diterima = 0;
+
+         selesai = await kerjakanPerKelompokNim([...idPerNim.keys()], this.signal, async (daftarNim) => {
+            // Semua baris periode ini sudah didapat, jadi sisa mahasiswa pasti tidak punya data.
+            if (diterima >= jumlahBaris) return true;
+            if (this.gagalBerturut >= MAKS_GAGAL_BERTURUT) return false;
+
+            const data = await ambilPerwalian<SevimaPerwalian>(ambil, id_periode, daftarNim);
+            this.catatHasil(data !== null);
+            if (!data) return false;
+
+            // Dihitung sebelum disimpan supaya kelompok lain tidak sempat meminta data yang pasti kosong.
+            diterima += data.length;
+            await this.simpanKelompok(daftarNim, data, idPerNim, referensi);
+            return true;
+         });
       }
 
-      return { tersimpan, selesai };
+      if (this.gagalBerturut >= MAKS_GAGAL_BERTURUT) {
+         throw new SyncPausedError("Beberapa request gagal berturut-turut. Sinkronisasi dijeda; lanjutkan setelah Sevima normal.");
+      }
+
+      return { tersimpan: 0, selesai };
    };
 
    run = async () => {
       const { prisma, logger, signal, job, donePages, persist, jeda } = this;
+      const [referensi, riwayat] = await Promise.all([getReferensiStatusSemesterRepository(prisma), getDaftarRiwayatRepository(prisma)]);
+      const periode = [...referensi.periode].sort((a, b) => b - a);
 
-      if (job.total_page === 0) {
-         job.total_data = await getJumlahRiwayatRepository(prisma);
-         job.total_page = Math.ceil(job.total_data / MAHASISWA_PER_HALAMAN);
-      }
-
-      const referensi = await getReferensiStatusSemesterRepository(prisma);
       const ambil = await buatPengambilSevima({
          prisma,
          job,
@@ -108,12 +132,17 @@ export class StatusSemesterSyncRun implements SyncRun {
          logger,
          label: LABEL,
          persist,
-         maksGagal: MAKS_GAGAL_PER_MAHASISWA,
+         maksGagal: MAKS_GAGAL_PER_REQUEST,
          ...jeda,
       });
+      job.total_page = periode.length;
+      job.total_data = 0;
 
-      await kerjakanHalaman({ state: statusSemesterState, job, donePages, signal, persist }, 1, (page) =>
-         this.kerjakan(page, ambil, referensi),
+      await kerjakanHalaman(
+         { state: statusSemesterState, job, donePages, signal, persist },
+         1,
+         (id_periode) => this.kerjakan(id_periode, riwayat, ambil, referensi),
+         periode,
       );
    };
 }

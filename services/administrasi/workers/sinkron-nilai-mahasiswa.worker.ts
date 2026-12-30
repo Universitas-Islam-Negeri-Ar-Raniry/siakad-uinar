@@ -67,9 +67,8 @@ export class NilaiMahasiswaSyncRun implements SyncRun {
          { state: nilaiMahasiswaState, job, donePages, signal, persist },
          1,
          async (id_periode) => {
-            const selesai = await kerjakanPerKelompokNim(await getNimBerkrsRepository(prisma, id_periode), signal, (daftarNim) =>
-               this.simpanKelompok(daftarNim, id_periode, ambil),
-            );
+            const nim = (await getNimBerkrsRepository(prisma, id_periode)).sort();
+            const selesai = await kerjakanPerKelompokNim(nim, signal, (daftarNim) => this.simpanKelompok(daftarNim, id_periode, ambil));
             return { tersimpan: 0, selesai };
          },
          periode,

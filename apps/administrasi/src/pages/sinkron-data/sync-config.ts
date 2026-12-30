@@ -153,11 +153,12 @@ export const syncItems: SyncConfig[] = [
    {
       id: "status-semester",
       title: "Status Semester",
-      description: "Menambah dan menimpa status, IPS, IPK, dan SKS tiap semester. Diambil per mahasiswa, bisa sekitar 24 jam.",
+      description: "Menambah dan menimpa status, IPS, IPK, dan SKS tiap semester untuk semua periode, bisa sekitar 5 jam.",
       source: "Sevima",
       icon: CalendarCheck,
       endpoint: "/sinkron-data/status-semester",
       satuan: "baris ditambah atau diperbarui",
+      satuanProgres: "Periode",
    },
    {
       id: "universitas-luar",
