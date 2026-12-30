@@ -16,7 +16,7 @@ type DataPeriode = {
 
 const ID_STATUS_AKTIF = "A";
 
-const namaProdi = ({ nama, tingkat_pend }: Pick<Prodi, "nama" | "tingkat_pend">) => `${tingkat_pend.jenjang} ${nama}`;
+export const namaProdi = ({ nama, tingkat_pend }: { nama: string; tingkat_pend: { jenjang: string } }) => `${tingkat_pend.jenjang} ${nama}`;
 
 /** `nama_singkat` sebagian prodi sudah diawali jenjangnya, misalnya S2PAI. */
 export const kodeProdi = ({ nama_singkat, tingkat_pend: { jenjang } }: { nama_singkat: string; tingkat_pend: { jenjang: string } }) =>

@@ -12,7 +12,7 @@ import "dotenv/config";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { Prisma, PrismaClient } from "../generated/prisma/client";
-import { buatKlienFeeder, FeederLoginError } from "../services/administrasi/helpers/feeder";
+import { buatKlienFeeder, FeederLoginError } from "../services/lib/feeder";
 import { nilaiKoreksi } from "./lib/koreksi-tanggal";
 
 const PER_HALAMAN = 500;

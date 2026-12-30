@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
-import { buatKlienFeeder } from "../helpers/feeder";
+import { buatKlienFeeder } from "../../lib/feeder";
 import { redis } from "../helpers/redis/redis";
 import { petakanBiodata, type FeederBiodata } from "../modules/sinkron-data/biodata";
 import {
