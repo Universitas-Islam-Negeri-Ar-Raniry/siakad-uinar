@@ -15,6 +15,7 @@ import {
 } from "./hitung";
 import { periodeSebelumnya, ringkasMahasiswa, ringkasMutasi, ringkasPrestasi } from "./hitung-mahasiswa";
 import { ringkasPelaporan } from "./hitung-pelaporan";
+import { ringkasAsal, ringkasJenjang, ringkasKuota, ringkasPembayaran, ringkasPeriodePendaftaran, ringkasProdi } from "./hitung-penerimaan";
 import { pekanBerjalan, ringkasPekan, ringkasPerkuliahan } from "./hitung-perkuliahan";
 import {
    getAkreditasi,
@@ -32,6 +33,7 @@ import {
 } from "./repository";
 import { getDataMahasiswa, getMutasi, getPrestasi, getProdiMahasiswa } from "./repository-mahasiswa";
 import { getDataPelaporan } from "./repository-pelaporan";
+import { getDataPenerimaan, getPeriodePendaftaranAktif, getTindakLanjut } from "./repository-penerimaan";
 import { getDataPerkuliahan } from "./repository-perkuliahan";
 
 const ID_STATUS_AKTIF = "A";
@@ -193,4 +195,28 @@ export async function getDetailPelaporanService(prisma: PrismaClient, lingkup: L
    });
 
    return { periode: { id_periode: Number(periode.id_periode), nama: periode.nama }, ...ringkasPelaporan(data, akmFeeder) };
+}
+
+/** `null` bila periode tidak ada. `live` selalu memakai periode pendaftaran yang aktif, bukan periode pada filter. */
+export async function getDetailPenerimaanService(prisma: PrismaClient, lingkup: Lingkup) {
+   const [periode, aktif] = await Promise.all([getPeriode(prisma, lingkup.id_periode), getPeriodePendaftaranAktif(prisma, hariIniWib())]);
+   if (!periode) return null;
+
+   const [data, live] = await Promise.all([
+      getDataPenerimaan(prisma, lingkup),
+      aktif && getTindakLanjut(prisma, { ...lingkup, id_periode: Number(aktif.id_periode) }),
+   ]);
+   const { tahap, prodi } = data;
+
+   return {
+      periode: { id_periode: Number(periode.id_periode), nama: periode.nama },
+      tahap,
+      live: aktif && live && { periode: aktif.nama, ...live },
+      kuota: ringkasKuota(prodi, data.kuota, data.daftarUlang),
+      ...ringkasPeriodePendaftaran(data.periodePendaftaran, data.calonPerPeriode),
+      peminat_prodi: ringkasProdi(prodi, data.semuaPilihan),
+      jenjang: ringkasJenjang(prodi, data.pilihanPertama),
+      ...ringkasAsal(data.asal, tahap.pendaftar),
+      pembayaran: ringkasPembayaran(data.tagihan, tahap.pendaftar),
+   };
 }

@@ -2,10 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ChevronRight } from "lucide-react";
 import { formatAngka, formatDesimal, ringkasPeriode, totalCalon, type Dashboard } from "../utils";
-import DetailPenerimaan from "./detail-penerimaan";
 import Funnel from "./funnel";
 import Info from "./info";
 import Perubahan from "./perubahan";
+import TautanDetail from "./tautan-detail";
 
 const TAHAP = [
    { kunci: "peminat", label: "Peminat", info: "Total calon mahasiswa yang mendaftar, tapi belum membayar tagihan formulir." },
@@ -155,7 +155,7 @@ export default function IsiPenerimaan({ data, periode, onPilihPeriode }: Readonl
                </section>
 
                <div className="mt-auto flex justify-end border-t pt-3">
-                  <DetailPenerimaan data={data} periode={periode} tahap={tahap} />
+                  <TautanDetail ke="/beranda/penerimaan" judul="Penerimaan Mahasiswa Baru" />
                </div>
             </>
          )}

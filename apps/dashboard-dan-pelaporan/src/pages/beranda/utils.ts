@@ -7,7 +7,7 @@ export type OpsiFilter = {
 };
 
 /** `peminat` belum membayar formulir, `pendaftar` sudah; keduanya tidak tumpang tindih. */
-type TahapPenerimaan = { peminat: number; pendaftar: number; diterima: number; daftar_ulang: number };
+export type TahapPenerimaan = { peminat: number; pendaftar: number; diterima: number; daftar_ulang: number };
 
 type ProdiBerakhir = { nama: string; tanggal: string };
 

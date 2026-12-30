@@ -5,7 +5,7 @@ export type Lingkup = { id_periode: number; id_fakultas?: string; id_program_stu
 export const ID_LULUS = "1";
 
 /** Sama dengan `SYARAT_PENDAFTAR` di modul PMB: aktif dan sudah membayar formulir. */
-const SYARAT_PENDAFTAR = { aktif: "IYA", status_bayar_formulir: "IYA" } as const satisfies Prisma.pendaftarWhereInput;
+export const SYARAT_PENDAFTAR = { aktif: "IYA", status_bayar_formulir: "IYA" } as const satisfies Prisma.pendaftarWhereInput;
 
 export const prodiWhere = ({ id_fakultas, id_program_studi }: Lingkup): Prisma.program_studiWhereInput => ({
    ...(id_fakultas && { id_fakultas }),
@@ -105,29 +105,38 @@ export async function getAkreditasi(prisma: PrismaClient, lingkup: Lingkup) {
    return { perguruanTinggi, prodi };
 }
 
-const pilihanWhere = (lingkup: Lingkup): Prisma.pilihan_prodi_pendaftarWhereInput => ({ program_studi: prodiWhere(lingkup) });
+export const pilihanWhere = (lingkup: Lingkup): Prisma.pilihan_prodi_pendaftarWhereInput => ({ program_studi: prodiWhere(lingkup) });
 
 /**
  * Calon mahasiswa = peminat (belum membayar formulir) + pendaftar (aktif dan sudah membayar); akun nonaktif yang sudah
- * membayar tidak termasuk keduanya. Dengan filter fakultas/prodi, yang dihitung adalah akun yang memilihnya pada pilihan
- * ke berapa pun; tanpa filter, akun yang belum memilih prodi tetap dihitung.
+ * membayar tidak termasuk keduanya. Dengan filter fakultas/prodi, yang dihitung adalah akun yang memilihnya sebagai
+ * pilihan pertama; tanpa filter, akun yang belum memilih prodi tetap dihitung.
  */
-const calonWhere = (lingkup: Lingkup): Prisma.pendaftarWhereInput => ({
+export const calonWhere = (lingkup: Lingkup): Prisma.pendaftarWhereInput => ({
    OR: [{ status_bayar_formulir: "TIDAK" }, SYARAT_PENDAFTAR],
-   ...((lingkup.id_fakultas || lingkup.id_program_studi) && { pilihan_prodi_pendaftar: { some: pilihanWhere(lingkup) } }),
+   ...((lingkup.id_fakultas || lingkup.id_program_studi) && {
+      pilihan_prodi_pendaftar: { some: { ...pilihanWhere(lingkup), pilihan_ke: 1 } },
+   }),
 });
 
-/** Peminat dan pendaftar tidak tumpang tindih. Diterima bagian dari pendaftar, daftar ulang bagian dari diterima. */
+/** Pendaftar yang diterima di prodi dalam lingkup, pada pilihan ke berapa pun. */
+export const diterimaWhere = (lingkup: Lingkup): Prisma.pendaftarWhereInput => ({
+   ...SYARAT_PENDAFTAR,
+   periode_pendaftaran: { id_periode: lingkup.id_periode },
+   pilihan_prodi_pendaftar: { some: { ...pilihanWhere(lingkup), status_lulus: "DITERIMA" } },
+});
+
+/**
+ * Peminat dan pendaftar tidak tumpang tindih; daftar ulang bagian dari diterima. Diterima bagian dari pendaftar, kecuali
+ * dengan filter fakultas/prodi: orang bisa diterima di prodi yang bukan pilihan pertamanya.
+ */
 export async function getPenerimaan(prisma: PrismaClient, lingkup: Lingkup) {
    const calon: Prisma.pendaftarWhereInput = {
       ...calonWhere(lingkup),
       periode_pendaftaran: { id_periode: lingkup.id_periode },
    };
    const pendaftar: Prisma.pendaftarWhereInput = { ...calon, ...SYARAT_PENDAFTAR };
-   const diterima: Prisma.pendaftarWhereInput = {
-      ...pendaftar,
-      pilihan_prodi_pendaftar: { some: { ...pilihanWhere(lingkup), status_lulus: "DITERIMA" } },
-   };
+   const diterima = diterimaWhere(lingkup);
 
    const [jumlahPeminat, jumlahPendaftar, jumlahDiterima, jumlahDaftarUlang, jumlahNim] = await Promise.all([
       prisma.pendaftar.count({ where: { ...calon, status_bayar_formulir: "TIDAK" } }),
