@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { siakadBelumLengkap, langkahSumbu, persenPelaporan, teksPersen } from "./utils";
+import { FEEDER_GAGAL, kendalaPelaporan, siakadBelumLengkap, langkahSumbu, persenPelaporan, teksPersen } from "./utils";
 
 describe("persenPelaporan", () => {
    test("AKM Feeder dibagi AKM Siakad", () => {
@@ -17,6 +17,13 @@ describe("persenPelaporan", () => {
    test("kosong bila tidak bisa dihitung", () => {
       expect(persenPelaporan({ siakad: 10, feeder: null })).toBeNull();
       expect(persenPelaporan({ siakad: 0, feeder: 3 })).toBeNull();
+      expect(persenPelaporan({ siakad: 0, feeder: 0 })).toBeNull();
+   });
+
+   test("tidak dihitung bila AKM Siakad belum lengkap", () => {
+      expect(persenPelaporan({ siakad: 2, feeder: 19_079 })).toBeNull();
+      expect(persenPelaporan({ siakad: 100, feeder: 150 })).toBe(150);
+      expect(persenPelaporan({ siakad: 100, feeder: 151 })).toBeNull();
    });
 });
 
@@ -40,4 +47,10 @@ describe("siakadBelumLengkap", () => {
       expect(siakadBelumLengkap({ siakad: 2, feeder: 19079 })).toBe(true);
       expect(siakadBelumLengkap({ siakad: 0, feeder: 26 })).toBe(true);
    });
+});
+
+test("kendalaPelaporan", () => {
+   expect(kendalaPelaporan({ siakad: 10, feeder: null })).toBe(FEEDER_GAGAL);
+   expect(kendalaPelaporan({ siakad: 2, feeder: 19_079 })).toStartWith("AKM Siakad belum lengkap");
+   expect(kendalaPelaporan({ siakad: 10, feeder: 10 })).toBeNull();
 });
