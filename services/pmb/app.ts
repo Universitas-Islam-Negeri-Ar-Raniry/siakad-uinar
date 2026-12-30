@@ -26,7 +26,7 @@ BigInt.prototype.toJSON = function () {
 
 // routes
 import { normalizeEmptyString } from "./middleware/normalizeEmptyString";
-import { keycloakAuthPlugin } from "../../prisma/keycloak-auth";
+import { keycloakAuthPlugin, pasangPemeriksaanAwal } from "../../prisma/keycloak-auth";
 
 const isProduction = process.env.NODE_ENV === "production";
 // /portal/ tetap dijaga, tetapi oleh session Better Auth di controllernya.
@@ -158,9 +158,12 @@ async function main() {
             await hook(request, reply);
          };
 
-      fastify.addHook("preHandler", kecualiPublik(fastify.authenticate));
-      fastify.addHook("preHandler", kecualiPublik(fastify.requireRoles(["super_admin"])));
-      fastify.addHook("preHandler", kecualiPublik(fastify.requireModules(["pmb"])));
+      pasangPemeriksaanAwal(
+         fastify,
+         kecualiPublik(fastify.authenticate),
+         kecualiPublik(fastify.requireRoles(["super_admin"])),
+         kecualiPublik(fastify.requireModules(["pmb"])),
+      );
    }
 
    fastify.addHook("preValidation", async (request) => {
