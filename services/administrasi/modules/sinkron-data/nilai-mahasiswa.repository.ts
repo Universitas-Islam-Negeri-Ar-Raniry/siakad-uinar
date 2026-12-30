@@ -1,8 +1,6 @@
 import type { PrismaClient } from "../../../../generated/prisma/client";
 import type { NilaiTersimpan, PerubahanNilai } from "./nilai-mahasiswa";
 
-const BATAS_TRANSAKSI_MS = 60_000;
-
 /** Periode yang KRS-nya sudah ada, dimulai dari yang terbaru. */
 export const getPeriodeBerkrsRepository = async (prisma: PrismaClient) => {
    const periode = await prisma.periode.findMany({
@@ -74,18 +72,15 @@ export const simpanNilaiRepository = async (prisma: PrismaClient, perubahan: Per
    }
 
    const update_at = new Date();
-   return await prisma.$transaction(
-      async (tx) => {
-         let jumlah = 0;
-         for (const { id, nilai } of kelompok.values()) {
-            const { count } = await tx.krs_detail.updateMany({
-               where: { id: { in: id } },
-               data: { ...nilai, update_at, user_modified: username },
-            });
-            jumlah += count;
-         }
-         return jumlah;
-      },
-      { timeout: BATAS_TRANSAKSI_MS },
-   );
+   // Tanpa transaksi: tiap perintah berdiri sendiri dan aman diulang, sedangkan jumlahnya bisa ratusan
+   // sehingga melewati batas waktu transaksi.
+   let jumlah = 0;
+   for (const { id, nilai } of kelompok.values()) {
+      const { count } = await prisma.krs_detail.updateMany({
+         where: { id: { in: id } },
+         data: { ...nilai, update_at, user_modified: username },
+      });
+      jumlah += count;
+   }
+   return jumlah;
 };

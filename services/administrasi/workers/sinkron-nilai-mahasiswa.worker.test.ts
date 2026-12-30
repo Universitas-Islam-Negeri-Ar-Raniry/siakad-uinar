@@ -65,7 +65,7 @@ const buatPrisma = (periode = [20262, 20261]) => {
          updateMany: async (isi: (typeof perintah)[number]) => ({ count: perintah.push(isi) && isi.where.id.in.length }),
       },
    };
-   return { prisma: { ...tabel, $transaction: async (isi: (tx: unknown) => unknown) => await isi(tabel) }, perintah };
+   return { prisma: tabel, perintah };
 };
 
 const jalankan = async (prisma: unknown, job: SyncJob, donePages = new Set<number>()) =>
