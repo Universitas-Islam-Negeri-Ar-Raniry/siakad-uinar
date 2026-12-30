@@ -28,10 +28,16 @@ bun install
 bun run dev
 ```
 
-Dari root, jalankan semua frontend dan API bersamaan dengan:
+Dari root, jalankan satu portal beserta API-nya dengan salah satu perintah berikut:
 
 ```bash
-bun run dev
+bun run akademik
+bun run administrasi
+bun run mahasiswa
+bun run dashboard-dan-pelaporan
+bun run pmb      # portal staf, portal pendaftar, dan API PMB
+bun run landing  # landing page dan API Akademik
+bun run --parallel dev:mbkm dev:mbkm:service
 ```
 
 Frontend development memakai port `11000`–`11007` agar bisa dijalankan tanpa hak akses root di macOS; port Compose `1000`–`1007` tetap untuk layanan Docker. Port API development mengikuti port host di Compose.
