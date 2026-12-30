@@ -5,6 +5,7 @@
     "codex@openai-codex": true,
     "superpowers@anthropic-plugin-directory": true,
     "antislop@anti-slop": true,
-    "caveman@anthropic-plugin-directory": true
+    "caveman@anthropic-plugin-directory": true,
+    "papergit2video@papergit2video": true
   }
 }
