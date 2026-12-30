@@ -211,7 +211,7 @@ export const getLulusan = (prisma: PrismaClient, lingkup: Lingkup) => {
          riwayat_pendidikan: {
             select: {
                id_periode_masuk: true,
-               program_studi: { select: { tingkat_pend: { select: { jenjang: true, masa_studi: true } } } },
+               program_studi: { select: { id: true, nama: true, tingkat_pend: { select: { jenjang: true, masa_studi: true } } } },
             },
          },
       },

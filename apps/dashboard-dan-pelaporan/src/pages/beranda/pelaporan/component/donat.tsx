@@ -1,10 +1,10 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { teksPersen } from "../utils";
 
-type Props = { persen: number; label: string; rincian: string };
+type Props = { persen: number; label: string; rincian: string; warna?: string };
 
 /** Cincin penuh pada 100%; persentase di atas 100 tetap tertulis apa adanya. */
-export default function Donat({ persen, label, rincian }: Readonly<Props>) {
+export default function Donat({ persen, label, rincian, warna = "stroke-kategori-2" }: Readonly<Props>) {
    const teks = teksPersen(persen);
 
    return (
@@ -22,7 +22,7 @@ export default function Donat({ persen, label, rincian }: Readonly<Props>) {
                         pathLength={100}
                         strokeWidth="14"
                         strokeDasharray={`${Math.min(persen, 100)} 100`}
-                        className="stroke-kategori-2"
+                        className={warna}
                      />
                   )}
                </svg>

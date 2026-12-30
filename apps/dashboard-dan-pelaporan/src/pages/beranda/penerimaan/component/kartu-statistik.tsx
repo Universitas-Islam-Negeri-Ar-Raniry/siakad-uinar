@@ -6,6 +6,7 @@ import { useState } from "react";
 import Grafik from "../../component/grafik";
 import Info from "../../component/info";
 import KartuBagian from "../../component/kartu-bagian";
+import { unduhCsv } from "../../csv";
 import { langkahSumbu } from "../../mahasiswa/utils";
 import { formatAngka, skalaSumbu, type TahapPenerimaan } from "../../utils";
 import { TAHAP } from "../utils";
@@ -13,16 +14,6 @@ import { TAHAP } from "../utils";
 type Props = { tahap: TahapPenerimaan; periode: string };
 
 const MERAH = "var(--destructive)";
-
-function unduhCsv(baris: { label: string; jumlah: number }[], periode: string) {
-   const isi = ["Tahap,Jumlah", ...baris.map(({ label, jumlah }) => `${label},${jumlah}`)].join("\n");
-   const url = URL.createObjectURL(new Blob([isi], { type: "text/csv" }));
-   const tautan = document.createElement("a");
-   tautan.href = url;
-   tautan.download = `penerimaan-mahasiswa-baru-${periode.toLowerCase().replaceAll(" ", "-")}.csv`;
-   tautan.click();
-   URL.revokeObjectURL(url);
-}
 
 export default function KartuStatistik({ tahap, periode }: Readonly<Props>) {
    const [tabel, setTabel] = useState(false);
@@ -59,7 +50,14 @@ export default function KartuStatistik({ tahap, periode }: Readonly<Props>) {
                         {tabel ? <ChartLine /> : <Table2 />}
                         {tabel ? "Lihat sebagai grafik" : "Lihat sebagai tabel"}
                      </DropdownMenuItem>
-                     <DropdownMenuItem onSelect={() => unduhCsv(baris, periode)}>
+                     <DropdownMenuItem
+                        onSelect={() =>
+                           unduhCsv(`penerimaan-mahasiswa-baru-${periode}`, [
+                              ["Tahap", "Jumlah"],
+                              ...baris.map(({ label, jumlah }) => [label, jumlah]),
+                           ])
+                        }
+                     >
                         <Download />
                         Unduh CSV
                      </DropdownMenuItem>

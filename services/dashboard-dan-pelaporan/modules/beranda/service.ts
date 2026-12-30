@@ -13,6 +13,7 @@ import {
    statusPeriode,
    urutkanPeminatProdi,
 } from "./hitung";
+import { ringkasLulusanProdi } from "./hitung-lulusan";
 import { periodeSebelumnya, ringkasMahasiswa, ringkasMutasi, ringkasPrestasi } from "./hitung-mahasiswa";
 import { ringkasPelaporan } from "./hitung-pelaporan";
 import { ringkasAsal, ringkasJenjang, ringkasKuota, ringkasPembayaran, ringkasPeriodePendaftaran, ringkasProdi } from "./hitung-penerimaan";
@@ -219,4 +220,12 @@ export async function getDetailPenerimaanService(prisma: PrismaClient, lingkup: 
       ...ringkasAsal(data.asal, tahap.pendaftar),
       pembayaran: ringkasPembayaran(data.tagihan, tahap.pendaftar),
    };
+}
+
+/** `null` bila periode tidak ada. Mencakup seluruh tahun akademik dari periode terpilih. */
+export async function getDetailLulusanService(prisma: PrismaClient, lingkup: Lingkup) {
+   const [periode, lulusan] = await Promise.all([getPeriode(prisma, lingkup.id_periode), getLulusan(prisma, lingkup)]);
+   if (!periode) return null;
+
+   return ringkasLulusanProdi(lulusan, lingkup.id_periode);
 }
