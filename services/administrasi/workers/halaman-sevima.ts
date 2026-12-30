@@ -45,7 +45,9 @@ type Opsi<T> = OpsiPengambil &
    OpsiHalaman & {
       /** Endpoint daftar Sevima, misalnya "sekolah". */
       endpoint: string;
-      /** Menyimpan isi satu halaman, lalu mengembalikan jumlah data tersimpan. */
+      /** Saringan tambahan yang dikirim di setiap halaman. */
+      query?: Record<string, string>;
+      /** Menyimpan isi satu halaman beserta `id` tiap barisnya, lalu mengembalikan jumlah data tersimpan. */
       simpanHalaman: (data: T[]) => Promise<number>;
    };
 
@@ -212,14 +214,14 @@ export const kerjakanHalaman = async (opsi: OpsiHalaman, paralel: number, kerjak
 
 /** Mengunduh dan menyimpan semua halaman yang belum selesai dari satu endpoint daftar Sevima. */
 export const prosesSemuaHalamanSevima = async <T>(opsi: Opsi<T>) => {
-   const { job, signal, endpoint, simpanHalaman } = opsi;
+   const { job, signal, endpoint, query, simpanHalaman } = opsi;
    const ambil = await buatPengambilSevima(opsi);
 
    const ambilHalaman = async (page: number) => {
-      const hasil = await ambil<T>(endpoint, { page });
+      const hasil = await ambil<T>(endpoint, { ...query, page });
       return hasil === "tidak-ada" ? null : hasil;
    };
-   const simpan = (data: SevimaListResponse<T>["data"]) => simpanHalaman(data.map((item) => item.attributes));
+   const simpan = (data: SevimaListResponse<T>["data"]) => simpanHalaman(data.map((item) => ({ ...item.attributes, id: item.id })));
 
    if (job.total_page === 0) {
       const firstPage = await ambilHalaman(1);

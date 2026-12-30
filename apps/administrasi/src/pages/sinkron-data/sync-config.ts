@@ -20,6 +20,7 @@ import {
    Library,
    LogOut,
    MapPin,
+   Presentation,
    School,
    Trophy,
    UserCheck,
@@ -37,6 +38,8 @@ export type SyncConfig = {
    endpoint: string;
    /** Keterangan jumlah tersimpan bila tidak sebanding dengan total baris dari sumbernya. */
    satuan?: string;
+   /** Sinkronisasi dijalankan per periode; backend juga menyediakan GET {endpoint}/periode. */
+   pilihPeriode?: boolean;
 };
 
 /**
@@ -92,6 +95,16 @@ export const syncItems: SyncConfig[] = [
       icon: BookUser,
       endpoint: "/sinkron-data/kurikulum-mahasiswa",
       satuan: "mahasiswa diperbarui",
+   },
+   {
+      id: "kelas-kuliah",
+      title: "Kelas Kuliah",
+      description: "Menambah kelas satu periode yang belum ada beserta dosen pengajarnya. Kelas yang sudah ada tidak diubah.",
+      source: "Sevima",
+      icon: Presentation,
+      endpoint: "/sinkron-data/kelas-kuliah",
+      satuan: "kelas baru",
+      pilihPeriode: true,
    },
    {
       id: "status-semester",

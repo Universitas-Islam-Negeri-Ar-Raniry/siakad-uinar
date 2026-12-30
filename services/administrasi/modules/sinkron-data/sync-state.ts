@@ -32,6 +32,8 @@ export type SyncJob = {
    waiting_rate_limit: boolean;
    /** Kode dari sumber data yang tidak ada di SIAKAD, misalnya "prodi 99999". Barisnya dilewati. */
    tidak_dikenal: string[];
+   /** Hanya terisi pada sinkronisasi yang dijalankan per periode. */
+   id_periode: string | null;
 };
 
 /** Lock dipegang worker yang sedang memproses; kedaluwarsa sendiri bila worker mati. */
@@ -53,6 +55,7 @@ export const createEmptyJob = (): SyncJob => ({
    key_count: 0,
    waiting_rate_limit: false,
    tidak_dikenal: [],
+   id_periode: null,
 });
 
 const REFRESH_LOCK_SCRIPT = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("pexpire", KEYS[1], ARGV[2]) else return 0 end`;
@@ -128,6 +131,7 @@ export const sekolahState = createSyncState("sekolah");
 export const biodataState = createSyncState("biodata-mahasiswa");
 export const riwayatPendidikanState = createSyncState("riwayat-pendidikan");
 export const kurikulumProdiState = createSyncState("kurikulum-prodi");
+export const kelasKuliahState = createSyncState("kelas-kuliah");
 export const kurikulumMahasiswaState = createSyncState("kurikulum-mahasiswa");
 export const statusSemesterState = createSyncState("status-semester");
 export const universitasLuarState = createSyncState("universitas-luar");
