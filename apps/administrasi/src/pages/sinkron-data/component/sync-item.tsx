@@ -5,21 +5,18 @@ import { usePostMutation } from "@/hooks/use-post-mutation";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "boneyard-js/react";
 import { Download, KeyRound, Loader2, Pause, Play, Square } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { toast } from "sonner";
 import type { SyncConfig } from "../sync-config";
 import { statusLabel, statusVariant, type SyncStatus } from "../sync-job";
 import { useStatusSinkron } from "../use-status-sinkron";
-import PilihPeriode from "./pilih-periode";
 
 const numberFormat = new Intl.NumberFormat("id-ID");
 
 type ErrorResponse = { message?: string };
 
-export default function SyncItem({ title, description, icon: Icon, endpoint, satuan, pilihPeriode }: SyncConfig) {
+export default function SyncItem({ title, description, icon: Icon, endpoint, satuan, satuanProgres = "Halaman" }: SyncConfig) {
    const { content, isLoading, refetch } = useStatusSinkron(endpoint);
-
-   const [periode, setPeriode] = useState<string | null>(null);
 
    const status: SyncStatus = content.status ?? "idle";
    const totalPage = content.total_page ?? 0;
@@ -37,9 +34,9 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
    const isMutating = start.isPending || pause.isPending || resume.isPending || cancel.isPending;
 
    const run = useCallback(
-      (mutation: typeof start, payload: { id_periode?: string } = {}) => {
+      (mutation: typeof start) => {
          mutation.mutate(
-            payload,
+            {},
             {
                onSuccess: (response: ErrorResponse) => {
                   toast.success(response?.message ?? "Berhasil");
@@ -92,7 +89,7 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
                      </div>
                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <span>
-                           Halaman {numberFormat.format(donePage)} / {numberFormat.format(totalPage)} ({percent}%)
+                           {satuanProgres} {numberFormat.format(donePage)} / {numberFormat.format(totalPage)} ({percent}%)
                         </span>
                         <span>
                            {numberFormat.format(content.saved_data ?? 0)}{" "}
@@ -112,7 +109,8 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
                      {(content.message || (content.failed_pages?.length ?? 0) > 0) && (
                         <p className={cn("text-xs", status === "failed" ? "text-destructive" : "text-muted-foreground")}>
                            {content.message}
-                           {(content.failed_pages?.length ?? 0) > 0 && ` · Halaman gagal: ${content.failed_pages?.slice(0, 10).join(", ")}`}
+                           {(content.failed_pages?.length ?? 0) > 0 &&
+                              ` · ${satuanProgres} gagal: ${content.failed_pages?.slice(0, 10).join(", ")}`}
                            {(content.failed_pages?.length ?? 0) > 10 && "…"}
                         </p>
                      )}
@@ -140,13 +138,7 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
                )}
                {!isActive && status !== "paused" && (
                   <>
-                     {pilihPeriode && <PilihPeriode endpoint={endpoint} value={periode} onChange={setPeriode} disabled={isMutating} />}
-                     <Button
-                        size="sm"
-                        variant={canResume ? "outline" : "default"}
-                        onClick={() => run(start, periode ? { id_periode: periode } : {})}
-                        disabled={isMutating || (pilihPeriode && !periode)}
-                     >
+                     <Button size="sm" variant={canResume ? "outline" : "default"} onClick={() => run(start)} disabled={isMutating}>
                         {start.isPending ? <Loader2 className="animate-spin" /> : <Download />}
                         Download
                      </Button>

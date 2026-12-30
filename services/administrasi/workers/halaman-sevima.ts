@@ -45,13 +45,13 @@ type Opsi<T> = OpsiPengambil &
    OpsiHalaman & {
       /** Endpoint daftar Sevima, misalnya "sekolah". */
       endpoint: string;
-      /** Saringan tambahan yang dikirim di setiap halaman. */
-      query?: Record<string, string>;
       /** Menyimpan isi satu halaman beserta `id` tiap barisnya, lalu mengembalikan jumlah data tersimpan. */
       simpanHalaman: (data: T[]) => Promise<number>;
    };
 
 /** `selesai: false` berarti halaman gagal dan dicoba lagi saat dilanjutkan. */
+export type PengambilSevima = Awaited<ReturnType<typeof buatPengambilSevima>>;
+
 export type HasilHalaman = { tersimpan: number; selesai: boolean };
 
 /** Dipakai bersama oleh semua sinkron Sevima di proses ini, karena batas dan blokir Sevima berlaku per IP. */
@@ -183,17 +183,22 @@ const catatHalaman = async ({ state, job, donePages, persist }: OpsiHalaman, pag
    await persist();
 };
 
-/** Mengerjakan semua halaman yang belum selesai. `job.total_page` harus sudah terisi. */
-export const kerjakanHalaman = async (opsi: OpsiHalaman, paralel: number, kerjakan: (page: number) => Promise<HasilHalaman>) => {
+/**
+ * Mengerjakan semua halaman yang belum selesai. `job.total_page` harus sudah terisi.
+ * `daftar` dipakai bila satu langkah bukan nomor halaman, misalnya kode periode.
+ */
+export const kerjakanHalaman = async (
+   opsi: OpsiHalaman,
+   paralel: number,
+   kerjakan: (page: number) => Promise<HasilHalaman>,
+   daftar: number[] = Array.from({ length: opsi.job.total_page }, (_, index) => index + 1),
+) => {
    const { job, donePages, signal, persist } = opsi;
 
    // Halaman yang gagal pada putaran sebelumnya ikut dicoba lagi saat resume.
    job.failed_pages = [];
    await persist();
-   const queue: number[] = [];
-   for (let page = 1; page <= job.total_page; page++) {
-      if (!donePages.has(page)) queue.push(page);
-   }
+   const queue = daftar.filter((page) => !donePages.has(page));
 
    const workers = Array.from({ length: paralel }, async () => {
       while (!signal.aborted && queue.length > 0) {
@@ -212,13 +217,45 @@ export const kerjakanHalaman = async (opsi: OpsiHalaman, paralel: number, kerjak
    await Promise.all(workers);
 };
 
+/** Mengunduh semua halaman satu periode. Mengembalikan `false` bila dibatalkan atau ada halaman yang gagal. */
+export const unduhPeriode = async <T>(
+   ambil: PengambilSevima,
+   signal: AbortSignal,
+   endpoint: string,
+   id_periode: number,
+   olah: (data: T[]) => void | Promise<void>,
+) => {
+   const kerjakan = async (page: number) => {
+      const hasil = await ambil<T>(endpoint, { "f-id_periode": id_periode, page });
+      if (!hasil || hasil === "tidak-ada") return 0;
+
+      await olah(hasil.data.map((item) => ({ ...item.attributes, id: item.id })));
+      return Math.max(hasil.meta.last_page, 1);
+   };
+
+   const jumlahHalaman = await kerjakan(1);
+   if (jumlahHalaman === 0) return false;
+
+   let berhasil = true;
+   const antrean = Array.from({ length: jumlahHalaman - 1 }, (_, index) => index + 2);
+   await Promise.all(
+      Array.from({ length: CONCURRENCY }, async () => {
+         for (let page = antrean.shift(); page && berhasil && !signal.aborted; page = antrean.shift()) {
+            if ((await kerjakan(page)) === 0) berhasil = false;
+         }
+      }),
+   );
+
+   return berhasil && !signal.aborted;
+};
+
 /** Mengunduh dan menyimpan semua halaman yang belum selesai dari satu endpoint daftar Sevima. */
 export const prosesSemuaHalamanSevima = async <T>(opsi: Opsi<T>) => {
-   const { job, signal, endpoint, query, simpanHalaman } = opsi;
+   const { job, signal, endpoint, simpanHalaman } = opsi;
    const ambil = await buatPengambilSevima(opsi);
 
    const ambilHalaman = async (page: number) => {
-      const hasil = await ambil<T>(endpoint, { ...query, page });
+      const hasil = await ambil<T>(endpoint, { page });
       return hasil === "tidak-ada" ? null : hasil;
    };
    const simpan = (data: SevimaListResponse<T>["data"]) => simpanHalaman(data.map((item) => ({ ...item.attributes, id: item.id })));

@@ -2,12 +2,13 @@ import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
 import { petakanKelas, type ReferensiKelas, type SevimaKelas } from "../modules/sinkron-data/kelas-kuliah";
 import {
+   getDaftarPeriodeRepository,
    getKelasTersimpanRepository,
    getReferensiKelasRepository,
    tambahKelasRepository,
 } from "../modules/sinkron-data/kelas-kuliah.repository";
 import { kelasKuliahState, type SyncJob } from "../modules/sinkron-data/sync-state";
-import { prosesSemuaHalamanSevima } from "./halaman-sevima";
+import { buatPengambilSevima, kerjakanHalaman, unduhPeriode } from "./halaman-sevima";
 import { startSyncWorker, type SyncRun } from "./sync-runner";
 
 const LABEL = "kelas kuliah";
@@ -19,7 +20,7 @@ export class KelasKuliahSyncRun implements SyncRun {
       private readonly signal: AbortSignal,
       readonly job: SyncJob,
       private readonly donePages: Set<number>,
-      private readonly jedaRequestMs?: number,
+      private readonly jeda: { jedaRequestMs?: number; jedaGagalMs?: number } = {},
    ) {}
 
    persist = async () => {
@@ -57,36 +58,34 @@ export class KelasKuliahSyncRun implements SyncRun {
    };
 
    run = async () => {
-      const { prisma, logger, signal, job, donePages, persist, jedaRequestMs } = this;
-      if (!job.id_periode) throw new Error("Periode belum dipilih");
+      const { prisma, logger, signal, job, donePages, persist, jeda } = this;
+      const [referensi, periode] = await Promise.all([getReferensiKelasRepository(prisma), getDaftarPeriodeRepository(prisma)]);
+      const ambil = await buatPengambilSevima({ prisma, job, signal, logger, label: LABEL, persist, ...jeda });
+      job.total_page = periode.length;
 
-      const referensi = await getReferensiKelasRepository(prisma);
-
-      await prosesSemuaHalamanSevima<SevimaKelas>({
-         prisma,
-         state: kelasKuliahState,
-         job,
-         donePages,
-         signal,
-         logger,
-         label: LABEL,
-         endpoint: "kelas",
-         query: { "f-id_periode": job.id_periode },
-         persist,
-         simpanHalaman: (data) => this.simpan(data, referensi),
-         jedaRequestMs,
-      });
+      // Diambil per periode karena daftar kelas gabungan semua periode bisa berulang antarhalaman.
+      await kerjakanHalaman(
+         { state: kelasKuliahState, job, donePages, signal, persist },
+         1,
+         async (id_periode) => {
+            const selesai = await unduhPeriode<SevimaKelas>(ambil, signal, "kelas", id_periode, async (data) => {
+               const tersimpan = await this.simpan(data, referensi);
+               job.saved_data += tersimpan;
+               await persist();
+            });
+            // Jumlahnya sudah dicatat tiap halaman supaya progres terlihat di tengah periode.
+            return { tersimpan: 0, selesai };
+         },
+         periode,
+      );
    };
 }
 
 const MAKS_ALASAN_DITAMPILKAN = 5;
 const formatAngka = new Intl.NumberFormat("id-ID");
 
-export const pesanSelesai = ({ id_periode, saved_data, tidak_dikenal }: SyncJob) => {
-   const hasil =
-      saved_data > 0
-         ? `${formatAngka.format(saved_data)} kelas periode ${id_periode} ditambahkan`
-         : `Tidak ada kelas baru untuk periode ${id_periode}`;
+export const pesanSelesai = ({ saved_data, tidak_dikenal }: SyncJob) => {
+   const hasil = saved_data > 0 ? `${formatAngka.format(saved_data)} kelas baru ditambahkan` : "Tidak ada kelas baru";
    if (tidak_dikenal.length === 0) return hasil;
 
    const alasan = tidak_dikenal.slice(0, MAKS_ALASAN_DITAMPILKAN).join(", ");

@@ -5,6 +5,17 @@ import { NILAI_BAWAAN_STATUS_SEMESTER } from "./status-semester.repository";
 
 const BATAS_TRANSAKSI_MS = 60_000;
 
+/** Periode yang kelasnya sudah disinkronkan, dimulai dari yang terbaru. */
+export const getPeriodeBerkelasRepository = async (prisma: PrismaClient) => {
+   const periode = await prisma.periode.findMany({
+      where: { kelas_kuliah: { some: { id_sevima: { not: null } } } },
+      select: { id_periode: true },
+      orderBy: { id_periode: "desc" },
+   });
+
+   return periode.map((item) => Number(item.id_periode));
+};
+
 /** ID kelas SIAKAD menurut ID Sevima untuk satu periode. */
 export const getKelasPeriodeRepository = async (prisma: PrismaClient, id_periode: number) => {
    const kelas = await prisma.kelas_kuliah.findMany({
