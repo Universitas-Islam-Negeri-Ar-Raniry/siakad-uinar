@@ -20,6 +20,9 @@ beforeEach(() => {
    perwalianGagal = false;
    globalThis.fetch = (async (url: URL) => {
       permintaan.push(url);
+      if (url.searchParams.get("f-id_periode") === "20262") {
+         return Response.json({ meta: { total: 0, current_page: 1, per_page: 100, last_page: 1 }, data: [] });
+      }
       const meta = { total: 2, current_page: 1, per_page: 100, last_page: 2 };
       if (url.pathname.endsWith("/kelas")) {
          // Halaman 1 berisi seluruh mahasiswa, halaman 2 hanya mahasiswa pertama.
@@ -44,12 +47,12 @@ afterEach(() => {
    globalThis.fetch = fetchAsli;
 });
 
-const buatPrisma = () => {
+const buatPrisma = (periode = [20262, 20261]) => {
    const detail: { id_krs: string; id_kelas_kuliah: string; status: string }[] = [];
    const terisi: unknown[] = [];
    const tabel = {
       $queryRaw: async () => [{ app_key: "key-a", secret_key: "s" }],
-      periode: { findMany: async () => [{ id_periode: 20261 }] },
+      periode: { findMany: async () => periode.map((id_periode) => ({ id_periode })) },
       status_mahasiswa: { findMany: async () => [{ id: "A" }] },
       riwayat_pendidikan: {
          findMany: async ({ where }: { where: { nim: { in: string[] } } }) => where.nim.in.map((nim) => ({ id: `r-${nim}`, nim })),
@@ -106,46 +109,43 @@ const perwalianDiminta = () => permintaan.filter((url) => url.pathname.endsWith(
 
 test("KRS disusun dari peserta kelas, perwalian diambil per 100 NIM, dan terisi disamakan", async () => {
    const { prisma, detail, terisi } = buatPrisma();
-   const job = { ...createEmptyJob(), id_periode: "20261" };
+   const job = createEmptyJob();
    await jalankan(prisma, job);
 
-   expect(job).toMatchObject({ total_page: 2, done_page: 2, total_data: 150, saved_data: 151, failed_pages: [], tidak_dikenal: [] });
+   expect(job).toMatchObject({ total_page: 2, done_page: 2, saved_data: 151, failed_pages: [], tidak_dikenal: [] });
    expect(perwalianDiminta().map((url) => url.searchParams.get("f-nim-in")!.split(",").length)).toEqual([100, 50]);
-   expect(permintaan.every((url) => url.searchParams.get("f-id_periode") === "20261")).toBe(true);
+   expect(new Set(permintaan.map((url) => url.searchParams.get("f-id_periode")))).toEqual(new Set(["20262", "20261"]));
    expect(detail.filter((item) => item.id_krs === "krs-r-N000").map((item) => item.id_kelas_kuliah)).toEqual(["k1", "k2"]);
    // k2 sudah sesuai dan k3 tidak ada di Sevima, jadi hanya k1 yang diubah.
    expect(terisi).toEqual([{ where: { id: { in: ["k1"] } }, data: { terisi: 150 } }]);
 });
 
-test("halaman yang gagal dicatat, lalu hanya halaman itu yang diulang saat dilanjutkan", async () => {
+test("periode yang gagal dicatat, lalu hanya periode itu yang diulang saat dilanjutkan", async () => {
    const { prisma, detail } = buatPrisma();
-   const job = { ...createEmptyJob(), id_periode: "20261" };
+   const job = createEmptyJob();
    const donePages = new Set<number>();
    perwalianGagal = true;
    await jalankan(prisma, job, donePages);
-   expect(job.failed_pages).toEqual([1]);
+   expect(job.failed_pages).toEqual([20261]);
+   expect([...donePages]).toEqual([20262]);
 
    perwalianGagal = false;
    permintaan = [];
    await jalankan(prisma, job, donePages);
    expect(job).toMatchObject({ done_page: 2, failed_pages: [] });
-   expect(perwalianDiminta()).toHaveLength(1);
-   expect(detail).toHaveLength(151);
+   expect(permintaan.every((url) => url.searchParams.get("f-id_periode") === "20261")).toBe(true);
+   expect(new Set(detail.map((item) => `${item.id_krs}:${item.id_kelas_kuliah}`)).size).toBe(151);
 });
 
-test("semua halaman diulang bila peserta berubah sejak dijeda", async () => {
-   const { prisma } = buatPrisma();
-   const job = { ...createEmptyJob(), id_periode: "20261", total_page: 2, total_data: 149 };
-   await jalankan(prisma, job, new Set([1, 2]));
-
-   expect(perwalianDiminta()).toHaveLength(2);
-   expect(job.done_page).toBe(2);
+test("ditolak sebelum memanggil Sevima bila belum ada kelas", async () => {
+   await expect(jalankan(buatPrisma([]).prisma, createEmptyJob())).rejects.toThrow("Unduh Kelas Kuliah lebih dulu");
+   expect(permintaan).toHaveLength(0);
 });
 
-test("pesan selesai menyebut periode dan data yang dilewati", () => {
-   const job = { ...createEmptyJob(), id_periode: "20261" };
-   expect(pesanSelesai(job)).toBe("KRS periode 20261 sudah sesuai Sevima");
+test("pesan selesai menyebut data yang dilewati", () => {
+   const job = createEmptyJob();
+   expect(pesanSelesai(job)).toBe("KRS sudah sesuai Sevima");
    expect(pesanSelesai({ ...job, saved_data: 1200, tidak_dikenal: ["NIM X"] })).toBe(
-      "1.200 mata kuliah KRS periode 20261 ditambah atau disetujui. 1 data belum ada dan dilewati: NIM X",
+      "1.200 mata kuliah KRS ditambah atau disetujui. 1 data belum ada dan dilewati: NIM X",
    );
 });

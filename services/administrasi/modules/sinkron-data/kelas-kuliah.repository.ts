@@ -5,8 +5,12 @@ import { kunciMatakuliah, type KelasBaru, type ReferensiKelas } from "./kelas-ku
 const NILAI_BAWAAN = { jumlah_pertemuan: 16, id_lingkup_kelas: 1, id_mode_kelas: "M", terisi: 0 };
 const METODE_PEMBELAJARAN = "Dosen Tunggal";
 
-export const getDaftarPeriodeRepository = (prisma: PrismaClient) =>
-   prisma.periode.findMany({ select: { id_periode: true, nama: true }, orderBy: { id_periode: "desc" } });
+/** Semua periode SIAKAD, dimulai dari yang terbaru. */
+export const getDaftarPeriodeRepository = async (prisma: PrismaClient) => {
+   const periode = await prisma.periode.findMany({ select: { id_periode: true }, orderBy: { id_periode: "desc" } });
+
+   return periode.map((item) => Number(item.id_periode));
+};
 
 export const getReferensiKelasRepository = async (prisma: PrismaClient): Promise<ReferensiKelas> => {
    const [matakuliah, prodi, sistemKuliah, metode] = await Promise.all([

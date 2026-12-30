@@ -25,10 +25,13 @@ afterEach(() => {
 });
 
 /** Halaman 1 berisi kelas baru, halaman 2 kelas yang sudah ada, halaman 3 kelas yang namanya bentrok. */
-const siapkan = (id_periode: string | null) => {
+const siapkan = () => {
    globalThis.fetch = (async (url: URL) => {
       alamat.push(url);
       const page = Number(url.searchParams.get("page"));
+      if (url.searchParams.get("f-id_periode") === "20262") {
+         return Response.json({ meta: { total: 0, current_page: 1, per_page: 1, last_page: 1 }, data: [] });
+      }
       const attributes = {
          id_periode: "20261",
          id_kurikulum: "2025",
@@ -61,6 +64,7 @@ const siapkan = (id_periode: string | null) => {
             },
          ],
       },
+      periode: { findMany: async () => [{ id_periode: 20262 }, { id_periode: 20261 }] },
       program_studi: { findMany: async () => [{ id: "prodi", kode: "60201" }] },
       sistem_kuliah: { findMany: async () => [{ id: "reguler", nama: "Reguler" }] },
       metode_pembelajaran: { findFirst: async () => ({ id: "metode" }) },
@@ -74,32 +78,30 @@ const siapkan = (id_periode: string | null) => {
       sebaran_kelas: { createMany: async ({ data }: { data: unknown[] }) => void sebaran.push(...data) },
    };
    const logger = { warn: () => {}, error: () => {}, info: () => {} };
-   const job = { ...createEmptyJob(), started_by: "admin", id_periode };
+   const job = { ...createEmptyJob(), started_by: "admin" };
 
-   return { job, run: new KelasKuliahSyncRun(prisma as never, logger as never, new AbortController().signal, job, new Set(), 0) };
+   return {
+      job,
+      run: new KelasKuliahSyncRun(prisma as never, logger as never, new AbortController().signal, job, new Set(), { jedaRequestMs: 0 }),
+   };
 };
 
-test("hanya kelas baru periode terpilih yang ditambahkan beserta dosen dan sebarannya", async () => {
-   const { job, run } = siapkan("20261");
+test("hanya kelas baru dari semua periode yang ditambahkan beserta dosen dan sebarannya", async () => {
+   const { job, run } = siapkan();
    await run.run();
 
-   expect(alamat).toHaveLength(3);
-   expect(alamat.every((url) => url.searchParams.get("f-id_periode") === "20261")).toBe(true);
-   expect(job).toMatchObject({ done_page: 3, saved_data: 1, failed_pages: [], tidak_dikenal: ["kelas 3 (nama ganda)"] });
+   expect(alamat).toHaveLength(4);
+   expect(alamat.map((url) => url.searchParams.get("f-id_periode"))).toEqual(["20262", "20261", "20261", "20261"]);
+   expect(job).toMatchObject({ total_page: 2, done_page: 2, saved_data: 1, failed_pages: [], tidak_dikenal: ["kelas 3 (nama ganda)"] });
    expect(dosen).toMatchObject([{ id_kelas_kuliah: "k1", nip_dosen_pengajar: "9", user_modified: "admin" }]);
    expect(sebaran).toMatchObject([{ id_kelas_kuliah: "k1", id_program_studi: "prodi" }]);
 });
 
-test("tanpa periode sinkronisasi ditolak sebelum memanggil Sevima", async () => {
-   await expect(siapkan(null).run.run()).rejects.toThrow("Periode belum dipilih");
-   expect(alamat).toHaveLength(0);
-});
+test("pesan selesai menyebut data yang belum cocok", () => {
+   const job = createEmptyJob();
 
-test("pesan selesai menyebut periode dan data yang belum cocok", () => {
-   const job = { ...createEmptyJob(), id_periode: "20261" };
-
-   expect(pesanSelesai(job)).toBe("Tidak ada kelas baru untuk periode 20261");
+   expect(pesanSelesai(job)).toBe("Tidak ada kelas baru");
    expect(pesanSelesai({ ...job, saved_data: 1471, tidak_dikenal: ["prodi 1"] })).toBe(
-      "1.471 kelas periode 20261 ditambahkan. Ada kelas yang dilewati karena 1 data belum cocok: prodi 1",
+      "1.471 kelas baru ditambahkan. Ada kelas yang dilewati karena 1 data belum cocok: prodi 1",
    );
 });

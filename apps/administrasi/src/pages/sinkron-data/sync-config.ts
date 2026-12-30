@@ -41,8 +41,8 @@ export type SyncConfig = {
    endpoint: string;
    /** Keterangan jumlah tersimpan bila tidak sebanding dengan total baris dari sumbernya. */
    satuan?: string;
-   /** Sinkronisasi dijalankan per periode; backend juga menyediakan GET {endpoint}/periode. */
-   pilihPeriode?: boolean;
+   /** Satuan langkah progres. Bawaannya "Halaman". */
+   satuanProgres?: string;
 };
 
 /**
@@ -120,22 +120,23 @@ export const syncItems: SyncConfig[] = [
    {
       id: "kelas-kuliah",
       title: "Kelas Kuliah",
-      description: "Menambah kelas satu periode yang belum ada beserta dosennya. Unduh Mata Kuliah Kurikulum lebih dulu.",
+      description: "Menambah kelas semua periode yang belum ada beserta dosennya. Unduh Mata Kuliah Kurikulum lebih dulu.",
       source: "Sevima",
       icon: Presentation,
       endpoint: "/sinkron-data/kelas-kuliah",
       satuan: "kelas baru",
-      pilihPeriode: true,
+      satuanProgres: "Periode",
    },
    {
       id: "krs-mahasiswa",
       title: "KRS Mahasiswa",
-      description: "Menambah mata kuliah KRS satu periode beserta status persetujuannya. Unduh Kelas Kuliah lebih dulu.",
+      description:
+         "Menambah mata kuliah KRS semua periode beserta status persetujuannya. Unduh Kelas Kuliah lebih dulu; bisa beberapa jam.",
       source: "Sevima",
       icon: NotebookPen,
       endpoint: "/sinkron-data/krs-mahasiswa",
       satuan: "mata kuliah KRS ditambah atau disetujui",
-      pilihPeriode: true,
+      satuanProgres: "Periode",
    },
    {
       id: "status-semester",
