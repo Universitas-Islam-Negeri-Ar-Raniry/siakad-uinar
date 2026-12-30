@@ -5,7 +5,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { Skeleton } from "boneyard-js/react";
 import type { ReactNode } from "react";
 import { useFilterDashboard } from "../use-filter-dashboard";
-import { namaUnit, paramsDashboard } from "../utils";
+import { namaUnit, paramsDashboard, SNAPSHOT_SKELETON } from "../utils";
 import FilterDashboard from "./filter-dashboard";
 import KepalaDetail from "./kepala-detail";
 
@@ -17,8 +17,6 @@ type Props<T> = {
    /** `unit` adalah nama fakultas atau prodi yang dipilih; null berarti seluruh universitas. */
    children: (data: T, unit: string | null) => ReactNode;
 };
-
-const SNAPSHOT = { excludeSelectors: ["[data-tanpa-skeleton]"] };
 
 /** Kerangka halaman detail: judul, filter periode dan unit, serta keadaan memuat dan gagal. */
 export default function HalamanDetail<T>({ judul, url, skeleton, children }: Readonly<Props<T>>) {
@@ -38,7 +36,7 @@ export default function HalamanDetail<T>({ judul, url, skeleton, children }: Rea
          name={skeleton}
          select="viewport"
          stagger={false}
-         snapshotConfig={SNAPSHOT}
+         snapshotConfig={SNAPSHOT_SKELETON}
       >
          {opsi && (
             <div className="flex flex-col gap-4">
