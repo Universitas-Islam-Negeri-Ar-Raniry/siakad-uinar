@@ -1,10 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatAngka, formatPersen, formatTanggalPanjang } from "../utils";
 import CatatanPenting from "./catatan-penting";
-import DialogDetail from "./dialog-detail";
-import LabelPersen from "./label-persen";
 import type { Pelaporan } from "./pelaporan-contoh";
+import TautanDetail from "./tautan-detail";
 
 export default function IsiPelaporan({ data }: Readonly<{ data: Pelaporan }>) {
    const total = data.per_data.reduce((jumlah, item) => jumlah + item.total, 0);
@@ -63,34 +61,7 @@ export default function IsiPelaporan({ data }: Readonly<{ data: Pelaporan }>) {
             PDDikti.
          </CatatanPenting>
          <div className="flex justify-end border-t pt-3">
-            <DialogDetail
-               judul="Pelaporan PDDikti"
-               ringkasan={`Data contoh: ${formatAngka(tersinkron)} dari ${formatAngka(total)} data sudah tersinkron ke PDDikti.`}
-               catatan="Angka ini hanya contoh dan tidak mengikuti filter. Data sebenarnya tampil setelah fasilitas pelaporan PDDikti dibuat."
-            >
-               <Table className="max-sm:[&_:is(th,td)]:px-1.5 max-sm:[&_th]:whitespace-normal">
-                  <TableHeader>
-                     <TableRow>
-                        <TableHead>Jenis data</TableHead>
-                        <TableHead className="text-right">Tersinkron</TableHead>
-                        <TableHead className="text-right">Belum</TableHead>
-                        <TableHead className="text-right">Persentase</TableHead>
-                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                     {data.per_data.map((item) => (
-                        <TableRow key={item.nama} className="tabular-nums">
-                           <TableCell className="whitespace-normal">{item.nama}</TableCell>
-                           <TableCell className="text-right">{formatAngka(item.tersinkron)}</TableCell>
-                           <TableCell className="text-right">{formatAngka(item.total - item.tersinkron)}</TableCell>
-                           <TableCell className="text-right">
-                              <LabelPersen nilai={item.tersinkron} total={item.total} />
-                           </TableCell>
-                        </TableRow>
-                     ))}
-                  </TableBody>
-               </Table>
-            </DialogDetail>
+            <TautanDetail ke="/beranda/pelaporan" judul="Pelaporan PDDikti" />
          </div>
       </div>
    );

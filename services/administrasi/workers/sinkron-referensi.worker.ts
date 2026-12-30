@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
 import { lengkapiReferensiLama } from "../../lib/referensi-lama";
-import { buatKlienFeeder } from "../helpers/feeder";
+import { buatKlienFeeder } from "../../lib/feeder";
 import { petakanReferensi, petakanWilayah, type BarisFeeder } from "../modules/sinkron-data/referensi";
 import { simpanReferensiRepository, simpanWilayahRepository } from "../modules/sinkron-data/referensi.repository";
 import { daftarSinkronReferensi, type SinkronReferensi, type SyncJob } from "../modules/sinkron-data/sync-state";

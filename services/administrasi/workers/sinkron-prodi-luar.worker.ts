@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
-import { buatKlienFeeder } from "../helpers/feeder";
+import { buatKlienFeeder } from "../../lib/feeder";
 import { petakanProdiLuar, type FeederProdi } from "../modules/sinkron-data/prodi-luar";
 import { simpanProdiLuarRepository } from "../modules/sinkron-data/prodi-luar.repository";
 import { prodiLuarState, type SyncJob } from "../modules/sinkron-data/sync-state";

@@ -1,4 +1,7 @@
+import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../../generated/prisma/client";
+import { buatKlienFeeder } from "../../../lib/feeder";
+import { buatPenghitungAkmFeeder } from "./akm-feeder";
 import {
    hariIniWib,
    rasio,
@@ -11,6 +14,7 @@ import {
    urutkanPeminatProdi,
 } from "./hitung";
 import { periodeSebelumnya, ringkasMahasiswa, ringkasMutasi, ringkasPrestasi } from "./hitung-mahasiswa";
+import { ringkasPelaporan } from "./hitung-pelaporan";
 import { pekanBerjalan, ringkasPekan, ringkasPerkuliahan } from "./hitung-perkuliahan";
 import {
    getAkreditasi,
@@ -27,9 +31,12 @@ import {
    type Lingkup,
 } from "./repository";
 import { getDataMahasiswa, getMutasi, getPrestasi, getProdiMahasiswa } from "./repository-mahasiswa";
+import { getDataPelaporan } from "./repository-pelaporan";
 import { getDataPerkuliahan } from "./repository-perkuliahan";
 
 const ID_STATUS_AKTIF = "A";
+
+const hitungAkmFeeder = buatPenghitungAkmFeeder(buatKlienFeeder());
 
 /** Kode periode berbentuk tahun + semester (20261), sehingga semester yang sama tahun lalu berselisih 10. */
 const SELISIH_SETAHUN = 10;
@@ -173,4 +180,17 @@ export async function getDetailPerkuliahanService(prisma: PrismaClient, lingkup:
       periode_lalu: periodeLalu && { nama: periodeLalu.nama, ringkasan: ringkasPerkuliahan(prodi, dataLalu).ringkasan },
       per_pekan: ringkasPekan(data.sesi),
    };
+}
+
+/** `null` bila periode tidak ada. Bila Feeder gagal, AKM Siakad tetap dikirim dan AKM Feeder bernilai null. */
+export async function getDetailPelaporanService(prisma: PrismaClient, lingkup: Lingkup, log: FastifyBaseLogger) {
+   const [periode, data] = await Promise.all([getPeriode(prisma, lingkup.id_periode), getDataPelaporan(prisma, lingkup)]);
+   if (!periode) return null;
+
+   const akmFeeder = await hitungAkmFeeder(lingkup.id_periode, data.idFeeder).catch((error: Error) => {
+      log.warn({ error: error.message }, "AKM Feeder tidak bisa dihitung");
+      return null;
+   });
+
+   return { periode: { id_periode: Number(periode.id_periode), nama: periode.nama }, ...ringkasPelaporan(data, akmFeeder) };
 }

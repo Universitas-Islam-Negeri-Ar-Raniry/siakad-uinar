@@ -1,9 +1,9 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { ArrowUpDown, FileText } from "lucide-react";
-import { useState } from "react";
+import { FileText } from "lucide-react";
 import Arah from "../../component/arah";
+import DaftarPeringkat from "../../component/daftar-peringkat";
 import KartuBagian from "../../component/kartu-bagian";
-import { formatDesimal, persenPerubahan, urutkan, type Arah as ArahUrut } from "../../utils";
+import { formatDesimal, persenPerubahan } from "../../utils";
 
 type Props = {
    judul: string;
@@ -17,13 +17,8 @@ type Props = {
    kosong: string;
 };
 
-/** Baris yang muat tanpa menggulir; sisanya tidak ikut direkam sebagai skeleton. */
-const BARIS_TERLIHAT = 6;
-
 export default function KartuPeringkat({ judul, info, periode, nilai, lalu, namaLalu, format, baris, kosong }: Readonly<Props>) {
-   const [arah, setArah] = useState<ArahUrut>("turun");
    const persen = persenPerubahan(nilai, lalu);
-   const daftar = urutkan(baris, (item) => item.nilai, arah);
 
    return (
       <KartuBagian judul={judul} info={info} periode={periode}>
@@ -50,45 +45,13 @@ export default function KartuPeringkat({ judul, info, periode, nilai, lalu, nama
             </div>
          </div>
 
-         {daftar.length > 0 ? (
-            <div className="flex flex-col">
-               <button
-                  type="button"
-                  onClick={() => setArah((lama) => (lama === "turun" ? "naik" : "turun"))}
-                  className="focus-visible:ring-ring/50 flex w-full items-center gap-1 border-b pb-2 text-left outline-none focus-visible:ring-3"
-               >
-                  <span className="text-muted-foreground">Urutkan:</span>
-                  <span className="font-medium">{arah === "turun" ? "Tertinggi" : "Terendah"}</span>
-                  <ArrowUpDown className="size-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-               </button>
-               <div
-                  role="region"
-                  aria-label={`${judul} per program studi`}
-                  tabIndex={0}
-                  className="[&::-webkit-scrollbar-thumb]:bg-border max-h-66 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full"
-               >
-                  <ol>
-                     {daftar.map((prodi, i) => (
-                        <li
-                           key={prodi.id}
-                           data-tanpa-skeleton={i >= BARIS_TERLIHAT || undefined}
-                           className="hover:bg-muted/50 flex h-11 items-center gap-3 pr-3"
-                        >
-                           <span
-                              className="flex h-6 min-w-7 shrink-0 items-center justify-center rounded-md bg-blue-600 px-1 text-xs font-medium text-white tabular-nums"
-                              aria-hidden="true"
-                           >
-                              {String(i + 1).padStart(2, "0")}
-                           </span>
-                           <span className="line-clamp-2 min-w-0 flex-1 leading-tight" title={prodi.nama}>
-                              {prodi.nama}
-                           </span>
-                           <span className="font-medium tabular-nums">{format(prodi.nilai)}</span>
-                        </li>
-                     ))}
-                  </ol>
-               </div>
-            </div>
+         {baris.length > 0 ? (
+            <DaftarPeringkat
+               judul={judul}
+               baris={baris}
+               arahAwal="turun"
+               tampilkan={(prodi) => <span className="font-medium tabular-nums">{format(prodi.nilai)}</span>}
+            />
          ) : (
             <p className="text-muted-foreground">{kosong}</p>
          )}

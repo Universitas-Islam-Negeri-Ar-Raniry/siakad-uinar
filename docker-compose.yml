@@ -432,6 +432,11 @@ services:
 
          ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
          TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+
+         # Untuk menghitung AKM Feeder PDDikti di halaman detail pelaporan.
+         FEEDER_BASE_URL: ${FEEDER_BASE_URL:-}
+         FEEDER_USERNAME: ${FEEDER_USERNAME:-}
+         FEEDER_PASSWORD: ${FEEDER_PASSWORD:-}
       ports:
          - "${SERVER_IP:?SERVER_IP is required}:3008:3000"
       restart: unless-stopped

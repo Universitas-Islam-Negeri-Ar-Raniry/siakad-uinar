@@ -13,7 +13,7 @@ import "dotenv/config";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { PrismaClient, type Prisma } from "../generated/prisma/client";
-import { buatKlienFeeder } from "../services/administrasi/helpers/feeder";
+import { buatKlienFeeder } from "../services/lib/feeder";
 import { petakanWilayah, type BarisFeeder } from "../services/administrasi/modules/sinkron-data/referensi";
 import { petakanReferensi, susunRencana, type BarisLama, type Referensi } from "./lib/perbaikan-referensi";
 

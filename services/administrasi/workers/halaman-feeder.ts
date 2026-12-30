@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger } from "fastify";
-import { FeederLoginError } from "../helpers/feeder";
+import { FeederLoginError } from "../../lib/feeder";
 import type { SyncJob, SyncState } from "../modules/sinkron-data/sync-state";
 import { sleep, SyncPausedError } from "./sync-runner";
 
