@@ -8,6 +8,8 @@ import { startSinkronBiodataWorker } from "./workers/sinkron-biodata.worker";
 import { startSinkronKelasKuliahWorker } from "./workers/sinkron-kelas-kuliah.worker";
 import { startSinkronKurikulumMahasiswaWorker } from "./workers/sinkron-kurikulum-mahasiswa.worker";
 import { startSinkronKurikulumProdiWorker } from "./workers/sinkron-kurikulum-prodi.worker";
+import { startSinkronMataKuliahKurikulumWorker } from "./workers/sinkron-mata-kuliah-kurikulum.worker";
+import { startSinkronMataKuliahWorker } from "./workers/sinkron-mata-kuliah.worker";
 import { startSinkronProdiLuarWorker } from "./workers/sinkron-prodi-luar.worker";
 import { startSinkronReferensiWorker } from "./workers/sinkron-referensi.worker";
 import { startSinkronRiwayatPendidikanWorker } from "./workers/sinkron-riwayat-pendidikan.worker";
@@ -58,6 +60,8 @@ async function main() {
       startSinkronBiodataWorker,
       startSinkronRiwayatPendidikanWorker,
       startSinkronKurikulumProdiWorker,
+      startSinkronMataKuliahWorker,
+      startSinkronMataKuliahKurikulumWorker,
       startSinkronKurikulumMahasiswaWorker,
       startSinkronKelasKuliahWorker,
       startSinkronStatusSemesterWorker,
