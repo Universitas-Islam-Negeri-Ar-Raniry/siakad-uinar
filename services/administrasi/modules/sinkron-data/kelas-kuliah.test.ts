@@ -51,7 +51,7 @@ test("kelas dipetakan beserta dosen dan sebaran prodi tanpa ganda", () => {
                is_mbkm: "TIDAK",
             },
             dosen: [{ nip: "1", nama: "Dosen" }],
-            id_prodi_sebaran: ["p1", "p2"],
+            id_prodi_sebaran: ["p2", "p1"],
          },
       ],
       tidakDikenal: [],
@@ -72,6 +72,9 @@ test("kelas terhapus diabaikan dan data yang belum ada disebut sekali", () => {
    });
 });
 
-test("kelas tanpa dosen dan peserta tetap tersebar ke prodinya sendiri", () => {
-   expect(petakanKelas([kelas({ relation: null })], referensi).baru[0]).toMatchObject({ dosen: [], id_prodi_sebaran: ["p1"] });
+test("sebaran hanya berisi prodi mahasiswa, bukan prodi pemilik kelas", () => {
+   const lintas = kelas({ relation: { peserta: [{ id_program_studi: "47201" }] } });
+
+   expect(petakanKelas([lintas], referensi).baru[0]).toMatchObject({ dosen: [], id_prodi_sebaran: ["p2"] });
+   expect(petakanKelas([kelas({ relation: null })], referensi).baru[0]).toMatchObject({ dosen: [], id_prodi_sebaran: [] });
 });

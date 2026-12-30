@@ -8,11 +8,13 @@ let mata: { mockRestore: () => void }[];
 let alamat: URL[];
 let dosen: unknown[];
 let sebaran: unknown[];
+let batasTransaksi: (number | undefined)[];
 
 beforeEach(() => {
    alamat = [];
    dosen = [];
    sebaran = [];
+   batasTransaksi = [];
    mata = [
       spyOn(redis, "set").mockImplementation((async () => "OK") as never),
       spyOn(redis, "sadd").mockImplementation((async () => 1) as never),
@@ -44,14 +46,17 @@ const siapkan = () => {
          tanggal_selesai: null,
          is_mbkm: "0",
          is_deleted: "0",
-         relation: { "dosen-pengajar": [{ nip: "9", nama: "Dosen" }], peserta: [] },
+         relation: { "dosen-pengajar": [{ nip: "9", nama: "Dosen" }], peserta: [{ id_program_studi: "60201" }] },
       };
       return Response.json({ meta: { total: 3, current_page: page, per_page: 1, last_page: 3 }, data: [{ id: page, attributes }] });
    }) as unknown as typeof fetch;
 
    const prisma = {
       $queryRaw: async () => [{ app_key: "key-a", secret_key: "s" }],
-      $transaction: async (kerjakan: (tx: unknown) => Promise<unknown>) => await kerjakan(prisma),
+      $transaction: async (kerjakan: (tx: unknown) => Promise<unknown>, opsi?: { timeout?: number }) => {
+         batasTransaksi.push(opsi?.timeout);
+         return await kerjakan(prisma);
+      },
       matakuliah_kurikulum: {
          findMany: async () => [
             {
@@ -95,6 +100,8 @@ test("hanya kelas baru dari semua periode yang ditambahkan beserta dosen dan seb
    expect(job).toMatchObject({ total_page: 2, done_page: 2, saved_data: 1, failed_pages: [], tidak_dikenal: ["kelas 3 (nama ganda)"] });
    expect(dosen).toMatchObject([{ id_kelas_kuliah: "k1", nip_dosen_pengajar: "9", user_modified: "admin" }]);
    expect(sebaran).toMatchObject([{ id_kelas_kuliah: "k1", id_program_studi: "prodi" }]);
+   // Batas bawaan Prisma 5 detik pernah terlampaui di produksi.
+   expect(batasTransaksi).toEqual([60_000, 60_000]);
 });
 
 test("pesan selesai menyebut data yang belum cocok", () => {

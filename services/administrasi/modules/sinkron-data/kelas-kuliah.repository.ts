@@ -4,6 +4,8 @@ import { kunciMatakuliah, type KelasBaru, type ReferensiKelas } from "./kelas-ku
 /** Tidak tersedia di Sevima; nilainya sama dengan sinkron kelas di layanan akademik. */
 const NILAI_BAWAAN = { jumlah_pertemuan: 16, id_lingkup_kelas: 1, id_mode_kelas: "M", terisi: 0 };
 const METODE_PEMBELAJARAN = "Dosen Tunggal";
+/** Batas bawaan Prisma 5 detik terlampaui saat menyimpan satu halaman di database produksi. */
+const BATAS_TRANSAKSI_MS = 60_000;
 
 /** Semua periode SIAKAD, dimulai dari yang terbaru. */
 export const getDaftarPeriodeRepository = async (prisma: PrismaClient) => {
@@ -68,35 +70,38 @@ export const tambahKelasRepository = async (
    const jejak = { create_at: new Date(), user_modified: username };
    const menurutSevima = new Map(daftar.map((item) => [item.kelas.id_sevima, item]));
 
-   return await prisma.$transaction(async (tx) => {
-      const kelas = await tx.kelas_kuliah.createManyAndReturn({
-         data: daftar.map((item) => ({ ...item.kelas, ...NILAI_BAWAAN, ...jejak })),
-         skipDuplicates: true,
-         select: { id: true, id_sevima: true },
-      });
-      const tersimpan = kelas.flatMap(({ id, id_sevima }) => {
-         const asal = menurutSevima.get(id_sevima ?? "");
-         return asal ? [{ id, asal }] : [];
-      });
+   return await prisma.$transaction(
+      async (tx) => {
+         const kelas = await tx.kelas_kuliah.createManyAndReturn({
+            data: daftar.map((item) => ({ ...item.kelas, ...NILAI_BAWAAN, ...jejak })),
+            skipDuplicates: true,
+            select: { id: true, id_sevima: true },
+         });
+         const tersimpan = kelas.flatMap(({ id, id_sevima }) => {
+            const asal = menurutSevima.get(id_sevima ?? "");
+            return asal ? [{ id, asal }] : [];
+         });
 
-      await tx.kelas_kuliah_dosen_pengajar.createMany({
-         data: tersimpan.flatMap(({ id, asal }) =>
-            asal.dosen.map(({ nip, nama }) => ({
-               id_kelas_kuliah: id,
-               id_metode_pembelajaran,
-               nip_dosen_pengajar: nip,
-               nama_dosen_pengajar: nama,
-               status: "UTAMA" as const,
-               ...jejak,
-            })),
-         ),
-      });
-      await tx.sebaran_kelas.createMany({
-         data: tersimpan.flatMap(({ id, asal }) =>
-            asal.id_prodi_sebaran.map((id_program_studi) => ({ id_kelas_kuliah: id, id_program_studi, ...jejak })),
-         ),
-      });
+         await tx.kelas_kuliah_dosen_pengajar.createMany({
+            data: tersimpan.flatMap(({ id, asal }) =>
+               asal.dosen.map(({ nip, nama }) => ({
+                  id_kelas_kuliah: id,
+                  id_metode_pembelajaran,
+                  nip_dosen_pengajar: nip,
+                  nama_dosen_pengajar: nama,
+                  status: "UTAMA" as const,
+                  ...jejak,
+               })),
+            ),
+         });
+         await tx.sebaran_kelas.createMany({
+            data: tersimpan.flatMap(({ id, asal }) =>
+               asal.id_prodi_sebaran.map((id_program_studi) => ({ id_kelas_kuliah: id, id_program_studi, ...jejak })),
+            ),
+         });
 
-      return new Set(tersimpan.map(({ asal }) => asal.kelas.id_sevima));
-   });
+         return new Set(tersimpan.map(({ asal }) => asal.kelas.id_sevima));
+      },
+      { timeout: BATAS_TRANSAKSI_MS },
+   );
 };
