@@ -195,6 +195,11 @@ export const kerjakanHalaman = async (
 ) => {
    const { job, donePages, signal, persist } = opsi;
 
+   // Progres versi lama bisa memakai satuan lain, misalnya nomor halaman sebelum diganti menjadi periode.
+   const dikenal = new Set(daftar);
+   for (const page of donePages) if (!dikenal.has(page)) donePages.delete(page);
+   job.done_page = donePages.size;
+
    // Halaman yang gagal pada putaran sebelumnya ikut dicoba lagi saat resume.
    job.failed_pages = [];
    await persist();
@@ -261,13 +266,13 @@ export const ambilPerwalian = async <T>(ambil: PengambilSevima, id_periode: numb
    return !hasil || hasil === "tidak-ada" ? null : hasil.data.map((item) => item.attributes);
 };
 
-/** Mengerjakan NIM per kelompok. Kelompok lain tetap dikerjakan bila ada yang gagal; hasilnya `true` bila semuanya selesai. */
+/** Mengerjakan NIM per kelompok sesuai urutan daftar. Kelompok lain tetap dikerjakan bila ada yang gagal; hasilnya `true` bila semuanya selesai. */
 export const kerjakanPerKelompokNim = async (
    daftarNim: string[],
    signal: AbortSignal,
    kerjakan: (kelompok: string[]) => Promise<boolean>,
 ) => {
-   const antrean = [...daftarNim].sort();
+   const antrean = [...daftarNim];
    let selesai = true;
    await Promise.all(
       Array.from({ length: CONCURRENCY }, async () => {

@@ -91,7 +91,7 @@ export class KrsMahasiswaSyncRun implements SyncRun {
       );
       if (!terunduh) return { tersimpan: 0, selesai: false };
 
-      const selesai = await kerjakanPerKelompokNim([...peserta.keys()], signal, (daftarNim) =>
+      const selesai = await kerjakanPerKelompokNim([...peserta.keys()].sort(), signal, (daftarNim) =>
          this.simpanKelompok(daftarNim, id_periode, ambil, peserta, referensi),
       );
 

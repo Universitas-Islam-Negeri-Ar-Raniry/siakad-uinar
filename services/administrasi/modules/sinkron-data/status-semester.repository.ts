@@ -13,15 +13,15 @@ export const getReferensiStatusSemesterRepository = async (prisma: PrismaClient)
    return { periode: new Set(periode.map((item) => Number(item.id_periode))), status: new Set(status.map((item) => item.id)) };
 };
 
-export const getJumlahRiwayatRepository = (prisma: PrismaClient) => prisma.riwayat_pendidikan.count();
-
-export const getHalamanRiwayatRepository = (prisma: PrismaClient, page: number, perHalaman: number) =>
-   prisma.riwayat_pendidikan.findMany({
-      select: { id: true, nim: true },
-      orderBy: { id: "asc" },
-      skip: (page - 1) * perHalaman,
-      take: perHalaman,
+/** Angkatan terbaru lebih dulu, karena merekalah yang paling mungkin aktif pada suatu periode. */
+export const getDaftarRiwayatRepository = async (prisma: PrismaClient) => {
+   const riwayat = await prisma.riwayat_pendidikan.findMany({
+      select: { id: true, nim: true, id_periode_masuk: true },
+      orderBy: [{ id_periode_masuk: "desc" }, { nim: "asc" }],
    });
+
+   return riwayat.map((item) => ({ id: item.id, nim: item.nim.trim(), id_periode_masuk: Number(item.id_periode_masuk) }));
+};
 
 const kunci = (id_riwayat_pendidikan: string, id_semester: unknown) => `${id_riwayat_pendidikan}:${Number(id_semester)}`;
 
@@ -30,7 +30,10 @@ export const simpanStatusSemesterRepository = async (prisma: PrismaClient, baris
    if (baris.length === 0) return 0;
 
    const tersimpan = await prisma.status_semester.findMany({
-      where: { id_riwayat_pendidikan: { in: [...new Set(baris.map((item) => item.id_riwayat_pendidikan))] } },
+      where: {
+         id_riwayat_pendidikan: { in: [...new Set(baris.map((item) => item.id_riwayat_pendidikan))] },
+         id_semester: { in: [...new Set(baris.map((item) => item.id_semester))] },
+      },
       select: {
          id: true,
          id_riwayat_pendidikan: true,

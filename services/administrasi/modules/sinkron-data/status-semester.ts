@@ -1,5 +1,6 @@
-/** Satu baris endpoint `mahasiswa/{nim}/perwalian` Sevima adalah satu semester milik mahasiswa itu. */
+/** Satu baris endpoint `perwalian` Sevima adalah satu semester milik satu mahasiswa. */
 export type SevimaPerwalian = {
+   nim: string;
    id_periode: string;
    id_status_mahasiswa: string;
    semester_mahasiswa: string;
