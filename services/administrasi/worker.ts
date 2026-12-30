@@ -6,6 +6,7 @@ import prismaPlugin from "../../prisma/prisma";
 import { startBersihkanLogAksesWorker } from "./workers/bersihkan-log-akses.worker";
 import { startSinkronBiodataWorker } from "./workers/sinkron-biodata.worker";
 import { startSinkronKelasKuliahWorker } from "./workers/sinkron-kelas-kuliah.worker";
+import { startSinkronKrsMahasiswaWorker } from "./workers/sinkron-krs-mahasiswa.worker";
 import { startSinkronKurikulumMahasiswaWorker } from "./workers/sinkron-kurikulum-mahasiswa.worker";
 import { startSinkronKurikulumProdiWorker } from "./workers/sinkron-kurikulum-prodi.worker";
 import { startSinkronMataKuliahKurikulumWorker } from "./workers/sinkron-mata-kuliah-kurikulum.worker";
@@ -64,6 +65,7 @@ async function main() {
       startSinkronMataKuliahKurikulumWorker,
       startSinkronKurikulumMahasiswaWorker,
       startSinkronKelasKuliahWorker,
+      startSinkronKrsMahasiswaWorker,
       startSinkronStatusSemesterWorker,
       startSinkronUniversitasLuarWorker,
       startSinkronProdiLuarWorker,
