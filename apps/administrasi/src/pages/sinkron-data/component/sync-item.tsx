@@ -55,8 +55,8 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
    const showProgress = status !== "idle" && totalPage > 0;
 
    return (
-      <Skeleton loading={isLoading} name="sync_item" select="viewport">
-         <Item variant="outline" role="listitem">
+      <Skeleton loading={isLoading} name="sync_item" select="viewport" className="h-full [&>[data-boneyard-content]]:h-full">
+         <Item variant="outline" role="listitem" className="h-full content-between items-start">
             <ItemMedia className="size-10 rounded-2xl bg-muted">
                <Icon className="size-5" aria-hidden />
             </ItemMedia>
@@ -116,7 +116,7 @@ export default function SyncItem({ title, description, icon: Icon, endpoint, sat
                   </div>
                )}
             </ItemContent>
-            <ItemActions className="basis-full flex-wrap justify-end sm:basis-auto">
+            <ItemActions className="basis-full flex-wrap justify-end">
                {isActive && (
                   <Button size="sm" variant="outline" onClick={() => run(pause)} disabled={isMutating}>
                      <Pause />
