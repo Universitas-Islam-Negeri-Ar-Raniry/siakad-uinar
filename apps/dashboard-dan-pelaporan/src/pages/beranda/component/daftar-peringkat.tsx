@@ -1,4 +1,5 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { ArrowUpDown } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { urutkan, type Arah } from "../utils";
@@ -12,13 +13,24 @@ type Props<T extends Baris> = {
    tampilkan: (item: T) => ReactNode;
    /** Rincian saat baris ditunjuk. */
    rincian?: (item: T) => string;
+   warnaNomor?: string;
+   /** Kelas tambahan untuk area gulir, misalnya tinggi maksimalnya. */
+   kelasDaftar?: string;
 };
 
 /** Baris yang muat tanpa menggulir; sisanya tidak ikut direkam sebagai skeleton. */
 const BARIS_TERLIHAT = 6;
 
 /** Program studi bernomor urut yang arah urutannya bisa dibalik. */
-export default function DaftarPeringkat<T extends Baris>({ judul, baris, arahAwal, tampilkan, rincian }: Readonly<Props<T>>) {
+export default function DaftarPeringkat<T extends Baris>({
+   judul,
+   baris,
+   arahAwal,
+   tampilkan,
+   rincian,
+   warnaNomor = "bg-blue-600",
+   kelasDaftar,
+}: Readonly<Props<T>>) {
    const [arah, setArah] = useState(arahAwal);
 
    return (
@@ -36,7 +48,10 @@ export default function DaftarPeringkat<T extends Baris>({ judul, baris, arahAwa
             role="region"
             aria-label={`${judul} per program studi`}
             tabIndex={0}
-            className="[&::-webkit-scrollbar-thumb]:bg-border max-h-66 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full"
+            className={cn(
+               "[&::-webkit-scrollbar-thumb]:bg-border max-h-66 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full",
+               kelasDaftar,
+            )}
          >
             <ol>
                {urutkan(baris, (item) => item.nilai, arah).map((item, i) => {
@@ -47,7 +62,10 @@ export default function DaftarPeringkat<T extends Baris>({ judul, baris, arahAwa
                         className="hover:bg-muted/50 flex h-11 items-center gap-3 pr-3"
                      >
                         <span
-                           className="flex h-6 min-w-7 shrink-0 items-center justify-center rounded-md bg-blue-600 px-1 text-xs font-medium text-white tabular-nums"
+                           className={cn(
+                              "flex h-6 min-w-7 shrink-0 items-center justify-center rounded-md px-1 text-xs font-medium text-white tabular-nums",
+                              warnaNomor,
+                           )}
                            aria-hidden="true"
                         >
                            {String(i + 1).padStart(2, "0")}
