@@ -16,7 +16,7 @@ const WARNA: Record<StatusKuota, string> = {
 const LABEL = new Map<StatusKuota, string>(STATUS_KUOTA.map(({ kunci, label }) => [kunci, label]));
 
 /** Baris yang terlihat tanpa menggulir; sisanya tidak ikut direkam sebagai skeleton. */
-const BARIS_TERLIHAT = 8;
+const BARIS_TERLIHAT = 7;
 
 function rincian({ kuota, daftar_ulang }: KuotaProdi) {
    const daftarUlang = `${formatAngka(daftar_ulang)} daftar ulang`;

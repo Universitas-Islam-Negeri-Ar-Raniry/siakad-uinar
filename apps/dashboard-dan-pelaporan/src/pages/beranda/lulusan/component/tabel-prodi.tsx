@@ -21,7 +21,7 @@ const WARNA: Record<Kesesuaian, string> = {
 const TANPA_DATA = "bg-muted text-muted-foreground";
 
 /** Baris yang terlihat tanpa menggulir; sisanya tidak ikut direkam sebagai skeleton. */
-const BARIS_TERLIHAT = 8;
+const BARIS_TERLIHAT = 6;
 
 type Props = { data: DetailLulusan; tracer: DetailTracer };
 
