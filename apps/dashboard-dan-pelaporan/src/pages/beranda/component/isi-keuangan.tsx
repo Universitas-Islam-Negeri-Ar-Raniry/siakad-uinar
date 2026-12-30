@@ -1,15 +1,16 @@
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ApexOptions } from "apexcharts";
 import { formatRupiahRingkas, skalaSumbu } from "../utils";
-import DialogDetail from "./dialog-detail";
 import Grafik from "./grafik";
 import type { Keuangan } from "./keuangan-contoh";
+import TautanDetail from "./tautan-detail";
 
 const MILIAR = 1_000_000_000;
 const BULAN = Array.from({ length: 12 }, (_, bulan) => new Intl.DateTimeFormat("id-ID", { month: "long" }).format(new Date(2000, bulan)));
 
 const formatSumbu = (nilai: number) => (nilai === 0 ? "0" : `${Math.round(nilai / MILIAR)}M`);
+
+const formatBulan = (nilai: number | null) => (nilai === null ? "belum ada" : formatRupiahRingkas(nilai));
 
 /** Biru untuk seri utama, kuning untuk pembanding. */
 const GAYA: ApexOptions = {
@@ -40,7 +41,7 @@ export default function IsiKeuangan({ data }: Readonly<{ data: Keuangan }>) {
          <Grafik
             jenis="bar"
             tinggi={280}
-            label="Total tagihan dan tagihan terbayar per periode. Angkanya ada di tombol Lihat Detail."
+            label={`Total tagihan dan tagihan terbayar per periode. ${per_periode.map(({ nama, tagihan, terbayar }) => `${nama}: ${formatRupiahRingkas(tagihan)} dan ${formatRupiahRingkas(terbayar)}`).join("; ")}.`}
             series={[
                { name: "Total Tagihan", data: per_periode.map(({ tagihan }) => tagihan) },
                { name: "Tagihan Terbayar", data: per_periode.map(({ terbayar }) => terbayar) },
@@ -64,7 +65,7 @@ export default function IsiKeuangan({ data }: Readonly<{ data: Keuangan }>) {
             <Grafik
                jenis="line"
                tinggi={300}
-               label={`Pembayaran masuk per bulan tahun ${tahunIni} dan ${tahunLalu}. Angkanya ada di tombol Lihat Detail.`}
+               label={`Pembayaran masuk per bulan tahun ${tahunIni} dan ${tahunLalu}. ${BULAN.map((bulan, i) => `${bulan}: ${formatBulan(tahun_ini[i])} dan ${formatBulan(tahun_lalu[i])}`).join("; ")}.`}
                series={[
                   { name: tahunIni, data: tahun_ini },
                   { name: tahunLalu, data: tahun_lalu },
@@ -84,53 +85,7 @@ export default function IsiKeuangan({ data }: Readonly<{ data: Keuangan }>) {
             />
          </section>
          <div className="mt-auto flex justify-end border-t pt-3">
-            <DialogDetail
-               judul="Keuangan Akademik"
-               ringkasan={`Data contoh: tagihan per periode dan pembayaran masuk per bulan tahun ${tahunLalu} dan ${tahunIni}.`}
-               catatan="Angka ini hanya contoh dan tidak mengikuti filter. Data sebenarnya tampil setelah sumber data tagihan dan pembayaran tersedia."
-            >
-               <div className="flex flex-col gap-6">
-                  <Table className="max-sm:[&_:is(th,td)]:px-1.5 max-sm:[&_th]:whitespace-normal">
-                     <TableHeader>
-                        <TableRow>
-                           <TableHead>Periode</TableHead>
-                           <TableHead className="text-right">Total Tagihan</TableHead>
-                           <TableHead className="text-right">Tagihan Terbayar</TableHead>
-                        </TableRow>
-                     </TableHeader>
-                     <TableBody>
-                        {per_periode.map(({ nama, tagihan, terbayar }) => (
-                           <TableRow key={nama} className="tabular-nums">
-                              <TableCell>{nama}</TableCell>
-                              <TableCell className="text-right">{formatRupiahRingkas(tagihan)}</TableCell>
-                              <TableCell className="text-right">{formatRupiahRingkas(terbayar)}</TableCell>
-                           </TableRow>
-                        ))}
-                     </TableBody>
-                  </Table>
-                  <Table className="max-sm:[&_:is(th,td)]:px-1.5">
-                     <TableHeader>
-                        <TableRow>
-                           <TableHead>Pembayaran masuk</TableHead>
-                           <TableHead className="text-right">{tahunLalu}</TableHead>
-                           <TableHead className="text-right">{tahunIni}</TableHead>
-                        </TableRow>
-                     </TableHeader>
-                     <TableBody>
-                        {BULAN.map((bulan, i) => {
-                           const nilai = tahun_ini[i];
-                           return (
-                              <TableRow key={bulan} className="tabular-nums">
-                                 <TableCell>{bulan}</TableCell>
-                                 <TableCell className="text-right">{formatRupiahRingkas(tahun_lalu[i])}</TableCell>
-                                 <TableCell className="text-right">{nilai === null ? "—" : formatRupiahRingkas(nilai)}</TableCell>
-                              </TableRow>
-                           );
-                        })}
-                     </TableBody>
-                  </Table>
-               </div>
-            </DialogDetail>
+            <TautanDetail ke="/beranda/keuangan" judul="Keuangan Akademik" />
          </div>
       </div>
    );

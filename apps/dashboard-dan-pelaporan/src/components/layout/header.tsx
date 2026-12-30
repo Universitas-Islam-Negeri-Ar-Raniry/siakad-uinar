@@ -76,5 +76,6 @@ function pathPartsHas(pathParts: Set<string>) {
    if (pathParts.has("mahasiswa")) return "Detail Mahasiswa";
    if (pathParts.has("perkuliahan")) return "Detail Perkuliahan";
    if (pathParts.has("pelaporan")) return "Detail Pelaporan PDDikti";
+   if (pathParts.has("keuangan")) return "Detail Keuangan Akademik";
    return pathParts.has("detail") ? "Detail" : "Halaman";
 }
