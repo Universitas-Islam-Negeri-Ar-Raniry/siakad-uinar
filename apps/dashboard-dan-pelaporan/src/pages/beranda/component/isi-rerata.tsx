@@ -14,6 +14,9 @@ type Props = {
    detail: ReactNode;
 };
 
+/** Baris yang muat tanpa menggulir di kartu tersempit; sisanya tidak ikut direkam sebagai skeleton. */
+const BARIS_TERLIHAT = 5;
+
 export default function IsiRerata({ judul, nilai, total, perProdi, keterangan, kosong, detail }: Readonly<Props>) {
    return (
       <div className="flex flex-1 flex-col gap-4">
@@ -30,8 +33,8 @@ export default function IsiRerata({ judul, nilai, total, perProdi, keterangan, k
                   tabIndex={0}
                   aria-label={`${judul} per program studi`}
                >
-                  {perProdi.map((prodi) => (
-                     <li key={prodi.id} className="flex items-baseline gap-3">
+                  {perProdi.map((prodi, i) => (
+                     <li key={prodi.id} data-tanpa-skeleton={i >= BARIS_TERLIHAT || undefined} className="flex items-baseline gap-3">
                         <LabelPersen nilai={prodi.nilai} total={prodi.total} />
                         <span className="min-w-0">{prodi.nama}</span>
                      </li>

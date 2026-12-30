@@ -19,7 +19,7 @@ import IsiPenerimaan from "./component/isi-penerimaan";
 import { keuanganContoh } from "./component/keuangan-contoh";
 import { URL_PELAPORAN } from "./pelaporan/utils";
 import { useFilterDashboard } from "./use-filter-dashboard";
-import { endpoint, paramsDashboard, ringkasPeriode, type Dashboard } from "./utils";
+import { endpoint, paramsDashboard, ringkasPeriode, SNAPSHOT_SKELETON, type Dashboard } from "./utils";
 
 const jam = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
 
@@ -95,7 +95,13 @@ export default function Page() {
    if (queryOpsi.isError) return <GagalMemuat title="Dashboard Pimpinan" onRetry={() => void queryOpsi.refetch()} />;
 
    return (
-      <Skeleton loading={queryOpsi.isLoading || query.isLoading} name="beranda_dashboard" select="viewport" stagger={false}>
+      <Skeleton
+         loading={queryOpsi.isLoading || query.isLoading}
+         name="beranda_dashboard"
+         select="viewport"
+         stagger={false}
+         snapshotConfig={SNAPSHOT_SKELETON}
+      >
          {opsi && (
             <div className="flex flex-col gap-4">
                <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">

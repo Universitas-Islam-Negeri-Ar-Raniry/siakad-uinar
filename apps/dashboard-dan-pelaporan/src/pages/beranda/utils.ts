@@ -1,5 +1,8 @@
 export const endpoint = "/beranda";
 
+/** Bagian bertanda `data-tanpa-skeleton`, misalnya baris di luar batas gulir, tidak ikut direkam sebagai skeleton. */
+export const SNAPSHOT_SKELETON = { excludeSelectors: ["[data-tanpa-skeleton]"] };
+
 export type OpsiFilter = {
    periode: { id_periode: number; nama: string }[];
    default_id_periode: number | null;
