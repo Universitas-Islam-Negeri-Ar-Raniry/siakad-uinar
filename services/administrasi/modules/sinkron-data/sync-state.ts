@@ -128,6 +128,7 @@ export const sekolahState = createSyncState("sekolah");
 export const biodataState = createSyncState("biodata-mahasiswa");
 export const riwayatPendidikanState = createSyncState("riwayat-pendidikan");
 export const kurikulumProdiState = createSyncState("kurikulum-prodi");
+export const kurikulumMahasiswaState = createSyncState("kurikulum-mahasiswa");
 export const statusSemesterState = createSyncState("status-semester");
 export const universitasLuarState = createSyncState("universitas-luar");
 export const prodiLuarState = createSyncState("prodi-luar");

@@ -4,6 +4,7 @@ import {
    Award,
    Banknote,
    BookOpen,
+   BookUser,
    Briefcase,
    Bus,
    CalendarCheck,
@@ -82,6 +83,15 @@ export const syncItems: SyncConfig[] = [
       icon: BookOpen,
       endpoint: "/sinkron-data/kurikulum-prodi",
       satuan: "kurikulum baru",
+   },
+   {
+      id: "kurikulum-mahasiswa",
+      title: "Kurikulum Mahasiswa",
+      description: "Mengisi dan menimpa kurikulum tiap mahasiswa. Unduh Kurikulum Prodi lebih dulu.",
+      source: "Sevima",
+      icon: BookUser,
+      endpoint: "/sinkron-data/kurikulum-mahasiswa",
+      satuan: "mahasiswa diperbarui",
    },
    {
       id: "status-semester",
