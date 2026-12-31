@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { Prisma, PrismaClient } from "../../../../../generated/prisma/client";
+import { DateHelper } from "../../../helpers/date";
 import { forgetByPattern } from "../../../helpers/redis/cache";
 import { POLA_CACHE_KELULUSAN } from "../../kelulusan/aturan";
 import { bacaPesertaNasional, templatPesertaNasional } from "../../klaim-nasional/excel";
@@ -191,7 +192,7 @@ export const getPesertaNasionalService: Handler = async (prisma, request, reply)
    ]);
    const data = rows.map(({ program_studi, tanggal_lahir, id_pendaftar, ...r }) => ({
       ...r,
-      tanggal_lahir: tanggal_lahir.toISOString().slice(0, 10),
+      tanggal_lahir: DateHelper.toISODate(tanggal_lahir),
       kode_prodi: program_studi.kode,
       nama_prodi: program_studi.nama,
       terklaim: id_pendaftar !== null,

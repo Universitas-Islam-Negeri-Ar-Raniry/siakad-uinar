@@ -1,5 +1,6 @@
 import { encode as escape } from "html-entities";
 import type { PrismaClient } from "../../../../generated/prisma/client";
+import { DateHelper } from "../../helpers/date";
 import type { NotifikasiPendaftar } from "./outbox";
 
 export type SuratNotifikasi = { to: string; subject: string; text: string; html: string };
@@ -185,8 +186,8 @@ export async function buatSuratNotifikasi(prisma: PrismaClient, job: Job): Promi
          if (!diterima) return null;
          return renderEmailNotifikasi(job.event_type, {
             ...konteks,
-            tanggal_awal_daftar_ulang: program.periode_pendaftaran.tanggal_awal_daftar_ulang.toISOString().slice(0, 10),
-            tanggal_akhir_daftar_ulang: program.periode_pendaftaran.tanggal_akhir_daftar_ulang.toISOString().slice(0, 10),
+            tanggal_awal_daftar_ulang: DateHelper.toISODate(program.periode_pendaftaran.tanggal_awal_daftar_ulang) ?? undefined,
+            tanggal_akhir_daftar_ulang: DateHelper.toISODate(program.periode_pendaftaran.tanggal_akhir_daftar_ulang) ?? undefined,
          });
       }
    }

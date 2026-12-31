@@ -4,10 +4,11 @@ import { awalTujuhHari, isiHariKosong, susunPeringatan, type KlienDenganKunci } 
 // 26 Des 2026 pukul 06.00 WIB, masih 25 Des di UTC.
 const kini = new Date("2026-12-25T23:00:00Z");
 
+// Tanggal berupa teks ISO, seperti yang dikembalikan client di prisma/prisma.ts.
 const kunci = (kedaluwarsa: string | null, awalan = "a1b2c3d4") => ({
    awalan,
    dicabut_pada: null,
-   kedaluwarsa_pada: kedaluwarsa === null ? null : new Date(kedaluwarsa),
+   kedaluwarsa_pada: kedaluwarsa === null ? null : new Date(kedaluwarsa).toISOString(),
 });
 
 const klien = (ubahan: Partial<KlienDenganKunci> = {}): KlienDenganKunci => ({
