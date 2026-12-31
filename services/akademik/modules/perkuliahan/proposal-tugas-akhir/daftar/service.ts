@@ -12,10 +12,13 @@ import {
    getDetailRepository,
    getPeriodeAktifRepository,
    getSyaratUjianRepository,
+   getUntukDiubahRepository,
    putuskanProposalRepository,
    submitRepository,
+   updateRepository,
 } from "./repository";
 import { encode } from "html-entities";
+import { periksaPerubahan } from "./aturan";
 import { querystring } from "../../../../common/querystring";
 import { forgetByPattern, forgetByRequest, remember } from "../../../../helpers/redis/cache";
 import { buildCacheKey } from "../../../../helpers/redis/cache-key";
@@ -60,6 +63,77 @@ export const createService = async (prisma: PrismaClient, request: FastifyReques
       abstrak: encode(sanitizeString(body.abstrak) ?? ""),
       user_modified: username,
    });
+
+   await forgetByPattern(CACHE_PATTERN);
+
+   return reply.send({
+      success: true,
+      message: "Data berhasil disimpan.",
+   });
+};
+
+export const updateService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const { id_proposal_tugas_akhir: id } = request.params as { id_proposal_tugas_akhir: string };
+   const body = request.body as Omit<ProposalTugasAkhirPayload, "status" | "catatan"> & {
+      status: StatusProposalTugasAkhir;
+      catatan?: string | null;
+      update_at_awal: string | null;
+   };
+
+   const proposal = await getUntukDiubahRepository(prisma, id);
+
+   if (!proposal) {
+      return reply.status(404).send({ success: false, message: "Proposal tidak ditemukan." });
+   }
+
+   const waktuTersimpan = proposal.update_at ? new Date(proposal.update_at) : null;
+   const waktuDibuka = body.update_at_awal ? new Date(body.update_at_awal) : null;
+   const sudahBerubah = () =>
+      reply.status(409).send({
+         success: false,
+         message: "Proposal ini berubah sejak Anda membukanya. Muat ulang halaman untuk melihat isi terbarunya.",
+      });
+
+   if (waktuTersimpan?.getTime() !== waktuDibuka?.getTime()) {
+      return sudahBerubah();
+   }
+
+   const topik = sanitizeString(body.topik);
+   const judul = sanitizeString(body.judul);
+   const catatan = body.catatan?.trim() || null;
+
+   const errors = periksaPerubahan({
+      status_lama: proposal.status,
+      status: body.status,
+      catatan,
+      topik,
+      judul,
+      punya_tugas_akhir: proposal.riwayat_pendidikan.tugas_akhir.length > 0,
+   });
+
+   if (!topik || !judul || Object.keys(errors).length > 0) {
+      return reply.status(400).send({ success: false, message: "Validasi gagal", errors });
+   }
+
+   const tersimpan = await updateRepository(
+      prisma,
+      { id, status: proposal.status, update_at: waktuTersimpan },
+      {
+         tanggal_pengajuan: new Date(body.tanggal_pengajuan),
+         topik,
+         topik_en: sanitizeString(body.topik_en),
+         judul,
+         judul_en: sanitizeString(body.judul_en),
+         abstrak: encode(sanitizeString(body.abstrak) ?? ""),
+         status: body.status,
+         catatan,
+         user_modified: request.user?.preferred_username,
+      },
+   );
+
+   if (!tersimpan) {
+      return sudahBerubah();
+   }
 
    await forgetByPattern(CACHE_PATTERN);
 

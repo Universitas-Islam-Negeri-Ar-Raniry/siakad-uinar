@@ -82,6 +82,40 @@ export const submitRepository = async (prisma: PrismaClient, payload: ProposalTu
    });
 };
 
+export const getUntukDiubahRepository = async (prisma: PrismaClient, id_proposal_tugas_akhir: string) => {
+   return await prisma.proposal_tugas_akhir.findUnique({
+      where: { id: id_proposal_tugas_akhir },
+      select: {
+         status: true,
+         update_at: true,
+         riwayat_pendidikan: {
+            select: {
+               tugas_akhir: { take: 1, select: { id: true } },
+            },
+         },
+      },
+   });
+};
+
+/** Menyimpan hanya bila status dan waktu perubahannya masih sama dengan yang dibaca; false bila sudah berubah. */
+export const updateRepository = async (
+   prisma: PrismaClient,
+   awal: { id: string; status: StatusProposalTugasAkhir | null; update_at: Date | null },
+   data: Prisma.proposal_tugas_akhirUpdateManyMutationInput,
+): Promise<boolean> => {
+   const { count } = await prisma.proposal_tugas_akhir.updateMany({
+      where: {
+         id: awal.id,
+         status: awal.status,
+         // Kolomnya berpresisi mikrodetik, sedangkan Date hanya milidetik.
+         update_at: awal.update_at && { gte: awal.update_at, lt: new Date(awal.update_at.getTime() + 1) },
+      },
+      data: { ...data, update_at: DateHelper.now() },
+   });
+
+   return count > 0;
+};
+
 /** Hanya proposal yang masih menunggu yang bisa diputuskan; false bila sudah diputuskan atau tidak ada. */
 export const putuskanProposalRepository = async (
    prisma: PrismaClient,
@@ -154,6 +188,8 @@ export const getDetailRepository = async (prisma: PrismaClient, id_proposal_tuga
       where: { id: id_proposal_tugas_akhir },
       select: {
          id: true,
+         id_riwayat_pendidikan: true,
+         update_at: true,
          riwayat_pendidikan: {
             select: {
                nim: true,

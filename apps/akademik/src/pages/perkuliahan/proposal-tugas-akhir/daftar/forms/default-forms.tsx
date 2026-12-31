@@ -2,16 +2,23 @@ import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { withForm } from "@/hooks/form";
 import { getFieldError } from "@/hooks/get-field-error";
 import { useGetQueryDetail } from "@/hooks/use-get-query-detail";
-import { proposalTugasAkhirFormDefaults } from "@/lib/types/proposal_tugas_akhir";
+import { proposalTugasAkhirFormDefaults, type ProposalTugasAkhir } from "@/lib/types/proposal_tugas_akhir";
 import type { RiwayatPendidikan } from "@/lib/types/riwayat_pendidikan";
 import { useDeferredValue, useState } from "react";
 import { endpoint } from "../utils";
 import { enumToLabel, joinNullable, omitKeys, useSelectOptions } from "@/lib/utils";
 import { status_proposal_tugas_akhir } from "@/lib/types/status_proposal_tugas_akhir";
 
+const labelMahasiswa = ({ nim, mahasiswa, program_studi }: RiwayatPendidikan) =>
+   joinNullable(nim, mahasiswa?.nama_mahasiswa, `(${joinNullable(program_studi.tingkat_pend.jenjang, program_studi.nama)})`);
+
 export const DefaultForms = withForm({
    defaultValues: proposalTugasAkhirFormDefaults,
-   render: function Render({ form }) {
+   props: {} as {
+      /** Diisi pada halaman ubah; mahasiswanya terkunci dan catatan bisa diisi. */
+      proposal?: ProposalTugasAkhir;
+   },
+   render: function Render({ form, proposal }) {
       const [search, setSearch] = useState<string>("");
 
       const deferredSearch = useDeferredValue(search);
@@ -26,19 +33,14 @@ export const DefaultForms = withForm({
       });
 
       const optionsMahasiswa = useSelectOptions(
-         (Array.isArray(content) ? content : []).map((item) => ({
-            value: String(item.id),
-            label: joinNullable(
-               item.nim,
-               item.mahasiswa?.nama_mahasiswa,
-               `(${joinNullable(item.program_studi.tingkat_pend.jenjang, item.program_studi.nama)})`,
-            ),
-         })),
+         proposal
+            ? [{ value: proposal.id_riwayat_pendidikan, label: labelMahasiswa(proposal.riwayat_pendidikan) }]
+            : (Array.isArray(content) ? content : []).map((item) => ({ value: String(item.id), label: labelMahasiswa(item) })),
          "value",
          "label",
       );
       const optionsStatus = useSelectOptions(
-         Object.keys(omitKeys(status_proposal_tugas_akhir, ["DIAJUKAN"])).map((key) => ({
+         Object.keys(omitKeys(status_proposal_tugas_akhir, proposal?.status === "DIAJUKAN" ? [] : ["DIAJUKAN"])).map((key) => ({
             value: key,
             label: enumToLabel(key),
          })),
@@ -58,6 +60,7 @@ export const DefaultForms = withForm({
                            error={getFieldError(field)}
                            onSearch={handleSearch}
                            options={optionsMahasiswa}
+                           disabled={Boolean(proposal)}
                         />
                      )}
                   </form.AppField>
@@ -68,6 +71,18 @@ export const DefaultForms = withForm({
                      {(field) => <field.Select col="2" label="Status" error={getFieldError(field)} options={optionsStatus} />}
                   </form.AppField>
                </div>
+               {proposal && (
+                  <div className="row">
+                     <form.AppField name="catatan">
+                        {(field) => (
+                           <field.TextArea
+                              label="Catatan untuk mahasiswa (wajib bila Revisi atau Ditolak)"
+                              error={getFieldError(field)}
+                           />
+                        )}
+                     </form.AppField>
+                  </div>
+               )}
                <div className="row">
                   <form.AppField name="topik">
                      {(field) => <field.Input col="6" label="Topik" error={getFieldError(field)} />}

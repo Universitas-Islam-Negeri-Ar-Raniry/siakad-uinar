@@ -14,6 +14,24 @@ export const submitSchema = {
    additionalProperties: false,
 };
 
+export const ubahProposal = {
+   type: "object",
+   required: ["tanggal_pengajuan", "topik", "judul", "status", "update_at_awal"],
+   properties: {
+      tanggal_pengajuan: { type: "string", format: "date" },
+      topik: { type: "string", minLength: 1 },
+      topik_en: { type: ["string", "null"] },
+      judul: { type: "string", minLength: 1 },
+      judul_en: { type: ["string", "null"] },
+      status: { type: "string", enum: ["DIAJUKAN", "AKTIF", "REVISI", "DITOLAK"] },
+      catatan: { type: ["string", "null"], maxLength: 2000 },
+      abstrak: { type: ["string", "null"] },
+      // Waktu perubahan terakhir saat form dibuka; dipakai untuk menolak simpan bila datanya sudah berubah.
+      update_at_awal: { type: ["string", "null"], maxLength: 40 },
+   },
+   additionalProperties: false,
+};
+
 export const cariMahasiswa = {
    type: "object",
    required: ["keyword"],
