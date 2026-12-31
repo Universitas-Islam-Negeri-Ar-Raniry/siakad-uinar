@@ -11,6 +11,7 @@ import { akademikPengisianKrsController } from "./modules/akademik/pengisian-krs
 import { akademikAktivitasDanPrestasiController } from "./modules/akademik/aktivitas-dan-prestasi/controller";
 import { hasilStudiKartuHasilStudiController } from "./modules/hasil-studi/kartu-hasil-studi/controller";
 import { hasilStudiTranskripController } from "./modules/hasil-studi/transkrip/controller";
+import { cetakController } from "./modules/cetak/controller";
 import { kampusMerdekaAktivitasController } from "./modules/kampus-merdeka/aktivitas/controller";
 
 interface RouteGroup {
@@ -82,6 +83,10 @@ export const routes: RouteGroup[] = [
             controller: [hasilStudiTranskripController],
          },
       ],
+   },
+   {
+      prefix: "/cetak",
+      controller: [cetakController],
    },
    {
       prefix: "/kampus-merdeka",

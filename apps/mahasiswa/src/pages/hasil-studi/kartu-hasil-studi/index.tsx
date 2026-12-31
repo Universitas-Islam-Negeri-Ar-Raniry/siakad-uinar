@@ -1,8 +1,9 @@
+import { CetakPdfButton } from "@/components/cetak-pdf-button";
 import { DataTable } from "@/components/data-table";
 import { DetailSection } from "@/components/section-panel";
 import { FileText } from "lucide-react";
 import { StatusIyaTidakBadge } from "@/components/status-iya-tidak-badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { SelectControl } from "@/components/forms/select-control";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -93,6 +94,9 @@ export default function Index() {
             <CardHeader>
                <CardTitle>Kartu Hasil Studi</CardTitle>
                <CardDescription>Menampilkan hasil studi dan indeks prestasi Anda pada setiap periode.</CardDescription>
+               <CardAction>
+                  <CetakPdfButton dokumen="khs" label="Cetak" params={{ id_periode: selectedPeriode }} disabled={!khs} />
+               </CardAction>
             </CardHeader>
             <CardContent className="space-y-4">
                {results.length > 0 ? (

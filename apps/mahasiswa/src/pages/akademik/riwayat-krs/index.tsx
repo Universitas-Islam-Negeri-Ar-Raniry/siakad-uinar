@@ -1,8 +1,9 @@
+import { CetakPdfButton } from "@/components/cetak-pdf-button";
 import { DataTable } from "@/components/data-table";
 import { DetailSection } from "@/components/section-panel";
 import { BookOpen } from "lucide-react";
 import { StatusKrsBadge } from "@/components/status-krs-badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { SelectControl } from "@/components/forms/select-control";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -84,6 +85,14 @@ export default function Index() {
             <CardHeader>
                <CardTitle>Riwayat KRS</CardTitle>
                <CardDescription>Menampilkan kartu rencana studi yang pernah Anda isi pada setiap periode.</CardDescription>
+               <CardAction>
+                  <CetakPdfButton
+                     dokumen="krs"
+                     label="Cetak"
+                     params={{ id_periode: selectedPeriode }}
+                     disabled={!krs?.status || krs.status === "DRAFT"}
+                  />
+               </CardAction>
             </CardHeader>
             <CardContent className="space-y-4">
                {results.length > 0 ? (
