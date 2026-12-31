@@ -68,20 +68,20 @@ const buatPrisma = (periode = [20262, 20261]) => {
    return { prisma: tabel, perintah };
 };
 
-const jalankan = async (prisma: unknown, job: SyncJob, donePages = new Set<number>()) =>
-   await new NilaiMahasiswaSyncRun(prisma as never, logger as never, new AbortController().signal, job, donePages, {
+const jalankan = async (prisma: unknown, job: SyncJob, donePages = new Set<number>(), signal = new AbortController().signal) =>
+   await new NilaiMahasiswaSyncRun(prisma as never, logger as never, signal, job, donePages, {
       jedaRequestMs: 0,
       jedaGagalMs: 0,
    }).run();
 
-test("nilai semua periode diambil per 100 NIM dan nilai yang sama ditulis sekaligus", async () => {
+test("nilai diambil per 100 NIM dan nilai yang sama dalam satu periode ditulis dengan satu perintah", async () => {
    const { prisma, perintah } = buatPrisma();
    const job = { ...createEmptyJob(), started_by: "admin" };
    await jalankan(prisma, job);
 
    expect(job).toMatchObject({ total_page: 2, done_page: 2, saved_data: 298, failed_pages: [], tidak_dikenal: [] });
    expect(permintaan.map((url) => url.searchParams.get("f-nim-in")!.split(",").length)).toEqual([100, 50, 100, 50]);
-   expect(perintah).toHaveLength(4);
+   expect(perintah.map((item) => item.where.id.in.length)).toEqual([149, 149]);
    expect(perintah[0].data).toMatchObject({ nilai_huruf: "A", nilai_angka: 90, nilai_indeks: 4, nilai_bobot: 8, user_modified: "admin" });
    expect(perintah.flatMap((item) => item.where.id.in)).not.toContain(`20261-${NIM[0]}`);
 });
@@ -100,6 +100,36 @@ test("periode yang gagal dicatat, lalu hanya periode itu yang diulang saat dilan
    await jalankan(prisma, job, donePages);
    expect(job).toMatchObject({ done_page: 2, failed_pages: [] });
    expect(permintaan.map((url) => url.searchParams.get("f-id_periode"))).toEqual(["20262", "20262"]);
+});
+
+test("dijeda saat menyimpan: yang sudah ditulis dihitung dan periodenya diulang saat dilanjutkan", async () => {
+   const { prisma, perintah } = buatPrisma([20262]);
+   const asli = globalThis.fetch;
+   // Setiap mahasiswa bernilai beda supaya perintahnya banyak.
+   globalThis.fetch = (async (url: URL) => {
+      const isi = await (await asli(url)).json();
+      isi.data.forEach((item: { attributes: { nim: string; relation: { khs: { nilai_numerik: string }[] } } }) => {
+         item.attributes.relation.khs = item.attributes.relation.khs.map((khs) => ({
+            ...khs,
+            nilai_numerik: String(Number(item.attributes.nim.slice(1)) / 2),
+         }));
+      });
+      return Response.json(isi);
+   }) as unknown as typeof fetch;
+   const henti = new AbortController();
+   const tulis = prisma.krs_detail.updateMany;
+   prisma.krs_detail.updateMany = async (isi) => {
+      if (perintah.length === 9) henti.abort();
+      return await tulis(isi);
+   };
+   const job = createEmptyJob();
+   const donePages = new Set<number>();
+   await jalankan(prisma, job, donePages, henti.signal);
+
+   expect(perintah.length).toBeGreaterThanOrEqual(10);
+   expect(perintah.length).toBeLessThan(20);
+   expect(job).toMatchObject({ saved_data: perintah.length, done_page: 0, failed_pages: [] });
+   expect(donePages.size).toBe(0);
 });
 
 test("ditolak sebelum memanggil Sevima bila belum ada KRS", async () => {
