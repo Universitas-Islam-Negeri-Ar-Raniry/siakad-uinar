@@ -229,9 +229,10 @@ export const unduhPeriode = async <T>(
    endpoint: string,
    id_periode: number,
    olah: (data: T[]) => void | Promise<void>,
+   saringan = "f-id_periode",
 ) => {
    const kerjakan = async (page: number) => {
-      const hasil = await ambil<T>(endpoint, { "f-id_periode": id_periode, page });
+      const hasil = await ambil<T>(endpoint, { [saringan]: id_periode, page });
       if (!hasil || hasil === "tidak-ada") return 0;
 
       await olah(hasil.data.map((item) => ({ ...item.attributes, id: item.id })));

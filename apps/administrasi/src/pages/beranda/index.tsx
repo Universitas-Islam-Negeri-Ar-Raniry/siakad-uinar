@@ -27,9 +27,15 @@ export default function Index() {
       { nama: "Mata kuliah kurikulum", endpoint: "/sinkron-data/mata-kuliah-kurikulum", satuan: "mata kuliah kurikulum baru" },
       { nama: "Kurikulum mahasiswa", endpoint: "/sinkron-data/kurikulum-mahasiswa", satuan: "mahasiswa diperbarui" },
       { nama: "Kelas kuliah", endpoint: "/sinkron-data/kelas-kuliah", satuan: "kelas baru" },
+      {
+         nama: "Jadwal kuliah dan ruang",
+         endpoint: "/sinkron-data/jadwal-kuliah",
+         satuan: "jadwal kelas dan ruang ditambah atau diperbarui",
+      },
       { nama: "KRS mahasiswa", endpoint: "/sinkron-data/krs-mahasiswa", satuan: "mata kuliah KRS ditambah atau disetujui" },
       { nama: "Nilai mahasiswa", endpoint: "/sinkron-data/nilai-mahasiswa", satuan: "nilai diisi atau diperbarui" },
       { nama: "Status semester", endpoint: "/sinkron-data/status-semester", satuan: "baris ditambah atau diperbarui" },
+      { nama: "Kelulusan", endpoint: "/sinkron-data/kelulusan", satuan: "data ditambahkan" },
       { nama: "Universitas luar", endpoint: "/sinkron-data/universitas-luar" },
       { nama: "Prodi luar", endpoint: "/sinkron-data/prodi-luar" },
    ].map(({ endpoint, ...item }) => ({ ...item, content: statusUntuk(endpoint), error, refetch }));
