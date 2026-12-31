@@ -17,7 +17,7 @@ export type ApiError = {
    data?: unknown;
 };
 
-async function refreshTokenIfNeeded() {
+export async function refreshTokenIfNeeded() {
    try {
       if (!keycloak.token) return;
       await keycloak.updateToken(30);

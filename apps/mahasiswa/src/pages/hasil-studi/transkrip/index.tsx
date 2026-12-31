@@ -1,8 +1,9 @@
+import { CetakPdfButton } from "@/components/cetak-pdf-button";
 import { DataTable } from "@/components/data-table";
 import { DetailSection } from "@/components/section-panel";
 import { ScrollText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { useGetQueryDetail } from "@/hooks/use-get-query-detail";
@@ -74,6 +75,9 @@ export default function Index() {
                <CardDescription>
                   Mata kuliah yang diulang tampil sekali dengan nilai terbaik. Mata kuliah yang belum dinilai tidak dihitung dalam IPK.
                </CardDescription>
+               <CardAction>
+                  <CetakPdfButton dokumen="transkrip" label="Cetak" disabled={matakuliah.length === 0} />
+               </CardAction>
             </CardHeader>
             <CardContent>
                {matakuliah.length > 0 ? (

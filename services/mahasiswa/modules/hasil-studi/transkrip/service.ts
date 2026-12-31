@@ -36,6 +36,13 @@ const toMatakuliahTranskrip = ({ krsDetail, matakuliahKonversi }: Transkrip): Ma
 const sortMatakuliah = (a: MatakuliahTranskrip, b: MatakuliahTranskrip): number =>
    Number(a.semester) - Number(b.semester) || a.kode.localeCompare(b.kode);
 
+export const susunTranskrip = async (prisma: PrismaClient, id_riwayat_pendidikan: string) => {
+   const transkrip = await getTranskripRepository(prisma, id_riwayat_pendidikan);
+   const matakuliah = pilihNilaiTerbaik(toMatakuliahTranskrip(transkrip)).sort(sortMatakuliah);
+
+   return { matakuliah, ringkasan: hitungRingkasan(matakuliah) };
+};
+
 export const getTranskripService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const nim = request.user?.preferred_username;
 
@@ -56,13 +63,7 @@ export const getTranskripService = async (prisma: PrismaClient, request: Fastify
             return null;
          }
 
-         const transkrip = await getTranskripRepository(prisma, riwayatPendidikan.id);
-         const matakuliah = pilihNilaiTerbaik(toMatakuliahTranskrip(transkrip)).sort(sortMatakuliah);
-
-         return {
-            matakuliah,
-            ringkasan: hitungRingkasan(matakuliah),
-         };
+         return await susunTranskrip(prisma, riwayatPendidikan.id);
       },
    });
 
