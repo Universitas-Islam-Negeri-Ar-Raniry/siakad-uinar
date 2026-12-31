@@ -14,6 +14,7 @@ import {
    ClipboardCheck,
    ClipboardList,
    DoorOpen,
+   FileText,
    Globe,
    GraduationCap,
    HeartHandshake,
@@ -172,6 +173,17 @@ export const syncItems: SyncConfig[] = [
       icon: CalendarCheck,
       endpoint: "/sinkron-data/status-semester",
       satuan: "baris ditambah atau diperbarui",
+      satuanProgres: "Periode",
+   },
+   {
+      id: "tugas-akhir",
+      title: "Tugas Akhir",
+      description:
+         "Menambah tugas akhir beserta pembimbing, serta jadwal sidang dan penguji untuk sidang yang punya ruang. Mahasiswa yang sudah punya tugas akhir dilewati. Unduh Jadwal Kuliah dan Ruang lebih dulu.",
+      source: "Sevima",
+      icon: FileText,
+      endpoint: "/sinkron-data/tugas-akhir",
+      satuan: "tugas akhir dan jadwal sidang ditambahkan",
       satuanProgres: "Periode",
    },
    {

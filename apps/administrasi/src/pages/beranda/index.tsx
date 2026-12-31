@@ -35,6 +35,7 @@ export default function Index() {
       { nama: "KRS mahasiswa", endpoint: "/sinkron-data/krs-mahasiswa", satuan: "mata kuliah KRS ditambah atau disetujui" },
       { nama: "Nilai mahasiswa", endpoint: "/sinkron-data/nilai-mahasiswa", satuan: "nilai diisi atau diperbarui" },
       { nama: "Status semester", endpoint: "/sinkron-data/status-semester", satuan: "baris ditambah atau diperbarui" },
+      { nama: "Tugas akhir", endpoint: "/sinkron-data/tugas-akhir", satuan: "tugas akhir dan jadwal sidang ditambahkan" },
       { nama: "Kelulusan", endpoint: "/sinkron-data/kelulusan", satuan: "data ditambahkan" },
       { nama: "Universitas luar", endpoint: "/sinkron-data/universitas-luar" },
       { nama: "Prodi luar", endpoint: "/sinkron-data/prodi-luar" },

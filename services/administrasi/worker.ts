@@ -19,6 +19,7 @@ import { startSinkronReferensiWorker } from "./workers/sinkron-referensi.worker"
 import { startSinkronRiwayatPendidikanWorker } from "./workers/sinkron-riwayat-pendidikan.worker";
 import { startSinkronSekolahWorker } from "./workers/sinkron-sekolah.worker";
 import { startSinkronStatusSemesterWorker } from "./workers/sinkron-status-semester.worker";
+import { startSinkronTugasAkhirWorker } from "./workers/sinkron-tugas-akhir.worker";
 import { startSinkronUniversitasLuarWorker } from "./workers/sinkron-universitas-luar.worker";
 
 /**
@@ -72,6 +73,7 @@ async function main() {
       startSinkronKrsMahasiswaWorker,
       startSinkronNilaiMahasiswaWorker,
       startSinkronStatusSemesterWorker,
+      startSinkronTugasAkhirWorker,
       startSinkronKelulusanWorker,
       startSinkronUniversitasLuarWorker,
       startSinkronProdiLuarWorker,
