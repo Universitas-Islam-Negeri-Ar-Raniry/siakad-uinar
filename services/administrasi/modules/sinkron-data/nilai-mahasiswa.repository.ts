@@ -1,5 +1,5 @@
-import type { PrismaClient } from "../../../../generated/prisma/client";
-import type { NilaiTersimpan, PerubahanNilai } from "./nilai-mahasiswa";
+import { Prisma, type PrismaClient } from "../../../../generated/prisma/client";
+import type { KelompokNilai, NilaiTersimpan } from "./nilai-mahasiswa";
 
 /** Periode yang KRS-nya sudah ada, dimulai dari yang terbaru. */
 export const getPeriodeBerkrsRepository = async (prisma: PrismaClient) => {
@@ -59,28 +59,19 @@ export const getNilaiTersimpanRepository = async (prisma: PrismaClient, id_perio
    );
 };
 
-export const simpanNilaiRepository = async (prisma: PrismaClient, perubahan: PerubahanNilai[], username: string | null) => {
-   if (perubahan.length === 0) return 0;
+/**
+ * Menulis satu nilai yang sama ke banyak mata kuliah KRS; mengembalikan jumlah yang ditulis.
+ * Kuncinya diperiksa lagi di sini karena dosen bisa menginput nilai sejak data dibaca.
+ */
+export const simpanNilaiRepository = async (prisma: PrismaClient, { id, nilai }: KelompokNilai, username: string | null) => {
+   const { count } = await prisma.krs_detail.updateMany({
+      where: {
+         id: { in: id },
+         nilai_detail: { equals: Prisma.AnyNull },
+         OR: [{ is_nilai_pemutihan: null }, { is_nilai_pemutihan: { not: "IYA" } }],
+      },
+      data: { ...nilai, update_at: new Date(), user_modified: username },
+   });
 
-   // Baris yang nilainya persis sama digabung dalam satu perintah.
-   const kelompok = new Map<string, { id: string[]; nilai: PerubahanNilai["nilai"] }>();
-   for (const { id, nilai } of perubahan) {
-      const kunci = JSON.stringify(nilai);
-      const ada = kelompok.get(kunci);
-      if (ada) ada.id.push(id);
-      else kelompok.set(kunci, { id: [id], nilai });
-   }
-
-   const update_at = new Date();
-   // Tanpa transaksi: tiap perintah berdiri sendiri dan aman diulang, sedangkan jumlahnya bisa ratusan
-   // sehingga melewati batas waktu transaksi.
-   let jumlah = 0;
-   for (const { id, nilai } of kelompok.values()) {
-      const { count } = await prisma.krs_detail.updateMany({
-         where: { id: { in: id } },
-         data: { ...nilai, update_at, user_modified: username },
-      });
-      jumlah += count;
-   }
-   return jumlah;
+   return count;
 };

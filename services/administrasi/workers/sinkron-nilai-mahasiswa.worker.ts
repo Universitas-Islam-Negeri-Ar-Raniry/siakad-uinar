@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
-import { bandingkanNilai, type SevimaPerwalianKhs } from "../modules/sinkron-data/nilai-mahasiswa";
+import { bandingkanNilai, kelompokkanNilai, type PerubahanNilai, type SevimaPerwalianKhs } from "../modules/sinkron-data/nilai-mahasiswa";
 import {
    getNilaiTersimpanRepository,
    getNimBerkrsRepository,
@@ -8,10 +8,20 @@ import {
    simpanNilaiRepository,
 } from "../modules/sinkron-data/nilai-mahasiswa.repository";
 import { nilaiMahasiswaState, type SyncJob } from "../modules/sinkron-data/sync-state";
-import { ambilPerwalian, buatPengambilSevima, kerjakanHalaman, kerjakanPerKelompokNim, type PengambilSevima } from "./halaman-sevima";
+import {
+   ambilPerwalian,
+   buatPengambilSevima,
+   kerjakanHalaman,
+   kerjakanPerKelompokNim,
+   type HasilHalaman,
+   type PengambilSevima,
+} from "./halaman-sevima";
 import { startSyncWorker, type SyncRun } from "./sync-runner";
 
 const LABEL = "nilai mahasiswa";
+const SIMPAN_PARALEL = 4;
+/** Progres dicatat tiap sekian perintah simpan. */
+const PERINTAH_PER_PROGRES = 50;
 
 export class NilaiMahasiswaSyncRun implements SyncRun {
    constructor(
@@ -39,20 +49,53 @@ export class NilaiMahasiswaSyncRun implements SyncRun {
       this.logger.warn({ jumlah: baru.length }, `sinkron ${LABEL}: ada data yang dilewati`);
    };
 
-   /** Mengembalikan `false` bila nilai kelompok NIM ini gagal diambil. */
-   private simpanKelompok = async (daftarNim: string[], id_periode: number, ambil: PengambilSevima) => {
-      const { prisma, job } = this;
+   /** Perubahan nilai sekelompok NIM, atau `null` bila gagal diambil. */
+   private ambilPerubahan = async (daftarNim: string[], id_periode: number, ambil: PengambilSevima) => {
       const data = await ambilPerwalian<SevimaPerwalianKhs>(ambil, id_periode, daftarNim);
-      if (!data) return false;
+      if (!data) return null;
 
-      const { perubahan, tidakDikenal } = bandingkanNilai(data, await getNilaiTersimpanRepository(prisma, id_periode, daftarNim));
+      const { perubahan, tidakDikenal } = bandingkanNilai(data, await getNilaiTersimpanRepository(this.prisma, id_periode, daftarNim));
       this.catatDilewati(tidakDikenal);
+      return perubahan;
+   };
 
-      // Dicatat tiap kelompok supaya progres terlihat di tengah periode.
-      const tersimpan = await simpanNilaiRepository(prisma, perubahan, job.started_by);
-      job.saved_data += tersimpan;
+   /** Mengembalikan `false` bila dihentikan sebelum semuanya tersimpan. */
+   private simpan = async (perubahan: PerubahanNilai[]) => {
+      const { prisma, job, signal } = this;
+      const antrean = kelompokkanNilai(perubahan);
+      let perintah = 0;
+
+      await Promise.all(
+         Array.from({ length: SIMPAN_PARALEL }, async () => {
+            for (let item = antrean.pop(); item; item = signal.aborted ? undefined : antrean.pop()) {
+               const tersimpan = await simpanNilaiRepository(prisma, item, job.started_by);
+               job.saved_data += tersimpan;
+               if (++perintah % PERINTAH_PER_PROGRES === 0) await this.persist();
+            }
+         }),
+      );
       await this.persist();
-      return true;
+      return antrean.length === 0;
+   };
+
+   /**
+    * Nilai satu periode dikumpulkan dulu, karena nilai yang sama antarmahasiswa cukup ditulis sekali.
+    * Bila dihentikan sebelum disimpan, periode ini diulang saat dilanjutkan.
+    */
+   private kerjakan = async (id_periode: number, ambil: PengambilSevima): Promise<HasilHalaman> => {
+      const { prisma, signal } = this;
+      const semua: PerubahanNilai[] = [];
+      const nim = (await getNimBerkrsRepository(prisma, id_periode)).sort();
+      const terunduh = await kerjakanPerKelompokNim(nim, signal, async (daftarNim) => {
+         const perubahan = await this.ambilPerubahan(daftarNim, id_periode, ambil);
+         for (const item of perubahan ?? []) semua.push(item);
+         return perubahan !== null;
+      });
+      if (signal.aborted) return { tersimpan: 0, selesai: false };
+
+      // Yang berhasil diambil tetap disimpan walau ada kelompok lain yang gagal.
+      const tersimpan = await this.simpan(semua);
+      return { tersimpan: 0, selesai: terunduh && tersimpan };
    };
 
    run = async () => {
@@ -66,11 +109,7 @@ export class NilaiMahasiswaSyncRun implements SyncRun {
       await kerjakanHalaman(
          { state: nilaiMahasiswaState, job, donePages, signal, persist },
          1,
-         async (id_periode) => {
-            const nim = (await getNimBerkrsRepository(prisma, id_periode)).sort();
-            const selesai = await kerjakanPerKelompokNim(nim, signal, (daftarNim) => this.simpanKelompok(daftarNim, id_periode, ambil));
-            return { tersimpan: 0, selesai };
-         },
+         (id_periode) => this.kerjakan(id_periode, ambil),
          periode,
       );
    };

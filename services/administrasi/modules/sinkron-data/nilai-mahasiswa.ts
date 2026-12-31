@@ -32,6 +32,9 @@ export type NilaiTersimpan = { [K in keyof Nilai]: Nilai[K] | null } & { id: str
 
 export type PerubahanNilai = { id: string; nilai: Nilai };
 
+/** Banyak mata kuliah KRS yang nilainya persis sama. */
+export type KelompokNilai = { id: string[]; nilai: Nilai };
+
 const angka = (nilai: string | null) => {
    const isi = String(nilai ?? "").trim();
    return isi === "" || !Number.isFinite(Number(isi)) ? null : Number(isi);
@@ -81,4 +84,25 @@ export const bandingkanNilai = (data: SevimaPerwalianKhs[], tersimpan: NilaiTers
    }
 
    return { perubahan: [...perubahan.values()], tidakDikenal: [...tidakDikenal] };
+};
+
+/** Membatasi lamanya satu perintah menahan baris. */
+const MAKS_BARIS_PER_PERINTAH = 1000;
+
+/** Menggabungkan nilai yang persis sama supaya cukup ditulis dengan satu perintah. */
+export const kelompokkanNilai = (perubahan: PerubahanNilai[]): KelompokNilai[] => {
+   const kelompok = new Map<string, KelompokNilai>();
+   for (const { id, nilai } of perubahan) {
+      const kunciNilai = JSON.stringify(nilai);
+      const ada = kelompok.get(kunciNilai);
+      if (ada) ada.id.push(id);
+      else kelompok.set(kunciNilai, { id: [id], nilai });
+   }
+
+   return [...kelompok.values()].flatMap(({ id, nilai }) =>
+      Array.from({ length: Math.ceil(id.length / MAKS_BARIS_PER_PERINTAH) }, (_, index) => ({
+         id: id.slice(index * MAKS_BARIS_PER_PERINTAH, (index + 1) * MAKS_BARIS_PER_PERINTAH),
+         nilai,
+      })),
+   );
 };
