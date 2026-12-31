@@ -4,6 +4,7 @@ import { createSyncService } from "./service";
 import {
    biodataState,
    daftarSinkronReferensi,
+   jadwalKuliahState,
    kelasKuliahState,
    krsMahasiswaState,
    kurikulumMahasiswaState,
@@ -27,6 +28,7 @@ const daftarSinkron = [
    { path: "/mata-kuliah-kurikulum", service: createSyncService(mataKuliahKurikulumState, "mata kuliah kurikulum") },
    { path: "/kurikulum-mahasiswa", service: createSyncService(kurikulumMahasiswaState, "kurikulum mahasiswa") },
    { path: "/kelas-kuliah", service: createSyncService(kelasKuliahState, "kelas kuliah") },
+   { path: "/jadwal-kuliah", service: createSyncService(jadwalKuliahState, "jadwal kuliah") },
    { path: "/krs-mahasiswa", service: createSyncService(krsMahasiswaState, "KRS mahasiswa") },
    { path: "/nilai-mahasiswa", service: createSyncService(nilaiMahasiswaState, "nilai mahasiswa") },
    { path: "/status-semester", service: createSyncService(statusSemesterState, "status semester") },

@@ -10,6 +10,7 @@ import {
    Briefcase,
    Bus,
    CalendarCheck,
+   CalendarClock,
    ClipboardCheck,
    ClipboardList,
    DoorOpen,
@@ -126,6 +127,17 @@ export const syncItems: SyncConfig[] = [
       icon: Presentation,
       endpoint: "/sinkron-data/kelas-kuliah",
       satuan: "kelas baru",
+      satuanProgres: "Periode",
+   },
+   {
+      id: "jadwal-kuliah",
+      title: "Jadwal Kuliah dan Ruang",
+      description:
+         "Menambah ruang dan mengisi jadwal kelas yang punya tanggal mulai. Jadwal yang sudah diubah di SIAKAD tidak ditimpa. Unduh Kelas Kuliah lebih dulu.",
+      source: "Sevima",
+      icon: CalendarClock,
+      endpoint: "/sinkron-data/jadwal-kuliah",
+      satuan: "jadwal kelas dan ruang ditambah atau diperbarui",
       satuanProgres: "Periode",
    },
    {

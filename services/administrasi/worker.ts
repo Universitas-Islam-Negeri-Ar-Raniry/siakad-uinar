@@ -5,6 +5,7 @@ import Fastify from "fastify";
 import prismaPlugin from "../../prisma/prisma";
 import { startBersihkanLogAksesWorker } from "./workers/bersihkan-log-akses.worker";
 import { startSinkronBiodataWorker } from "./workers/sinkron-biodata.worker";
+import { startSinkronJadwalKuliahWorker } from "./workers/sinkron-jadwal-kuliah.worker";
 import { startSinkronKelasKuliahWorker } from "./workers/sinkron-kelas-kuliah.worker";
 import { startSinkronKrsMahasiswaWorker } from "./workers/sinkron-krs-mahasiswa.worker";
 import { startSinkronKurikulumMahasiswaWorker } from "./workers/sinkron-kurikulum-mahasiswa.worker";
@@ -66,6 +67,7 @@ async function main() {
       startSinkronMataKuliahKurikulumWorker,
       startSinkronKurikulumMahasiswaWorker,
       startSinkronKelasKuliahWorker,
+      startSinkronJadwalKuliahWorker,
       startSinkronKrsMahasiswaWorker,
       startSinkronNilaiMahasiswaWorker,
       startSinkronStatusSemesterWorker,

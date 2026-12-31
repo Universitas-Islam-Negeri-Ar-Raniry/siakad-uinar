@@ -131,6 +131,7 @@ export const kurikulumProdiState = createSyncState("kurikulum-prodi");
 export const mataKuliahState = createSyncState("mata-kuliah");
 export const mataKuliahKurikulumState = createSyncState("mata-kuliah-kurikulum");
 export const kelasKuliahState = createSyncState("kelas-kuliah");
+export const jadwalKuliahState = createSyncState("jadwal-kuliah");
 export const krsMahasiswaState = createSyncState("krs-mahasiswa");
 export const nilaiMahasiswaState = createSyncState("nilai-mahasiswa");
 export const kurikulumMahasiswaState = createSyncState("kurikulum-mahasiswa");
