@@ -41,10 +41,10 @@ export default function CardDetail({
 
    return (
       <Card className={cn(className)}>
-         <CardHeader className={cn(headerClassName)}>
+         <CardHeader className={cn("max-sm:has-data-[slot=card-action]:grid-cols-1", headerClassName)}>
             <CardTitle>Detail {title}</CardTitle>
             <CardDescription>Menampilkan informasi lengkap {title?.toLowerCase()} yang tersedia pada sistem.</CardDescription>
-            <CardAction>
+            <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start">
                <ButtonGroup>
                   {fullRedirect && (
                      <Button variant="outline" onClick={handleClickKembali}>

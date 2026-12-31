@@ -10,6 +10,7 @@ import {
    getDetailService,
    getSyaratUjianService,
    putuskanProposalService,
+   updateService,
 } from "./service";
 import {
    cariMahasiswa,
@@ -20,6 +21,7 @@ import {
    keputusanProposal,
    payloadBimbinganProposal,
    submitSchema,
+   ubahProposal,
 } from "./schema";
 
 export const perkuliahanProposalTugasAkhirDaftarController: FastifyPluginAsync = async (fastify) => {
@@ -82,6 +84,21 @@ export const perkuliahanProposalTugasAkhirDaftarController: FastifyPluginAsync =
          },
       },
       async (request: FastifyRequest, reply: FastifyReply) => await putuskanProposalService(prisma, request, reply),
+   );
+
+   fastify.put(
+      "/:id_proposal_tugas_akhir",
+      {
+         schema: {
+            tags: ["Perkuliahan"],
+            params: id_proposal_tugas_akhir,
+            body: ubahProposal,
+            response: {
+               200: responseSubmitSuccess,
+            },
+         },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => await updateService(prisma, request, reply),
    );
 
    fastify.delete(
