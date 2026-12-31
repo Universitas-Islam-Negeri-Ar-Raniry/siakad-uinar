@@ -9,6 +9,8 @@ import { akademikRiwayatKrsController } from "./modules/akademik/riwayat-krs/con
 import { akademikNilaiMahasiswaController } from "./modules/akademik/nilai-mahasiswa/controller";
 import { akademikPengisianKrsController } from "./modules/akademik/pengisian-krs/controller";
 import { akademikAktivitasDanPrestasiController } from "./modules/akademik/aktivitas-dan-prestasi/controller";
+import { tingkatAkhirDaftarProposalController } from "./modules/tingkat-akhir/daftar-proposal/controller";
+import { tingkatAkhirDaftarTugasAkhirController } from "./modules/tingkat-akhir/daftar-tugas-akhir/controller";
 import { hasilStudiKartuHasilStudiController } from "./modules/hasil-studi/kartu-hasil-studi/controller";
 import { hasilStudiTranskripController } from "./modules/hasil-studi/transkrip/controller";
 import { cetakController } from "./modules/cetak/controller";
@@ -68,6 +70,19 @@ export const routes: RouteGroup[] = [
          {
             prefix: "/aktivitas-dan-prestasi",
             controller: [akademikAktivitasDanPrestasiController],
+         },
+      ],
+   },
+   {
+      prefix: "/tingkat-akhir",
+      children: [
+         {
+            prefix: "/daftar-proposal",
+            controller: [tingkatAkhirDaftarProposalController],
+         },
+         {
+            prefix: "/daftar-tugas-akhir",
+            controller: [tingkatAkhirDaftarTugasAkhirController],
          },
       ],
    },

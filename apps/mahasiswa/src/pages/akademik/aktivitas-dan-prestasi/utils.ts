@@ -13,19 +13,9 @@ import type { Periode } from "@/lib/types/periode";
 import type { TingkatPrestasi } from "@/lib/types/tingkat_prestasi";
 import { omitKeys } from "@/lib/utils";
 
+export { isSafeUrl } from "@/lib/utils";
+
 export const endpoint = "/akademik/aktivitas-dan-prestasi";
-
-/** Link dokumen berasal dari server; hanya http(s) yang boleh dijadikan href. */
-export const isSafeUrl = (url?: string | null): url is string => {
-   if (!url) return false;
-
-   try {
-      const { protocol } = new URL(url);
-      return protocol === "http:" || protocol === "https:";
-   } catch {
-      return false;
-   }
-};
 
 /** Endpoint upload memakai ID aktivitas, sehingga bisa dipanggil setelah data baru tersimpan. */
 export const uploadDokumenEndpoint = (id: string) => `${endpoint}/${id}/upload-dokumen`;

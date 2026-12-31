@@ -1,4 +1,4 @@
-import { BookOpenIcon, CalendarDaysIcon, HouseIcon, RocketIcon, ScrollTextIcon } from "lucide-react";
+import { BookOpenIcon, CalendarDaysIcon, GraduationCapIcon, HouseIcon, RocketIcon, ScrollTextIcon } from "lucide-react";
 
 export type NavItem = {
    title: string;
@@ -38,6 +38,16 @@ export const navMainItems: Array<NavItem> = [
          { title: "kurikulum mahasiswa", url: "/akademik/kurikulum-mahasiswa" },
          { title: "nilai mahasiswa", url: "/akademik/nilai-mahasiswa" },
          { title: "aktivitas & prestasi", url: "/akademik/aktivitas-dan-prestasi" },
+      ],
+   },
+   {
+      title: "tingkat akhir",
+      url: "/tingkat-akhir",
+      icon: <GraduationCapIcon />,
+      isActive: false,
+      items: [
+         { title: "daftar proposal", url: "/tingkat-akhir/daftar-proposal" },
+         { title: "daftar tugas akhir", url: "/tingkat-akhir/daftar-tugas-akhir" },
       ],
    },
    {

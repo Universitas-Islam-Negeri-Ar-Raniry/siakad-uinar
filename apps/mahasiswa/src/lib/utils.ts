@@ -357,3 +357,15 @@ export const getAliasNama = (nama: string): string => {
 export const isNotEmpty = (content: object | null | undefined): boolean => {
    return content != null && Object.keys(content).length > 0;
 };
+
+/** Link berasal dari server; hanya http(s) yang boleh dijadikan href. */
+export const isSafeUrl = (url?: string | null): url is string => {
+   if (!url) return false;
+
+   try {
+      const { protocol } = new URL(url);
+      return protocol === "http:" || protocol === "https:";
+   } catch {
+      return false;
+   }
+};
