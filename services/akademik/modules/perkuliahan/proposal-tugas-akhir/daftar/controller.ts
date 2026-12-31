@@ -13,6 +13,7 @@ import {
 } from "./service";
 import {
    cariMahasiswa,
+   filterProposal,
    id_jenis_aktivitas_mahasiswa,
    id_program_studi,
    id_proposal_tugas_akhir,
@@ -30,7 +31,7 @@ export const perkuliahanProposalTugasAkhirDaftarController: FastifyPluginAsync =
          schema: {
             tags: ["Perkuliahan"],
             querystring: {
-               allOf: [paginationQuerySchema],
+               allOf: [paginationQuerySchema, filterProposal],
             },
             response: {
                200: responseDataTable,

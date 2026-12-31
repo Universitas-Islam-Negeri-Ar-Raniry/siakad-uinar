@@ -80,3 +80,11 @@ export const keputusanProposal = {
    },
    additionalProperties: false,
 };
+
+export const filterProposal = {
+   type: "object",
+   properties: {
+      search: { type: "string", maxLength: 255 },
+      status: { type: "string", enum: ["", "DIAJUKAN", "AKTIF", "REVISI", "DITOLAK"] },
+   },
+};

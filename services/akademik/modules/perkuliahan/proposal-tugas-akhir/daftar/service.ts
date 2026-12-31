@@ -25,12 +25,13 @@ import { DateHelper } from "../../../../common/date";
 const CACHE_PATTERN = "GET:/perkuliahan/proposal-tugas-akhir/daftar*";
 
 export const getAllService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
-   const query = request.query as querystring;
+   const query = request.query as querystring & { status?: StatusProposalTugasAkhir | "" };
 
    const filter = {
       take: Number(query.limit) ?? 25,
       skip: Number(query.page) * Number(query.limit) || 0,
       search: sanitizeString(query.search) ?? "",
+      status: query.status || undefined,
    };
 
    const data = await remember({
