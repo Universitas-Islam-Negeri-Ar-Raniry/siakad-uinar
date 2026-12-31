@@ -68,7 +68,9 @@ export const createSyncService = (state: SyncState, label: string) => {
       return await enqueue(job, reply, `Sinkronisasi ${label} dilanjutkan`);
    };
 
-   const getStatus = async (reply: FastifyReply) => reply.send({ success: true, data: await state.readJob() });
+   const readStatus = async () => await state.readJob();
+
+   const getStatus = async (reply: FastifyReply) => reply.send({ success: true, data: await readStatus() });
 
    const cancel = async (reply: FastifyReply) => {
       const job = await state.readJob();
@@ -90,5 +92,5 @@ export const createSyncService = (state: SyncState, label: string) => {
       return reply.send({ success: true, message: "Permintaan batal dikirim ke worker" });
    };
 
-   return { start, pause, resume, getStatus, cancel };
+   return { start, pause, resume, readStatus, getStatus, cancel };
 };

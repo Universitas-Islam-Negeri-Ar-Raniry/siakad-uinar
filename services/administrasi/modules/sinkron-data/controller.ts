@@ -41,6 +41,13 @@ const schemaStatus = { tags: ["Sinkron Data"], response: { 200: responseSuccess 
 const schemaAksi = { tags: ["Sinkron Data"], response: { 200: responseSubmitSuccess } };
 
 export const sinkronDataController: FastifyPluginAsync = async (fastify) => {
+   // Halaman Sinkron Data membaca semua status lewat satu permintaan supaya tidak melewati batas rate limit.
+   fastify.get("/", { schema: schemaStatus }, async (_request: FastifyRequest, reply: FastifyReply) => {
+      const status = await Promise.all(daftarSinkron.map(async ({ path, service }) => [path, await service.readStatus()] as const));
+
+      return reply.send({ success: true, data: Object.fromEntries(status) });
+   });
+
    for (const { path, service } of daftarSinkron) {
       fastify.post(
          path,
