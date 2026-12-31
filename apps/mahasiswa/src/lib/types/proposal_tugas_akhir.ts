@@ -17,6 +17,7 @@ export interface ProposalTugasAkhir {
    create_at?: Date;
    update_at?: Date;
    user_modified?: string;
+   catatan?: string;
    pembimbing_proposal: PembimbingProposal[];
    riwayat_pendidikan: RiwayatPendidikan;
 }
@@ -47,6 +48,7 @@ export interface ProposalTugasAkhirFormValues {
    create_at: string;
    update_at: string;
    user_modified: string;
+   catatan: string;
 }
 
 export const proposalTugasAkhirFormDefaults: ProposalTugasAkhirFormValues = {
@@ -61,6 +63,7 @@ export const proposalTugasAkhirFormDefaults: ProposalTugasAkhirFormValues = {
    create_at: "",
    update_at: "",
    user_modified: "",
+   catatan: "",
 };
 
 export const mapProposalTugasAkhirToFormValues = (
@@ -77,6 +80,7 @@ export const mapProposalTugasAkhirToFormValues = (
    create_at: proposalTugasAkhirFormatDateValue(value?.create_at),
    update_at: proposalTugasAkhirFormatDateValue(value?.update_at),
    user_modified: String(value?.user_modified ?? ""),
+   catatan: String(value?.catatan ?? ""),
 });
 
 export const transformProposalTugasAkhir = createFormTransformer<ProposalTugasAkhirPayload>({

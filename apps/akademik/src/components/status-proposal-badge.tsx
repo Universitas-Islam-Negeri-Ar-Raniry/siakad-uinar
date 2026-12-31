@@ -1,7 +1,7 @@
-import { Check, X, RefreshCw } from "lucide-react";
+import { Check, Clock, X, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-type Status = "AKTIF" | "REVISI" | "DITOLAK";
+type Status = "DIAJUKAN" | "AKTIF" | "REVISI" | "DITOLAK";
 
 type StatusBadgeProps = {
    status: Status | string | null | undefined;
@@ -9,6 +9,14 @@ type StatusBadgeProps = {
 
 export function StatusProposalBadge({ status }: StatusBadgeProps) {
    switch (status) {
+      case "DIAJUKAN":
+         return (
+            <Badge variant="default" className="border-blue-200 bg-blue-100 text-blue-700 hover:bg-blue-100">
+               <Clock className="text-blue-600" />
+               Diajukan
+            </Badge>
+         );
+
       case "AKTIF":
          return (
             <Badge variant="default" className="border-emerald-200 bg-emerald-100 text-emerald-700 hover:bg-emerald-100">

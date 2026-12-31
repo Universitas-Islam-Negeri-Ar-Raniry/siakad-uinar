@@ -9,12 +9,14 @@ import {
    getCariMahasiswaService,
    getDetailService,
    getSyaratUjianService,
+   putuskanProposalService,
 } from "./service";
 import {
    cariMahasiswa,
    id_jenis_aktivitas_mahasiswa,
    id_program_studi,
    id_proposal_tugas_akhir,
+   keputusanProposal,
    payloadBimbinganProposal,
    submitSchema,
 } from "./schema";
@@ -64,6 +66,21 @@ export const perkuliahanProposalTugasAkhirDaftarController: FastifyPluginAsync =
          },
       },
       async (request: FastifyRequest, reply: FastifyReply) => await createService(prisma, request, reply),
+   );
+
+   fastify.put(
+      "/status/:id_proposal_tugas_akhir",
+      {
+         schema: {
+            tags: ["Perkuliahan"],
+            params: id_proposal_tugas_akhir,
+            body: keputusanProposal,
+            response: {
+               200: responseSubmitSuccess,
+            },
+         },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => await putuskanProposalService(prisma, request, reply),
    );
 
    fastify.delete(

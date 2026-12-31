@@ -5,6 +5,7 @@ export const submitSchema = {
       id_periode: { type: "number", minimum: 1 },
       id_program_studi: { type: "string", format: "uuid" },
       id_jenis_aktivitas_mahasiswa: { type: "number", minimum: 1 },
+      minimal_sks_lulus: { type: ["integer", "null"], minimum: 0, maximum: 999 },
    },
    additionalProperties: false,
 };

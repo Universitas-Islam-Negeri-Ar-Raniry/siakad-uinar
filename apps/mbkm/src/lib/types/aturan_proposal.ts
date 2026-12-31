@@ -14,6 +14,7 @@ export interface AturanProposal {
    create_at?: Date;
    update_at?: Date;
    user_modified?: string;
+   minimal_sks_lulus?: number;
    jenis_aktivitas_mahasiswa: JenisAktivitasMahasiswa;
    periode: Periode;
    program_studi: ProgramStudi;
@@ -45,6 +46,7 @@ export interface AturanProposalFormValues {
    create_at: string;
    update_at: string;
    user_modified: string;
+   minimal_sks_lulus: string;
 }
 
 export const aturanProposalFormDefaults: AturanProposalFormValues = {
@@ -54,6 +56,7 @@ export const aturanProposalFormDefaults: AturanProposalFormValues = {
    create_at: "",
    update_at: "",
    user_modified: "",
+   minimal_sks_lulus: "",
 };
 
 export const mapAturanProposalToFormValues = (value: Partial<AturanProposalPayload> | null | undefined): AturanProposalFormValues => ({
@@ -63,10 +66,11 @@ export const mapAturanProposalToFormValues = (value: Partial<AturanProposalPaylo
    create_at: aturanProposalFormatDateValue(value?.create_at),
    update_at: aturanProposalFormatDateValue(value?.update_at),
    user_modified: String(value?.user_modified ?? ""),
+   minimal_sks_lulus: String(value?.minimal_sks_lulus ?? ""),
 });
 
 export const transformAturanProposal = createFormTransformer<AturanProposalPayload>({
-   numeric: ["id_periode", "id_jenis_aktivitas_mahasiswa"],
+   numeric: ["id_periode", "id_jenis_aktivitas_mahasiswa", "minimal_sks_lulus"],
 
    date: ["create_at", "update_at"],
 });

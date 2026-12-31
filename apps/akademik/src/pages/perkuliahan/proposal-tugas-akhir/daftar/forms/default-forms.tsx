@@ -6,7 +6,7 @@ import { proposalTugasAkhirFormDefaults } from "@/lib/types/proposal_tugas_akhir
 import type { RiwayatPendidikan } from "@/lib/types/riwayat_pendidikan";
 import { useDeferredValue, useState } from "react";
 import { endpoint } from "../utils";
-import { enumToLabel, joinNullable, useSelectOptions } from "@/lib/utils";
+import { enumToLabel, joinNullable, omitKeys, useSelectOptions } from "@/lib/utils";
 import { status_proposal_tugas_akhir } from "@/lib/types/status_proposal_tugas_akhir";
 
 export const DefaultForms = withForm({
@@ -38,7 +38,7 @@ export const DefaultForms = withForm({
          "label",
       );
       const optionsStatus = useSelectOptions(
-         Object.keys(status_proposal_tugas_akhir).map((key) => ({
+         Object.keys(omitKeys(status_proposal_tugas_akhir, ["DIAJUKAN"])).map((key) => ({
             value: key,
             label: enumToLabel(key),
          })),

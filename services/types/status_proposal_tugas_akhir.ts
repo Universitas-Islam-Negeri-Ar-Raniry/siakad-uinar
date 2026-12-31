@@ -3,6 +3,7 @@ export const status_proposal_tugas_akhir = {
    AKTIF: "AKTIF",
    REVISI: "REVISI",
    DITOLAK: "DITOLAK",
+   DIAJUKAN: "DIAJUKAN",
 } as const;
 
 export type StatusProposalTugasAkhir = (typeof status_proposal_tugas_akhir)[keyof typeof status_proposal_tugas_akhir];

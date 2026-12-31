@@ -16,6 +16,7 @@ export interface ProposalTugasAkhir {
    create_at?: Date | null;
    update_at?: Date | null;
    user_modified?: string | null;
+   catatan?: string | null;
    pembimbing_proposal: PembimbingProposal[];
    riwayat_pendidikan: RiwayatPendidikan;
 }

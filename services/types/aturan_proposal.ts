@@ -13,6 +13,7 @@ export interface AturanProposal {
    create_at?: Date | null;
    update_at?: Date | null;
    user_modified?: string | null;
+   minimal_sks_lulus?: number | null;
    jenis_aktivitas_mahasiswa: JenisAktivitasMahasiswa;
    periode: Periode;
    program_studi: ProgramStudi;

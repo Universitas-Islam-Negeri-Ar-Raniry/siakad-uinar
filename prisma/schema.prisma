@@ -145,6 +145,7 @@ model aturan_proposal {
   create_at                    DateTime?                 @db.Timestamp(6)
   update_at                    DateTime?                 @db.Timestamp(6)
   user_modified                String?                   @db.VarChar
+  minimal_sks_lulus            Decimal?                  @db.Decimal(3, 0)
   jenis_aktivitas_mahasiswa    jenis_aktivitas_mahasiswa @relation(fields: [id_jenis_aktivitas_mahasiswa], references: [id], onUpdate: Restrict, map: "aturan_proposal_jenis_aktivitas_mahasiswa_fk")
   periode                      periode                   @relation(fields: [id_periode], references: [id_periode], onUpdate: Restrict, map: "aturan_proposal_periode_fk")
   program_studi                program_studi             @relation(fields: [id_program_studi], references: [id], onUpdate: Restrict, map: "aturan_proposal_program_studi_fk")
@@ -1844,6 +1845,7 @@ model proposal_tugas_akhir {
   create_at             DateTime?                    @db.Timestamp(6)
   update_at             DateTime?                    @db.Timestamp(6)
   user_modified         String?                      @db.VarChar
+  catatan               String?                      @db.VarChar
   pembimbing_proposal   pembimbing_proposal[]
   riwayat_pendidikan    riwayat_pendidikan           @relation(fields: [id_riwayat_pendidikan], references: [id], onUpdate: Restrict, map: "proposal_tugas_akhir_riwayat_pendidikan_fk")
 
@@ -4283,6 +4285,7 @@ enum status_proposal_tugas_akhir {
   AKTIF
   REVISI
   DITOLAK
+  DIAJUKAN
 }
 
 enum status_tugas_akhir {

@@ -109,7 +109,13 @@ export default function Index() {
                            />
                         )}
                      </form.AppField>
+                     <form.AppField name="minimal_sks_lulus">
+                        {(field) => <field.Input type="number" col="2" label="Minimal SKS Lulus" error={getFieldError(field)} />}
+                     </form.AppField>
                   </div>
+                  <p className="text-muted-foreground text-sm">
+                     Mahasiswa bisa mengajukan proposal bila SKS lulusnya mencapai batas ini. Kosongkan bila pengajuan belum dibuka.
+                  </p>
                </FieldGroup>
             </FieldSet>
          </CardForms>

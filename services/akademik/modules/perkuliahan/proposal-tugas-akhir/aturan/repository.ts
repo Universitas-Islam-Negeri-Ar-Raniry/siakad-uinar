@@ -11,6 +11,7 @@ export const getAllRepository = async (prisma: PrismaClient, filter: { take: num
          skip: filter.skip,
          select: {
             id: true,
+            minimal_sks_lulus: true,
             program_studi: {
                select: {
                   nama: true,
@@ -158,6 +159,7 @@ export const getDetailRepository = async (prisma: PrismaClient, id: string) => {
       },
       select: {
          id: true,
+         minimal_sks_lulus: true,
          id_jenis_aktivitas_mahasiswa: true,
          jenis_aktivitas_mahasiswa: {
             select: {
