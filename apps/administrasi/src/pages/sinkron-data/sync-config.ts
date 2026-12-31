@@ -23,6 +23,7 @@ import {
    Library,
    LogOut,
    MapPin,
+   Medal,
    NotebookPen,
    Presentation,
    ScrollText,
@@ -171,6 +172,17 @@ export const syncItems: SyncConfig[] = [
       icon: CalendarCheck,
       endpoint: "/sinkron-data/status-semester",
       satuan: "baris ditambah atau diperbarui",
+      satuanProgres: "Periode",
+   },
+   {
+      id: "kelulusan",
+      title: "Kelulusan",
+      description:
+         "Menambah periode dan peserta yudisium serta wisuda, dan mencatat lulusan yang belum tercatat keluar. Data yang sudah ada tidak ditimpa.",
+      source: "Sevima",
+      icon: Medal,
+      endpoint: "/sinkron-data/kelulusan",
+      satuan: "data ditambahkan",
       satuanProgres: "Periode",
    },
    {
