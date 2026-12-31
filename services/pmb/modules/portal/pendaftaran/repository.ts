@@ -144,3 +144,16 @@ export const finalisasiRepository = async (prisma: PrismaClient, id: string) => 
 
    return count;
 };
+
+/** 100 notifikasi terbaru milik akun. Pemiliknya hanya tercatat di `payload`, jadi disaring lewat isi JSON-nya. */
+export const getNotifikasiAkunRepository = async (prisma: PrismaClient, id_auth_user: string) => {
+   const pendaftar = await prisma.pendaftar.findMany({ where: { id_auth_user }, select: { id: true } });
+   if (pendaftar.length === 0) return [];
+
+   return await prisma.pmb_email_outbox.findMany({
+      where: { OR: pendaftar.map(({ id }) => ({ payload: { path: ["id_pendaftar"], equals: id } })) },
+      orderBy: { created_at: "desc" },
+      take: 100,
+      select: { id: true, event_type: true, sent_at: true, failed_at: true, created_at: true },
+   });
+};

@@ -37,6 +37,7 @@ import {
    getAksesRepository,
    getKelengkapanRepository,
    getMilikAkunRepository,
+   getNotifikasiAkunRepository,
    getPendaftaranAkunDiPeriodeRepository,
    getPrefillIbuRepository,
    getTagihanFormulirRepository,
@@ -555,28 +556,13 @@ export const buktiFinalisasiService: Handler = async (prisma, request, reply) =>
 
 /** Riwayat notifikasi penting untuk semua pendaftaran milik akun yang sedang login. */
 export const notifikasiPortalService: Handler = async (prisma, request, reply) => {
-   const idAuth = akun(request).id;
-   const pendaftar = await prisma.pendaftar.findMany({
-      where: { id_auth_user: idAuth },
-      select: { id: true },
-   });
-   const ids = new Set(pendaftar.map((item) => item.id));
-   const rows = await prisma.pmb_email_outbox.findMany({
-      orderBy: [{ created_at: "desc" }],
-      take: 100,
-      select: { id: true, event_type: true, payload: true, sent_at: true, failed_at: true, created_at: true },
-   });
-   const data = rows
-      .filter((row) => {
-         const payload = row.payload;
-         return typeof payload === "object" && payload !== null && "id_pendaftar" in payload && typeof payload.id_pendaftar === "string" && ids.has(payload.id_pendaftar);
-      })
-      .map((row) => ({
-         id: row.id,
-         jenis: row.event_type,
-         status: row.failed_at ? "GAGAL" : row.sent_at ? "TERKIRIM" : "MENUNGGU",
-         dibuat_pada: row.created_at.toISOString(),
-      }));
+   const rows = await getNotifikasiAkunRepository(prisma, akun(request).id);
+   const data = rows.map((row) => ({
+      id: row.id,
+      jenis: row.event_type,
+      status: row.failed_at ? "GAGAL" : row.sent_at ? "TERKIRIM" : "MENUNGGU",
+      dibuat_pada: new Date(row.created_at).toISOString(),
+   }));
 
    return reply.send({ success: true, data });
 };
