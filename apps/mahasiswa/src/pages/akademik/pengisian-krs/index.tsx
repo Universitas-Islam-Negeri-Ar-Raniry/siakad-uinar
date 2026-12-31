@@ -360,7 +360,7 @@ export default function Index() {
                                  <AlertDialogTitle>Ajukan KRS sekarang?</AlertDialogTitle>
                                  <AlertDialogDescription>
                                     Anda akan mengajukan {kelas.length} mata kuliah ({content.total_sks ?? 0} SKS) untuk disetujui
-                                    pembimbing akademik. Setelah diajukan, KRS <strong>tidak dapat diubah lagi</strong>.
+                                    program studi. Setelah diajukan, KRS <strong>tidak dapat diubah lagi</strong>.
                                  </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
@@ -377,6 +377,13 @@ export default function Index() {
                      <div className="bg-muted/40 flex items-start gap-2 rounded-lg border p-3 text-sm">
                         <Lock className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                         <span>{content.alasan}</span>
+                     </div>
+                  )}
+                  {content.krs?.status === "DRAFT" && content.krs.catatan && (
+                     <div className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                        <p className="font-medium">KRS Anda dikembalikan oleh program studi</p>
+                        <p className="whitespace-pre-line wrap-anywhere">{content.krs.catatan}</p>
+                        <p>Perbaiki KRS sesuai catatan ini, lalu ajukan kembali.</p>
                      </div>
                   )}
                   <div className="grid grid-cols-3 gap-3">
@@ -412,7 +419,7 @@ export default function Index() {
                         Belum ada kelas di KRS Anda.{bisaDiubah && " Pilih kelas dari daftar di bawah."}
                      </div>
                   )}
-                  {content.krs?.status === "PENGAJUAN" && <Badge variant="outline">Menunggu persetujuan pembimbing akademik</Badge>}
+                  {content.krs?.status === "PENGAJUAN" && <Badge variant="outline">Menunggu persetujuan program studi</Badge>}
                </CardContent>
             </Card>
             {bisaDiubah && <PilihKelas sisaSks={sisaSks} />}

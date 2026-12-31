@@ -72,6 +72,7 @@ export const getKrsRepository = async (prisma: PrismaClient, id_riwayat_pendidik
       select: {
          id: true,
          status: true,
+         catatan: true,
          krs_detail: {
             orderBy: {
                kelas_kuliah: {

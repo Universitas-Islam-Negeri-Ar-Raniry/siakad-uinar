@@ -193,7 +193,7 @@ export const getKrsService = async (prisma: PrismaClient, request: FastifyReques
                     nama_status_mahasiswa: konteks.statusSemester.status_mahasiswa.nama,
                  }
                : null,
-            krs: krs ? { id: krs.id, status: krs.status } : null,
+            krs: krs ? { id: krs.id, status: krs.status, catatan: krs.catatan } : null,
             kelas: kelas.map(({ id, status, kelas_kuliah }) => ({
                id,
                status,

@@ -57,6 +57,7 @@ import { settingsSyncNilaiMahasiswaController } from "./modules/settings/sync/ni
 import { settingsSyncKurikulumProgramStudiController } from "./modules/settings/sync/kurikulum-program-studi/controller";
 import { settingsSyncMatakuliahKurikulumProgramStudiController } from "./modules/settings/sync/matakuliah-kurikulum/controller";
 import { settingsSyncMatakuliahPrasyaratKurikulumController } from "./modules/settings/sync/matakuliah-kurikulum-prasyarat/controller";
+import { perkuliahanAdministrasiPersetujuanKrsController } from "./modules/perkuliahan/administrasi/persetujuan-krs/controller";
 import { perkuliahanAdministrasiStatusSemesterController } from "./modules/perkuliahan/administrasi/status-semester/controller";
 import { perkuliahanAdministrasiMahasiswaKeluarController } from "./modules/perkuliahan/administrasi/mahasiswa-keluar/controller";
 import { perkuliahanProposalTugasAkhirDaftarController } from "./modules/perkuliahan/proposal-tugas-akhir/daftar/controller";
@@ -371,6 +372,10 @@ export const routes: RouteGroup[] = [
                {
                   prefix: "/evaluasi-mahasiswa",
                   controller: [perkuliahanAdministrasiEvaluasiMahasiswaController],
+               },
+               {
+                  prefix: "/persetujuan-krs",
+                  controller: [perkuliahanAdministrasiPersetujuanKrsController],
                },
                {
                   prefix: "/status-semester",

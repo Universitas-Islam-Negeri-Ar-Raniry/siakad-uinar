@@ -14,6 +14,7 @@ export interface Krs {
    update_at?: Date;
    user_modified?: string;
    status?: StatusKrs;
+   catatan?: string;
    periode: Periode;
    riwayat_pendidikan: RiwayatPendidikan;
    status_semester: StatusSemester;
@@ -41,6 +42,7 @@ export interface KrsFormValues {
    update_at: string;
    user_modified: string;
    status: string;
+   catatan: string;
 }
 
 export const krsFormDefaults: KrsFormValues = {
@@ -50,6 +52,7 @@ export const krsFormDefaults: KrsFormValues = {
    update_at: "",
    user_modified: "",
    status: "DRAFT",
+   catatan: "",
 };
 
 export const mapKrsToFormValues = (value: Partial<KrsPayload> | null | undefined): KrsFormValues => ({
@@ -59,6 +62,7 @@ export const mapKrsToFormValues = (value: Partial<KrsPayload> | null | undefined
    update_at: krsFormatDateValue(value?.update_at),
    user_modified: String(value?.user_modified ?? ""),
    status: String(value?.status ?? ""),
+   catatan: String(value?.catatan ?? ""),
 });
 
 export const transformKrs = createFormTransformer<KrsPayload>({

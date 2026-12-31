@@ -80,6 +80,7 @@ export const navMainItems: Array<NavItem> = [
             url: "/perkuliahan/administrasi",
             items: [
                { title: "status semester", url: "/perkuliahan/administrasi/status-semester" },
+               { title: "persetujuan KRS", url: "/perkuliahan/administrasi/persetujuan-krs" },
                { title: "pembimbing akademik", url: "/perkuliahan/administrasi/pembimbing-akademik" },
                { title: "paket kuliah", url: "/perkuliahan/administrasi/paket-kuliah" },
                { title: "evaluasi mahasiswa", url: "/perkuliahan/administrasi/evaluasi-mahasiswa" },

@@ -46,6 +46,7 @@ export interface PengisianKrs {
    krs?: {
       id: number;
       status: StatusKrs | null;
+      catatan: string | null;
    } | null;
    kelas?: KelasTerambil[];
    batas_sks?: number;
