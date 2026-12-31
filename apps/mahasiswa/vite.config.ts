@@ -37,6 +37,7 @@ export default defineConfig(({ mode }) => {
             "/auth": api,
             "/jadwal": api,
             "/akademik": api,
+            "/tingkat-akhir": api,
             "/hasil-studi": api,
             "/cetak": api,
             "/kampus-merdeka": api,
