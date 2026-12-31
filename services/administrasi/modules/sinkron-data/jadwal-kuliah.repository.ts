@@ -4,6 +4,9 @@ import { tanggalPertemuan, type JadwalKelas, type KelasBerjadwal, type Referensi
 /** Batas bawaan Prisma 5 detik terlalu pendek untuk database produksi. */
 const BATAS_TRANSAKSI_MS = 60_000;
 
+/** Plugin Prisma (prisma/prisma.ts) mengubah semua Date hasil query menjadi teks ISO, walau tipenya tetap Date. */
+const keTanggal = (nilai: Date | string) => new Date(nilai);
+
 /** Periode yang kelasnya punya tanggal mulai, dimulai dari yang terbaru. Tanpa tanggal itu pertemuan tidak bisa dihitung. */
 export const getPeriodeBertanggalRepository = async (prisma: PrismaClient) => {
    const periode = await prisma.periode.findMany({
@@ -45,7 +48,7 @@ export const getReferensiJadwalRepository = async (prisma: PrismaClient): Promis
 
    return {
       ruang: new Map(ruang.map((item) => [item.kode, item.id])),
-      slot: new Map(slot.map((item) => [item.waktu.toISOString().slice(11, 16), item.id])),
+      slot: new Map(slot.map((item) => [keTanggal(item.waktu).toISOString().slice(11, 16), item.id])),
       id_kuliah,
       id_praktikum: jenis.find((item) => item.nama === "Praktikum")?.id ?? id_kuliah,
    };
@@ -78,13 +81,13 @@ export const getKelasBerjadwalRepository = async (prisma: PrismaClient, id_perio
       },
    });
 
-   return kelas.map((item) => ({
+   return kelas.map(({ kelas_kuliah_jadwal: [lama], ...item }) => ({
       id: item.id,
       id_sevima: item.id_sevima as string,
-      tanggal_mulai: item.tanggal_mulai as Date,
+      tanggal_mulai: keTanggal(item.tanggal_mulai as Date),
       jumlah_pertemuan: Number(item.jumlah_pertemuan),
       id_dosen: item.kelas_kuliah_dosen_pengajar[0]?.id ?? null,
-      lama: item.kelas_kuliah_jadwal[0] ?? null,
+      lama: lama ? { ...lama, tanggal: keTanggal(lama.tanggal) } : null,
       terkunci: item._count.kelas_kuliah_jadwal > 0,
    }));
 };
