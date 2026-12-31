@@ -72,7 +72,7 @@ export default function Index() {
             <CardHeader>
                <CardTitle>Transkrip</CardTitle>
                <CardDescription>
-                  Menampilkan seluruh mata kuliah yang tercatat pada transkrip beserta indeks prestasi kumulatif Anda.
+                  Mata kuliah yang diulang tampil sekali dengan nilai terbaik. Mata kuliah yang belum dinilai tidak dihitung dalam IPK.
                </CardDescription>
             </CardHeader>
             <CardContent>
@@ -80,7 +80,7 @@ export default function Index() {
                   <DetailSection
                      icon={ScrollText}
                      title="Mata Kuliah Transkrip"
-                     description={`${matakuliah.length} mata kuliah · ${ringkasan?.total_sks ?? 0} SKS.`}
+                     description={`${matakuliah.length} mata kuliah · ${ringkasan?.sks_lulus ?? 0} SKS lulus.`}
                   >
                      <DataTable
                         showTotal={false}

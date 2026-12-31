@@ -144,9 +144,9 @@ export default function Index() {
                label="SKS Lulus"
                icon={Layers}
                loading={transkrip.isLoading}
-               value={ringkasan?.total_sks ?? 0}
+               value={ringkasan?.sks_lulus ?? 0}
                suffix="SKS"
-               footer="Total SKS pada transkrip"
+               footer="Mata kuliah lulus pada transkrip"
             />
             <StatCard
                label="SKS Semester Ini"

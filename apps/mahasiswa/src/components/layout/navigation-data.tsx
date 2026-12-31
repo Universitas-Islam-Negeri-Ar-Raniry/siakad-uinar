@@ -1,4 +1,4 @@
-import { BookOpenIcon, CalendarDaysIcon, GraduationCapIcon, HouseIcon, RocketIcon, ScrollTextIcon } from "lucide-react";
+import { BookOpenIcon, CalendarDaysIcon, HouseIcon, RocketIcon, ScrollTextIcon } from "lucide-react";
 
 export type NavItem = {
    title: string;
@@ -36,24 +36,8 @@ export const navMainItems: Array<NavItem> = [
          { title: "pengisian KRS", url: "/akademik/pengisian-krs" },
          { title: "riwayat KRS", url: "/akademik/riwayat-krs" },
          { title: "kurikulum mahasiswa", url: "/akademik/kurikulum-mahasiswa" },
-         { title: "mengulang", url: "/akademik/mengulang" },
          { title: "nilai mahasiswa", url: "/akademik/nilai-mahasiswa" },
          { title: "aktivitas & prestasi", url: "/akademik/aktivitas-dan-prestasi" },
-         { title: "pengajuan surat", url: "/akademik/pengajuan-surat" },
-      ],
-   },
-   {
-      title: "tingkat akhir",
-      url: "/tingkat-akhir",
-      icon: <GraduationCapIcon />,
-      isActive: false,
-      items: [
-         { title: "konsultasi", url: "/tingkat-akhir/konsultasi" },
-         { title: "kegiatan pendukung", url: "/tingkat-akhir/kegiatan-pendukung" },
-         { title: "daftar proposal", url: "/tingkat-akhir/daftar-proposal" },
-         { title: "daftar tugas akhir", url: "/tingkat-akhir/daftar-tugas-akhir" },
-         { title: "pengajuan yudisium", url: "/tingkat-akhir/pengajuan-yudisium" },
-         { title: "pengajuan wisuda", url: "/tingkat-akhir/pengajuan-wisuda" },
       ],
    },
    {
@@ -73,7 +57,6 @@ export const navMainItems: Array<NavItem> = [
       isActive: false,
       items: [
          { title: "aktivitas", url: "/kampus-merdeka/aktivitas" },
-         { title: "lowongan", url: "/kampus-merdeka/lowongan" },
       ],
    },
 ];

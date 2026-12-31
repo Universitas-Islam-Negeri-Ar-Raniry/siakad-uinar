@@ -24,6 +24,7 @@ export const getTranskripRepository = async (prisma: PrismaClient, id_riwayat_pe
             nilai_huruf: true,
             nilai_indeks: true,
             nilai_bobot: true,
+            is_lulus: true,
             kelas_kuliah: {
                select: {
                   matakuliah: {
