@@ -17,6 +17,7 @@ import {
    riwayatPendidikanState,
    sekolahState,
    statusSemesterState,
+   tugasAkhirState,
    universitasLuarState,
 } from "./sync-state";
 
@@ -33,6 +34,7 @@ const daftarSinkron = [
    { path: "/krs-mahasiswa", service: createSyncService(krsMahasiswaState, "KRS mahasiswa") },
    { path: "/nilai-mahasiswa", service: createSyncService(nilaiMahasiswaState, "nilai mahasiswa") },
    { path: "/status-semester", service: createSyncService(statusSemesterState, "status semester") },
+   { path: "/tugas-akhir", service: createSyncService(tugasAkhirState, "tugas akhir") },
    { path: "/kelulusan", service: createSyncService(kelulusanState, "kelulusan") },
    { path: "/universitas-luar", service: createSyncService(universitasLuarState, "universitas luar") },
    { path: "/prodi-luar", service: createSyncService(prodiLuarState, "prodi luar") },
