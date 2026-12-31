@@ -15,6 +15,7 @@ export interface Transkrip {
    matakuliah?: MatakuliahTranskrip[];
    ringkasan?: {
       total_sks: number;
+      sks_lulus: number;
       total_bobot: number;
       ipk: number;
    };
