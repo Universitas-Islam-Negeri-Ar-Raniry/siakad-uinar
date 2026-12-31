@@ -52,10 +52,10 @@ export default function CardForms({
 
    return (
       <Card>
-         <CardHeader>
+         <CardHeader className="max-sm:has-data-[slot=card-action]:grid-cols-1">
             <CardTitle>Detail {title}</CardTitle>
             <CardDescription>Menampilkan informasi lengkap {title?.toLowerCase()} yang tersedia pada sistem.</CardDescription>
-            <CardAction>
+            <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start">
                <ButtonGroup>
                   <Button variant="outline" onClick={() => navigate(endpoint)} className="hover:cursor-pointer">
                      <ChevronLeft /> Kembali Ke Daftar

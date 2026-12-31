@@ -68,6 +68,7 @@ export const createService = async (prisma: PrismaClient, request: FastifyReques
       id_periode: Number(body.id_periode),
       id_program_studi: body.id_program_studi,
       id_jenis_aktivitas_mahasiswa: Number(body.id_jenis_aktivitas_mahasiswa),
+      minimal_sks_lulus: body.minimal_sks_lulus ?? null,
       user_modified: username,
    });
 
@@ -88,6 +89,7 @@ export const updateService = async (prisma: PrismaClient, request: FastifyReques
       id_periode: Number(body.id_periode),
       id_program_studi: body.id_program_studi,
       id_jenis_aktivitas_mahasiswa: Number(body.id_jenis_aktivitas_mahasiswa),
+      minimal_sks_lulus: body.minimal_sks_lulus ?? null,
       user_modified: username,
    });
 

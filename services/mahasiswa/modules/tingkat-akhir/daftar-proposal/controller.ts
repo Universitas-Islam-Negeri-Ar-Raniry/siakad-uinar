@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
-import { responseSuccess } from "../../../common/schema";
-import { getDaftarProposalService } from "./service";
+import { responseSubmitSuccess, responseSuccess } from "../../../common/schema";
+import { payloadProposal } from "./schema";
+import { ajukanProposalService, getDaftarProposalService } from "./service";
 
 export const tingkatAkhirDaftarProposalController: FastifyPluginAsync = async (fastify) => {
    const { prisma } = fastify;
@@ -16,5 +17,19 @@ export const tingkatAkhirDaftarProposalController: FastifyPluginAsync = async (f
          },
       },
       async (request: FastifyRequest, reply: FastifyReply) => await getDaftarProposalService(prisma, request, reply),
+   );
+
+   fastify.post(
+      "",
+      {
+         schema: {
+            tags: ["Tingkat Akhir"],
+            body: payloadProposal,
+            response: {
+               200: responseSubmitSuccess,
+            },
+         },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => await ajukanProposalService(prisma, request, reply),
    );
 };

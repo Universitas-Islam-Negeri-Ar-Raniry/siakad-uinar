@@ -31,6 +31,7 @@ export default function Index({ content }: { content: ProposalTugasAkhir }) {
                      value={<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(decode(content?.abstrak)) }} />}
                   />
                   <DetailItem label="Status Pengajuan" value={<StatusProposalBadge status={content.status} />} />
+                  <DetailItem label="Catatan" value={content.catatan} />
                </DetailList>
             </div>
          </FieldGroup>

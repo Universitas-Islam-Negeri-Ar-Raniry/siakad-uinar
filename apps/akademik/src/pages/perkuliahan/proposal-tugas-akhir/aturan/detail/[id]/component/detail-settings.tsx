@@ -15,6 +15,7 @@ export default function DetailSettings({ content }: { content: AturanProposal })
                      value={joinNullable(content.program_studi.tingkat_pend.jenjang, content.program_studi.nama)}
                   />
                   <DetailItem label="Jenis Aktivitas" value={content.jenis_aktivitas_mahasiswa.nama} />
+                  <DetailItem label="Minimal SKS Lulus" value={content.minimal_sks_lulus ?? "Belum diatur (pengajuan ditutup)"} />
                </DetailList>
             </div>
          </FieldGroup>

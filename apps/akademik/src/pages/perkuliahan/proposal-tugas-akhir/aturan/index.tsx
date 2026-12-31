@@ -49,6 +49,11 @@ const columns = (onDelete: (id: string) => void) =>
          accessorKey: "jenis_aktivitas_mahasiswa.nama",
       },
       {
+         header: "minimal sks lulus",
+         meta: { className: "text-center" },
+         cell: ({ row }) => row.original.minimal_sks_lulus ?? "-",
+      },
+      {
          header: "keterangan",
          cell: ({ row }) => {
             const { original } = row;

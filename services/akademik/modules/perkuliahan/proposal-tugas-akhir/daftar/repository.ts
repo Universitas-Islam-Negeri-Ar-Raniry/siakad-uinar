@@ -15,6 +15,8 @@ export const getAllRepository = async (
       data: prisma.proposal_tugas_akhir.findMany({
          take: filter.take,
          skip: filter.skip,
+         // DIAJUKAN adalah nilai enum terakhir, jadi urutan menurun menaruh yang menunggu keputusan paling atas.
+         orderBy: [{ status: { sort: "desc", nulls: "last" } }, { tanggal_pengajuan: "desc" }, { id: "asc" }],
          select: {
             id: true,
             judul: true,
@@ -62,6 +64,20 @@ export const submitRepository = async (prisma: PrismaClient, payload: ProposalTu
       create: { ...payload, create_at: DateHelper.now() },
       update: { ...payload, update_at: DateHelper.now() },
    });
+};
+
+/** Hanya proposal yang masih menunggu yang bisa diputuskan; false bila sudah diputuskan atau tidak ada. */
+export const putuskanProposalRepository = async (
+   prisma: PrismaClient,
+   id_proposal_tugas_akhir: string,
+   data: Pick<ProposalTugasAkhirPayload, "status" | "catatan" | "user_modified">,
+): Promise<boolean> => {
+   const { count } = await prisma.proposal_tugas_akhir.updateMany({
+      where: { id: id_proposal_tugas_akhir, status: "DIAJUKAN" },
+      data: { ...data, update_at: DateHelper.now() },
+   });
+
+   return count > 0;
 };
 
 export const getCariMahasiswaRepository = async (prisma: PrismaClient, search: string) => {
@@ -164,6 +180,7 @@ export const getDetailRepository = async (prisma: PrismaClient, id_proposal_tuga
          judul: true,
          judul_en: true,
          status: true,
+         catatan: true,
          abstrak: true,
       },
    });

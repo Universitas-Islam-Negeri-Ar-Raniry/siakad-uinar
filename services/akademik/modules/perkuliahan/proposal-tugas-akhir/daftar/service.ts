@@ -12,14 +12,17 @@ import {
    getDetailRepository,
    getPeriodeAktifRepository,
    getSyaratUjianRepository,
+   putuskanProposalRepository,
    submitRepository,
 } from "./repository";
 import { encode } from "html-entities";
 import { querystring } from "../../../../common/querystring";
-import { forgetByRequest, remember } from "../../../../helpers/redis/cache";
+import { forgetByPattern, forgetByRequest, remember } from "../../../../helpers/redis/cache";
 import { buildCacheKey } from "../../../../helpers/redis/cache-key";
 import { PembimbingProposalPayload } from "../../../../../types/pembimbing_proposal";
 import { DateHelper } from "../../../../common/date";
+
+const CACHE_PATTERN = "GET:/perkuliahan/proposal-tugas-akhir/daftar*";
 
 export const getAllService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const query = request.query as querystring;
@@ -57,9 +60,45 @@ export const createService = async (prisma: PrismaClient, request: FastifyReques
       user_modified: username,
    });
 
+   await forgetByPattern(CACHE_PATTERN);
+
    return reply.send({
       success: true,
       message: "Data berhasil disimpan.",
+   });
+};
+
+export const putuskanProposalService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const params = request.params as { id_proposal_tugas_akhir: string };
+   const body = request.body as { status: StatusProposalTugasAkhir; catatan?: string | null };
+   const catatan = body.catatan?.trim() || null;
+
+   if (body.status !== "AKTIF" && !catatan) {
+      return reply.status(400).send({
+         success: false,
+         message: "Validasi gagal",
+         errors: { catatan: "Catatan wajib diisi agar mahasiswa tahu alasannya." },
+      });
+   }
+
+   const tersimpan = await putuskanProposalRepository(prisma, params.id_proposal_tugas_akhir, {
+      status: body.status,
+      catatan,
+      user_modified: request.user?.preferred_username,
+   });
+
+   if (!tersimpan) {
+      return reply.status(409).send({
+         success: false,
+         message: "Proposal ini tidak sedang menunggu keputusan. Muat ulang halaman untuk melihat status terbarunya.",
+      });
+   }
+
+   await forgetByPattern(CACHE_PATTERN);
+
+   return reply.send({
+      success: true,
+      message: "Keputusan berhasil disimpan.",
    });
 };
 

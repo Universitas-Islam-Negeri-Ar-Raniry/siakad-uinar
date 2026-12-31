@@ -70,3 +70,13 @@ export const payloadBimbinganProposal = {
    },
    additionalProperties: false,
 };
+
+export const keputusanProposal = {
+   type: "object",
+   required: ["status"],
+   properties: {
+      status: { type: "string", enum: ["AKTIF", "REVISI", "DITOLAK"] },
+      catatan: { type: ["string", "null"], maxLength: 2000 },
+   },
+   additionalProperties: false,
+};

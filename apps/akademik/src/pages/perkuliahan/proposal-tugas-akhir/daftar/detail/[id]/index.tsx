@@ -18,6 +18,7 @@ import { useSubmitData } from "@/hooks/use-submit-data";
 import { Separator } from "@/components/ui/separator";
 import { BoneSuspense, Skeleton } from "boneyard-js/react";
 import { isNotEmpty } from "@/lib/utils";
+import KeputusanProposal from "./component/keputusan-proposal";
 
 const Overview = lazy(() => import("./component/overview"));
 const DataProposal = lazy(() => import("./component/data-proposal"));
@@ -83,6 +84,7 @@ export default function Index() {
                }
                fullRedirect={!openForms}
             >
+               {content.status === "DIAJUKAN" && <KeputusanProposal id={String(id)} catatanSebelumnya={content.catatan} />}
                <Tabs defaultValue={tabActive} orientation="vertical" onValueChange={(key) => setTabActive(key as TabsMenuDetailValue)}>
                   <TabsList>
                      {tabsMenusDetail.map((item) => {
