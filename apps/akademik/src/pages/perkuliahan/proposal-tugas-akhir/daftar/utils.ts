@@ -1,17 +1,27 @@
 import { transformPembimbingProposal, type PembimbingProposalFormValues } from "@/lib/types/pembimbing_proposal";
 import type { ProposalTugasAkhir } from "@/lib/types/proposal_tugas_akhir";
 import { Award, CalendarDays, ClipboardCheck, FileText, GraduationCap, MessageSquare, MessagesSquare } from "lucide-react";
+import type { Dispatch, SetStateAction } from "react";
 
 export const endpoint = "/perkuliahan/proposal-tugas-akhir/daftar";
 
+export const defaultParams = {
+   search: "",
+   status: "",
+};
+
+export type Params = typeof defaultParams;
+
+export interface FilterParams {
+   params: Params;
+   search: string;
+   handleSearch: () => void;
+   setSearch: Dispatch<SetStateAction<string>>;
+   setParams: Dispatch<SetStateAction<Params>>;
+}
+
 export type TabsMenuDetailValue =
-   | "data-proposal"
-   | "bimbingan-proposal"
-   | "rekap-percakapan-bimbingan"
-   | "syarat-ujian"
-   | "jadwal-ujian"
-   | "nilai-ujian"
-   | "nilai-akhir";
+   "data-proposal" | "bimbingan-proposal" | "rekap-percakapan-bimbingan" | "syarat-ujian" | "jadwal-ujian" | "nilai-ujian" | "nilai-akhir";
 
 export const tabsMenusDetail = [
    {

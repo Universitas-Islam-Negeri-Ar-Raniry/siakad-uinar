@@ -17,6 +17,15 @@ export function useGetQuery<T = Record<string, unknown>>(input: string | UseGetQ
    const [page, setPage] = useState(0);
    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
+   // Hasil filter baru bisa lebih sedikit, jadi halaman yang sedang dibuka belum tentu ada.
+   const filter = JSON.stringify(params ?? {});
+   const [filterLama, setFilterLama] = useState(filter);
+
+   if (filter !== filterLama) {
+      setFilterLama(filter);
+      setPage(0);
+   }
+
    const { data, isLoading } = useApiQuery<{ success: boolean; message?: string; data: T[]; total: number }>({
       url: endpoint,
       params: usePagination ? { ...params, limit: String(pageSize), page: String(page) } : (params ?? {}),

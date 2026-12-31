@@ -1,6 +1,7 @@
-import { PrismaClient } from "../../../../../../generated/prisma/client";
+import { Prisma, PrismaClient } from "../../../../../../generated/prisma/client";
 import { DateHelper } from "../../../../common/date";
 import { PembimbingProposalPayload } from "../../../../../types/pembimbing_proposal";
+import { StatusProposalTugasAkhir } from "../../../../../types/status_proposal_tugas_akhir";
 import { ProposalTugasAkhirPayload } from "../../../../../types/proposal_tugas_akhir";
 
 export const getAllRepository = async (
@@ -9,10 +10,25 @@ export const getAllRepository = async (
       take: number;
       skip: number;
       search?: string;
+      status?: StatusProposalTugasAkhir;
    },
 ) => {
+   const pencarian = { contains: filter.search, mode: "insensitive" as const };
+   const where: Prisma.proposal_tugas_akhirWhereInput = {
+      ...(filter.status && { status: filter.status }),
+      ...(filter.search && {
+         OR: [
+            { judul: pencarian },
+            { topik: pencarian },
+            { riwayat_pendidikan: { nim: pencarian } },
+            { riwayat_pendidikan: { mahasiswa: { nama_mahasiswa: pencarian } } },
+         ],
+      }),
+   };
+
    const queries = {
       data: prisma.proposal_tugas_akhir.findMany({
+         where,
          take: filter.take,
          skip: filter.skip,
          // DIAJUKAN adalah nilai enum terakhir, jadi urutan menurun menaruh yang menunggu keputusan paling atas.
@@ -45,7 +61,7 @@ export const getAllRepository = async (
             tanggal_pengajuan: true,
          },
       }),
-      total: prisma.proposal_tugas_akhir.count(),
+      total: prisma.proposal_tugas_akhir.count({ where }),
    };
 
    const entries = await Promise.all(

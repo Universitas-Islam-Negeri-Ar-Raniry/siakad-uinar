@@ -1,5 +1,5 @@
 import CardTable from "@/components/card-table";
-import { endpoint } from "./utils";
+import { defaultParams, endpoint, type Params } from "./utils";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -8,6 +8,10 @@ import type { ProposalTugasAkhir } from "@/lib/types/proposal_tugas_akhir";
 import { StatusProposalBadge } from "@/components/status-proposal-badge";
 import { formatTanggalID } from "@/lib/utils";
 import DataTableAction from "@/components/data-table-action";
+import { BoneSuspense } from "boneyard-js/react";
+import { lazy, useState } from "react";
+
+const Filter = lazy(() => import("./component/filter"));
 
 const columns = (onDelete: (id: string) => void) =>
    defineColumns<ProposalTugasAkhir>()([
@@ -27,7 +31,7 @@ const columns = (onDelete: (id: string) => void) =>
          accessorKey: "riwayat_pendidikan.nim",
       },
       {
-         header: "nim",
+         header: "nama mahasiswa",
          accessorKey: "riwayat_pendidikan.mahasiswa.nama_mahasiswa",
       },
       {
@@ -60,11 +64,24 @@ const columns = (onDelete: (id: string) => void) =>
    ]);
 
 export default function Index() {
+   const [search, setSearch] = useState<string>("");
+   const [params, setParams] = useState<Params>(defaultParams);
+
+   const handleSearch = () => {
+      setParams((prev) => ({ ...prev, search }));
+   };
+
    return (
       <CardTable
          title="Proposal Tugas Akhir"
          endpoint={endpoint}
          columns={columns}
+         params={params}
+         searchNode={
+            <BoneSuspense name="perkuliahan_data_tugas_akhir_referensi_filter">
+               <Filter search={search} setSearch={setSearch} handleSearch={handleSearch} params={params} setParams={setParams} />
+            </BoneSuspense>
+         }
          cardAction={
             <Button asChild>
                <Link to={`${endpoint}/forms`}>
