@@ -54,6 +54,8 @@ type Opsi = {
    gagal?: (url: URL) => boolean;
    donePages?: Set<number>;
    masuk?: (urutan: number) => number;
+   /** NIP pembimbing di Sevima menurut NIM; yang tidak disebut kosong. */
+   pembimbing?: Record<string, string>;
 };
 
 /** Mahasiswa ke-n ber-id "rp-n" dan ber-NIM "n". */
@@ -65,6 +67,7 @@ const siapkan = ({
    gagal = () => false,
    donePages = new Set(),
    masuk = () => 20231,
+   pembimbing = {},
 }: Opsi = {}) => {
    const riwayat = Array.from({ length: jumlah }, (_, i) => ({ id: `rp-${i + 1}`, nim: String(i + 1), id_periode_masuk: masuk(i + 1) }));
 
@@ -78,11 +81,47 @@ const siapkan = ({
       const cocok = nim ? semua.filter((item) => nim.includes(item)) : semua;
       return Response.json({
          meta: { total: cocok.length, current_page: 1, per_page: 100, last_page: Math.ceil(cocok.length / 100) },
-         data: cocok.slice(0, 100).map((item) => ({ id: item, attributes: { ...attributes, nim: item, id_periode } })),
+         data: cocok.slice(0, 100).map((item) => ({
+            id: item,
+            attributes: { ...attributes, nim: item, id_periode, nip_dosen_pembimbing: pembimbing[item] ?? "" },
+         })),
       });
    }) as unknown as typeof fetch;
 
+   // Satu dosen dan satu pembimbing sudah ada: mahasiswa 1 dibimbing dosen "lama".
+   const dosen = [{ id: "d-lama", nip: "lama" }];
+   const bimbingan = [{ id: "b-d-lama", id_dosen_pembimbing: "d-lama" }];
+   const pa = [{ id: "pa-1", id_riwayat_pendidikan: "rp-1", id_periode_bimbingan: "b-d-lama" }];
+
    const prisma = {
+      dosen_pembimbing: {
+         findMany: async ({ where }: { where: { nip: { in: string[] } } }) => dosen.filter((item) => where.nip.in.includes(item.nip)),
+         createMany: async ({ data }: { data: { nip: string }[] }) => dosen.push(...data.map(({ nip }) => ({ id: `d-${nip}`, nip }))),
+      },
+      periode_bimbingan: {
+         findMany: async ({ where }: { where: { id_dosen_pembimbing: { in: string[] } } }) =>
+            bimbingan.filter((item) => where.id_dosen_pembimbing.in.includes(item.id_dosen_pembimbing)),
+         createMany: async ({ data }: { data: { id_dosen_pembimbing: string }[] }) =>
+            bimbingan.push(...data.map(({ id_dosen_pembimbing }) => ({ id: `b-${id_dosen_pembimbing}`, id_dosen_pembimbing }))),
+      },
+      pembimbing_akademik: {
+         findMany: async ({ where }: { where: { id_riwayat_pendidikan: { in: string[] } } }) =>
+            pa
+               .filter((item) => where.id_riwayat_pendidikan.in.includes(item.id_riwayat_pendidikan))
+               .map((item) => ({
+                  ...item,
+                  periode_bimbingan: { dosen_pembimbing: { nip: item.id_periode_bimbingan.replace("b-d-", "") } },
+               })),
+         createMany: async ({ data }: { data: Omit<(typeof pa)[number], "id">[] }) => {
+            pa.push(...data.map((item) => ({ ...item, id: `pa-baru-${item.id_riwayat_pendidikan}` })));
+            return { count: data.length };
+         },
+         updateMany: async ({ where, data }: { where: { id: { in: string[] } }; data: object }) => {
+            const cocok = pa.filter((item) => where.id.in.includes(item.id));
+            cocok.forEach((item) => Object.assign(item, data));
+            return { count: cocok.length };
+         },
+      },
       $queryRaw: async () => [{ app_key: "key-a", secret_key: "s" }],
       periode: { findMany: async () => periode.map((id_periode) => ({ id_periode })) },
       status_mahasiswa: { findMany: async () => [{ id: "A" }] },
@@ -108,7 +147,7 @@ const siapkan = ({
       jedaGagalMs: 0,
    });
 
-   return { job, run, tabel, donePages };
+   return { job, run, tabel, donePages, dosen, pa };
 };
 
 const nimDiminta = () => diminta.flatMap((url) => url.searchParams.get("f-nim-in")?.split(",") ?? []);
@@ -128,6 +167,31 @@ test("baris baru ditambah, yang berbeda ditimpa, yang sama tidak ditulis ulang",
    expect(tabel[0]).toMatchObject({ ...nilaiSama, biaya_kuliah_smt: 500, id_pembiayaan: 3, user_modified: "admin" });
    expect(tabel[1]).not.toHaveProperty("update_at");
    expect(tabel[2]).toMatchObject({ id_riwayat_pendidikan: "rp-3", ...nilaiSama, biaya_kuliah_smt: 0, id_pembiayaan: 1 });
+});
+
+test("pembimbing akademik ditambah atau diganti dari data yang sama, tanpa request tambahan", async () => {
+   const { job, run, dosen, pa } = siapkan({ jumlah: 4, pembimbing: { "1": "baru", "2": "baru", "3": "lama" } });
+   await run.run();
+
+   expect(diminta).toHaveLength(2);
+   expect(dosen.map((item) => item.nip)).toEqual(["lama", "baru"]);
+   expect(pa).toMatchObject([
+      { id: "pa-1", id_riwayat_pendidikan: "rp-1", id_periode_bimbingan: "b-d-baru", user_modified: "admin" },
+      { id_riwayat_pendidikan: "rp-2", id_periode_bimbingan: "b-d-baru" },
+      { id_riwayat_pendidikan: "rp-3", id_periode_bimbingan: "b-d-lama" },
+   ]);
+   expect(job.saved_data).toBe(4 + 3);
+});
+
+test("pembimbing yang sama tidak ditulis ulang, dan yang kosong di Sevima dibiarkan", async () => {
+   const sama = siapkan({ jumlah: 1, pembimbing: { "1": "lama" } });
+   await sama.run.run();
+   expect(sama.pa[0]).not.toHaveProperty("update_at");
+   expect(sama.job.saved_data).toBe(1);
+
+   const kosong = siapkan({ jumlah: 1 });
+   await kosong.run.run();
+   expect(kosong.pa).toMatchObject([{ id: "pa-1", id_periode_bimbingan: "b-d-lama" }]);
 });
 
 test("periode terbaru lebih dulu dan periode kosong cukup satu request", async () => {
@@ -200,8 +264,8 @@ test("Sevima yang mati di tengah periode tidak menghabiskan sisa kelompok", asyn
 });
 
 test("pesan selesai menyebut jumlah dan kode yang tidak dikenal", () => {
-   expect(pesanSelesai({ ...createEmptyJob(), saved_data: 0 })).toBe("Status semester sudah sesuai Sevima");
+   expect(pesanSelesai({ ...createEmptyJob(), saved_data: 0 })).toBe("Status semester dan pembimbing akademik sudah sesuai Sevima");
    expect(pesanSelesai({ ...createEmptyJob(), saved_data: 1200, tidak_dikenal: ["status L"] })).toBe(
-      "1.200 status semester ditambah atau diperbarui. 1 kode tidak dikenal dilewati: status L",
+      "1.200 status semester dan pembimbing akademik ditambah atau diperbarui. 1 kode tidak dikenal dilewati: status L",
    );
 });

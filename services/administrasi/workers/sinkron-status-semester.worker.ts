@@ -1,5 +1,7 @@
 import type { FastifyBaseLogger } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
+import { petakanPembimbing, type SevimaPembimbing } from "../modules/sinkron-data/pembimbing-akademik";
+import { simpanPembimbingAkademikRepository } from "../modules/sinkron-data/pembimbing-akademik.repository";
 import { petakanStatusSemester, type ReferensiStatusSemester, type SevimaPerwalian } from "../modules/sinkron-data/status-semester";
 import {
    getDaftarRiwayatRepository,
@@ -23,6 +25,8 @@ const MAKS_GAGAL_PER_REQUEST = 4;
 /** Setelah sekian request gagal berturut-turut, Sevima dianggap mati dan sinkronisasi dijeda. */
 const MAKS_GAGAL_BERTURUT = 3;
 
+/** Satu baris `perwalian` memuat status semester sekaligus pembimbing akademiknya. */
+type Perwalian = SevimaPerwalian & SevimaPembimbing;
 type Riwayat = Awaited<ReturnType<typeof getDaftarRiwayatRepository>>;
 
 export class StatusSemesterSyncRun implements SyncRun {
@@ -59,7 +63,8 @@ export class StatusSemesterSyncRun implements SyncRun {
 
    private simpanKelompok = async (
       daftarNim: string[],
-      data: SevimaPerwalian[],
+      data: Perwalian[],
+      id_periode: number,
       idPerNim: Map<string, string>,
       referensi: ReferensiStatusSemester,
    ) => {
@@ -73,12 +78,18 @@ export class StatusSemesterSyncRun implements SyncRun {
       this.catatTidakDikenal([...new Set(perMahasiswa.flatMap((item) => item.tidakDikenal))]);
 
       // Dicatat tiap kelompok supaya progres terlihat di tengah periode.
-      const tersimpan = await simpanStatusSemesterRepository(
+      const status = await simpanStatusSemesterRepository(
          this.prisma,
          perMahasiswa.flatMap((item) => item.baris),
          this.job.started_by,
       );
-      this.job.saved_data += tersimpan;
+      const pembimbing = await simpanPembimbingAkademikRepository(
+         this.prisma,
+         id_periode,
+         petakanPembimbing(data, idPerNim),
+         this.job.started_by,
+      );
+      this.job.saved_data += status + pembimbing;
       await this.persist();
    };
 
@@ -102,13 +113,13 @@ export class StatusSemesterSyncRun implements SyncRun {
             if (diterima >= jumlahBaris) return true;
             if (this.gagalBerturut >= MAKS_GAGAL_BERTURUT) return false;
 
-            const data = await ambilPerwalian<SevimaPerwalian>(ambil, id_periode, daftarNim);
+            const data = await ambilPerwalian<Perwalian>(ambil, id_periode, daftarNim);
             this.catatHasil(data !== null);
             if (!data) return false;
 
             // Dihitung sebelum disimpan supaya kelompok lain tidak sempat meminta data yang pasti kosong.
             diterima += data.length;
-            await this.simpanKelompok(daftarNim, data, idPerNim, referensi);
+            await this.simpanKelompok(daftarNim, data, id_periode, idPerNim, referensi);
             return true;
          });
       }
@@ -152,7 +163,9 @@ const formatAngka = new Intl.NumberFormat("id-ID");
 
 export const pesanSelesai = ({ saved_data, tidak_dikenal }: SyncJob) => {
    const hasil =
-      saved_data > 0 ? `${formatAngka.format(saved_data)} status semester ditambah atau diperbarui` : "Status semester sudah sesuai Sevima";
+      saved_data > 0
+         ? `${formatAngka.format(saved_data)} status semester dan pembimbing akademik ditambah atau diperbarui`
+         : "Status semester dan pembimbing akademik sudah sesuai Sevima";
    if (tidak_dikenal.length === 0) return hasil;
 
    const kode = tidak_dikenal.slice(0, MAKS_KODE_DITAMPILKAN).join(", ");
@@ -166,5 +179,10 @@ export const startSinkronStatusSemesterWorker = (prisma: PrismaClient, logger: F
       logger,
       createRun: ({ signal, job, donePages }) => new StatusSemesterSyncRun(prisma, logger, signal, job, donePages),
       completedMessage: pesanSelesai,
-      cachePatterns: ["GET:/portal/mahasiswa*", "GET:/perkuliahan/administrasi/status-semester*", "GET:/beranda*"],
+      cachePatterns: [
+         "GET:/portal/mahasiswa*",
+         "GET:/perkuliahan/administrasi/status-semester*",
+         "GET:/perkuliahan/administrasi/pembimbing-akademik*",
+         "GET:/beranda*",
+      ],
    });
