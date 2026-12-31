@@ -8,16 +8,29 @@ import { Download, KeyRound, Loader2, Pause, Play, Square } from "lucide-react";
 import { useCallback } from "react";
 import { toast } from "sonner";
 import type { SyncConfig } from "../sync-config";
-import { statusLabel, statusVariant, type SyncStatus } from "../sync-job";
-import { useStatusSinkron } from "../use-status-sinkron";
+import { statusLabel, statusVariant, type SyncJob, type SyncStatus } from "../sync-job";
 
 const numberFormat = new Intl.NumberFormat("id-ID");
 
 type ErrorResponse = { message?: string };
 
-export default function SyncItem({ title, description, icon: Icon, endpoint, satuan, satuanProgres = "Halaman" }: SyncConfig) {
-   const { content, isLoading, refetch } = useStatusSinkron(endpoint);
+type Props = SyncConfig & {
+   content: Partial<SyncJob>;
+   isLoading: boolean;
+   refetch: () => unknown;
+};
 
+export default function SyncItem({
+   title,
+   description,
+   icon: Icon,
+   endpoint,
+   satuan,
+   satuanProgres = "Halaman",
+   content,
+   isLoading,
+   refetch,
+}: Props) {
    const status: SyncStatus = content.status ?? "idle";
    const totalPage = content.total_page ?? 0;
    const donePage = content.done_page ?? 0;

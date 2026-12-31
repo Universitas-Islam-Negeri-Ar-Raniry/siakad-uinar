@@ -17,34 +17,22 @@ const snapshotConfig = { excludeSelectors: ["[data-slot=scroll-area] li:nth-chil
 export default function Index() {
    const reduceMotion = useReducedMotion();
    const ringkasan = useGetQueryDetail<Partial<Ringkasan>>({ endpoint, forceEnable: true });
-   const sekolah = useStatusSinkron("/sinkron-data/sekolah");
-   const biodata = useStatusSinkron("/sinkron-data/biodata-mahasiswa");
-   const riwayat = useStatusSinkron("/sinkron-data/riwayat-pendidikan");
-   const kurikulum = useStatusSinkron("/sinkron-data/kurikulum-prodi");
-   const mataKuliah = useStatusSinkron("/sinkron-data/mata-kuliah");
-   const mataKuliahKurikulum = useStatusSinkron("/sinkron-data/mata-kuliah-kurikulum");
-   const kurikulumMahasiswa = useStatusSinkron("/sinkron-data/kurikulum-mahasiswa");
-   const kelasKuliah = useStatusSinkron("/sinkron-data/kelas-kuliah");
-   const krsMahasiswa = useStatusSinkron("/sinkron-data/krs-mahasiswa");
-   const nilaiMahasiswa = useStatusSinkron("/sinkron-data/nilai-mahasiswa");
-   const statusSemester = useStatusSinkron("/sinkron-data/status-semester");
-   const universitasLuar = useStatusSinkron("/sinkron-data/universitas-luar");
-   const prodiLuar = useStatusSinkron("/sinkron-data/prodi-luar");
+   const { statusUntuk, isLoading: statusDimuat, error, refetch } = useStatusSinkron();
    const daftarSinkron = [
-      { nama: "Sekolah", ...sekolah },
-      { nama: "Biodata mahasiswa", ...biodata },
-      { nama: "Riwayat pendidikan", ...riwayat },
-      { nama: "Kurikulum prodi", ...kurikulum, satuan: "kurikulum baru" },
-      { nama: "Mata kuliah", ...mataKuliah, satuan: "mata kuliah baru" },
-      { nama: "Mata kuliah kurikulum", ...mataKuliahKurikulum, satuan: "mata kuliah kurikulum baru" },
-      { nama: "Kurikulum mahasiswa", ...kurikulumMahasiswa, satuan: "mahasiswa diperbarui" },
-      { nama: "Kelas kuliah", ...kelasKuliah, satuan: "kelas baru" },
-      { nama: "KRS mahasiswa", ...krsMahasiswa, satuan: "mata kuliah KRS ditambah atau disetujui" },
-      { nama: "Nilai mahasiswa", ...nilaiMahasiswa, satuan: "nilai diisi atau diperbarui" },
-      { nama: "Status semester", ...statusSemester, satuan: "baris ditambah atau diperbarui" },
-      { nama: "Universitas luar", ...universitasLuar },
-      { nama: "Prodi luar", ...prodiLuar },
-   ];
+      { nama: "Sekolah", endpoint: "/sinkron-data/sekolah" },
+      { nama: "Biodata mahasiswa", endpoint: "/sinkron-data/biodata-mahasiswa" },
+      { nama: "Riwayat pendidikan", endpoint: "/sinkron-data/riwayat-pendidikan" },
+      { nama: "Kurikulum prodi", endpoint: "/sinkron-data/kurikulum-prodi", satuan: "kurikulum baru" },
+      { nama: "Mata kuliah", endpoint: "/sinkron-data/mata-kuliah", satuan: "mata kuliah baru" },
+      { nama: "Mata kuliah kurikulum", endpoint: "/sinkron-data/mata-kuliah-kurikulum", satuan: "mata kuliah kurikulum baru" },
+      { nama: "Kurikulum mahasiswa", endpoint: "/sinkron-data/kurikulum-mahasiswa", satuan: "mahasiswa diperbarui" },
+      { nama: "Kelas kuliah", endpoint: "/sinkron-data/kelas-kuliah", satuan: "kelas baru" },
+      { nama: "KRS mahasiswa", endpoint: "/sinkron-data/krs-mahasiswa", satuan: "mata kuliah KRS ditambah atau disetujui" },
+      { nama: "Nilai mahasiswa", endpoint: "/sinkron-data/nilai-mahasiswa", satuan: "nilai diisi atau diperbarui" },
+      { nama: "Status semester", endpoint: "/sinkron-data/status-semester", satuan: "baris ditambah atau diperbarui" },
+      { nama: "Universitas luar", endpoint: "/sinkron-data/universitas-luar" },
+      { nama: "Prodi luar", endpoint: "/sinkron-data/prodi-luar" },
+   ].map(({ endpoint, ...item }) => ({ ...item, content: statusUntuk(endpoint), error, refetch }));
 
    if (ringkasan.error) {
       return <GagalMemuat title="Ringkasan beranda" onRetry={() => void ringkasan.refetch()} />;
@@ -53,12 +41,7 @@ export default function Index() {
    const data = ringkasan.content.pengguna ? (ringkasan.content as Ringkasan) : null;
 
    return (
-      <Skeleton
-         loading={ringkasan.isLoading || sekolah.isLoading || biodata.isLoading || riwayat.isLoading}
-         name="beranda"
-         select="viewport"
-         snapshotConfig={snapshotConfig}
-      >
+      <Skeleton loading={ringkasan.isLoading || statusDimuat} name="beranda" select="viewport" snapshotConfig={snapshotConfig}>
          {data && (
             <motion.div
                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
