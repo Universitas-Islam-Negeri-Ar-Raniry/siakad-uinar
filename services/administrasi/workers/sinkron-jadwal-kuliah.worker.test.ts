@@ -50,6 +50,7 @@ afterEach(() => {
    globalThis.fetch = fetchAsli;
 });
 
+/** Tanggal berupa teks karena plugin Prisma (prisma/prisma.ts) mengubah semua Date hasil query menjadi teks ISO. */
 const buatPrisma = (periode = [20261, 20253]) => {
    const ruang: { id: string; kode: string }[] = [];
    const jadwal: { id_kelas_kuliah: string; sesi: number; tanggal: Date; id_ruang_kuliah: string }[] = [];
@@ -64,14 +65,14 @@ const buatPrisma = (periode = [20261, 20253]) => {
             return { count: data.length };
          },
       },
-      slot_waktu: { findMany: async () => [{ id: "s1", waktu: new Date("1970-01-01T07:45:00Z") }] },
+      slot_waktu: { findMany: async () => [{ id: "s1", waktu: "1970-01-01T07:45:00.000Z" }] },
       jenis_pertemuan: { findMany: async () => [{ id: "k", nama: "Kuliah" }] },
       kelas_kuliah: {
          findMany: async ({ where }: { where: { id_periode: number } }) =>
             Array.from({ length: JUMLAH_KELAS }, (_, index) => ({
                id: `${where.id_periode}-${index}`,
                id_sevima: String(index),
-               tanggal_mulai: new Date("2026-08-31"),
+               tanggal_mulai: "2026-08-31T00:00:00.000Z",
                jumlah_pertemuan: 16,
                kelas_kuliah_dosen_pengajar: [{ id: "d" }],
                kelas_kuliah_jadwal: [],
