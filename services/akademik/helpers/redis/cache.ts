@@ -92,6 +92,20 @@ export const forgetByPattern = async (pattern: string): Promise<number> => {
    return deleted + dependentDeleted.reduce((total, count) => total + count, 0);
 };
 
+/**
+ * Menaikkan nomor versi cache KRS seorang mahasiswa di service mahasiswa (Redis-nya sama), sehingga perubahan
+ * status langsung terlihat. Kunci dan masa berlakunya harus sama dengan bumpCacheVersion di service mahasiswa.
+ */
+export const segarkanCacheKrsMahasiswa = async (nim: string): Promise<void> => {
+   const key = `cache-version:krs:${nim}`;
+
+   try {
+      await redis.multi().incr(key).expire(key, 60 * 60 * 24).exec();
+   } catch (error) {
+      console.error("[Redis Cache] Gagal menyegarkan cache KRS mahasiswa:", error);
+   }
+};
+
 export const forgetByRequest = async (request: FastifyRequest, removeLastSegment = false): Promise<number> => {
    let pattern = buildCachePattern(request);
 

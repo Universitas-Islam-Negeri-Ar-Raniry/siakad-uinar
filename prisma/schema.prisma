@@ -826,6 +826,7 @@ model krs {
   update_at             DateTime?          @db.Timestamp(6)
   user_modified         String?            @db.VarChar
   status                status_krs?        @default(DRAFT)
+  catatan               String?            @db.VarChar
   periode               periode            @relation(fields: [id_periode], references: [id_periode], onUpdate: Restrict, map: "krs_periode_fk")
   riwayat_pendidikan    riwayat_pendidikan @relation(fields: [id_riwayat_pendidikan], references: [id], onUpdate: Restrict, map: "krs_riwayat_pendidikan_fk")
   status_semester       status_semester    @relation(fields: [id_riwayat_pendidikan, id_periode], references: [id_riwayat_pendidikan, id_semester], onUpdate: Restrict, map: "krs_status_semester_fk")

@@ -13,6 +13,7 @@ export interface Krs {
    update_at?: Date | null;
    user_modified?: string | null;
    status?: StatusKrs | null;
+   catatan?: string | null;
    periode: Periode;
    riwayat_pendidikan: RiwayatPendidikan;
    status_semester: StatusSemester;
