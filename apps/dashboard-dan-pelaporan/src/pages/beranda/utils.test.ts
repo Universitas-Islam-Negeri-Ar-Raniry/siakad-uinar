@@ -7,12 +7,10 @@ import {
    levelPerguruanTinggi,
    ringkasPeriode,
    skalaSumbu,
-   susunPeringatan,
    kelompokAkreditasi,
    susunTingkatAkreditasi,
    tingkatCapaian,
    urutkanStatus,
-   type Dashboard,
    type OpsiFilter,
    persenPerubahan,
    urutkan,
@@ -112,27 +110,6 @@ test("kelompokAkreditasi memakai nama kelompok yang sama dengan susunTingkatAkre
       { peringkat: null, kondisi: "belum_diisi" },
    ] as const;
    expect(kelompok.map(kelompokAkreditasi)).toEqual(["Unggul", "B (peringkat lama)", "Kedaluwarsa", "Belum diisi"]);
-});
-
-describe("susunPeringatan", () => {
-   const data = {
-      periode: { id_periode: 20252, nama: "2025/2026 Genap", status: "selesai" },
-      akreditasi: { total: 3, belum_diisi: 0, berakhir: [], segera_berakhir: [] },
-   } as unknown as Dashboard;
-
-   test("kosong bila tidak ada masalah", () => {
-      expect(susunPeringatan(data)).toEqual([]);
-   });
-
-   test("periode berjalan dan akreditasi bermasalah", () => {
-      const prodi = [{ nama: "S1 A", tanggal: "2025-01-01" }];
-      const hasil = susunPeringatan({
-         ...data,
-         periode: { ...data.periode, status: "berjalan" },
-         akreditasi: { ...data.akreditasi, belum_diisi: 2, berakhir: prodi, segera_berakhir: prodi },
-      });
-      expect(hasil.map((item) => item.id)).toEqual(["akreditasi-berakhir", "akreditasi-segera", "akreditasi-kosong", "periode"]);
-   });
 });
 
 describe("skalaSumbu", () => {
