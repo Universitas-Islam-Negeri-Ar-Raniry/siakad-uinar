@@ -216,44 +216,6 @@ export function kelompokAkreditasi({ peringkat, kondisi }: Pick<Dashboard["akred
    return PERINGKAT_BAKU.includes(peringkat) ? peringkat : namaPeringkatLama(peringkat);
 }
 
-export type Peringatan = { id: string; tingkat: "penting" | "info"; pesan: string; prodi?: ProdiBerakhir[] };
-
-export function susunPeringatan({ periode, akreditasi }: Dashboard): Peringatan[] {
-   const daftar: Peringatan[] = [];
-
-   if (akreditasi.berakhir.length > 0) {
-      daftar.push({
-         id: "akreditasi-berakhir",
-         tingkat: "penting",
-         pesan: `Akreditasi ${formatAngka(akreditasi.berakhir.length)} prodi sudah lewat masa berlakunya`,
-         prodi: akreditasi.berakhir,
-      });
-   }
-   if (akreditasi.segera_berakhir.length > 0) {
-      daftar.push({
-         id: "akreditasi-segera",
-         tingkat: "penting",
-         pesan: `Akreditasi ${formatAngka(akreditasi.segera_berakhir.length)} prodi berakhir dalam 12 bulan`,
-         prodi: akreditasi.segera_berakhir,
-      });
-   }
-   if (akreditasi.belum_diisi > 0) {
-      daftar.push({
-         id: "akreditasi-kosong",
-         tingkat: "info",
-         pesan: `Peringkat akreditasi ${formatAngka(akreditasi.belum_diisi)} dari ${formatAngka(akreditasi.total)} prodi aktif belum diisi di SIAKAD`,
-      });
-   }
-   if (periode.status === "berjalan") {
-      daftar.push({ id: "periode", tingkat: "info", pesan: `Periode ${periode.nama} masih berjalan, angkanya masih bisa berubah` });
-   }
-   if (periode.status === "belum_mulai") {
-      daftar.push({ id: "periode", tingkat: "info", pesan: `Perkuliahan periode ${periode.nama} belum dimulai` });
-   }
-
-   return daftar;
-}
-
 /** Perubahan dalam persen, dua desimal. Dari nol ke suatu nilai dihitung naik 100%. */
 export function persenPerubahan(nilai: number | null, lalu: number | null) {
    if (nilai === null || lalu === null) return null;
