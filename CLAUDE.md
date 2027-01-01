@@ -315,3 +315,22 @@ Setiap pekerjaan WAJIB memiliki checklist yang terdokumentasi.
 Pekerjaan dilakukan secara bertahap dan setiap item yang selesai harus langsung dicentang.
 
 JANGAN mengandalkan ingatan atau hanya melaporkan progres melalui percakapan. File `docs/todo.md` merupakan sumber utama untuk melacak progres pekerjaan.
+
+## File Change Report Standards
+
+- Setiap kali ada file yang ditambahkan, diubah, dihapus, atau dipindahkan, Claude WAJIB menampilkan daftar seluruh file tersebut dalam laporan kepada pengguna.
+- Kelompokkan daftar menurut jenis perubahannya: **Ditambahkan**, **Diubah**, **Dihapus**, dan **Dipindahkan**. Kelompok yang kosong tidak perlu ditampilkan.
+- Tulis path lengkap dari root project, disertai keterangan singkat tentang perubahannya.
+- Jangan meringkas daftar, misalnya dengan "dan beberapa file lainnya".
+- Cocokkan daftar dengan hasil `git status` dan `git diff --stat` sebelum ditampilkan.
+- Sertakan juga file yang diabaikan git, seperti `docs/todo.md`, apabila ikut diubah.
+
+Contoh:
+
+```markdown
+**Ditambahkan**
+- `services/mahasiswa/modules/contoh/service.ts`: logika pengajuan
+
+**Diubah**
+- `services/mahasiswa/routes.ts`: mendaftarkan rute baru
+```
