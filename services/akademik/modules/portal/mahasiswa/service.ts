@@ -35,6 +35,7 @@ import {
    updateAyahRepository,
    updateIbuRepository,
    updateWaliRepository,
+   getKRSUntukDiajukanRepository,
    submitAjukanKRSRepository,
    deleteKRSDetailRepository,
    getKartuRencanaStudiRepository,
@@ -96,11 +97,12 @@ import { DateHelper } from "../../../common/date";
 import { StatusSemesterPayload } from "../../../../types/status_semester";
 import { status_krs, StatusKrs } from "../../../../types/status_krs";
 import { KrsDetailPayload } from "../../../../types/krs_detail";
-import { forgetByPattern, remember } from "../../../helpers/redis/cache";
+import { forgetByPattern, remember, segarkanCacheKrsMahasiswa } from "../../../helpers/redis/cache";
 import { buildCacheKey } from "../../../helpers/redis/cache-key";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { PayloadSuntingKRS } from "./schema";
+import { alasanTidakBisaDiajukan } from "./aturan-krs";
 import { LulusMatkul } from "../../../../types/lulus_matkul";
 import { ID_SISTEM_KULIAH_REGULER } from "../../data-pelengkap/perguruan-tinggi/sistem-kuliah/constants";
 
@@ -1127,8 +1129,42 @@ export const submitPengisianKRSService = async (prisma: PrismaClient, request: F
 export const submitAjukanKRSService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const params = request.params as { id_krs: string };
 
-   await submitAjukanKRSRepository(prisma, params.id_krs);
-   await forgetByPattern("GET:/portal/mahasiswa*");
+   const krs = await getKRSUntukDiajukanRepository(prisma, params.id_krs);
+
+   if (!krs) {
+      return reply.status(404).send({
+         success: false,
+         message: "Data tidak ditemukan",
+      });
+   }
+
+   const alasan = alasanTidakBisaDiajukan({
+      status: krs.status,
+      periode_aktif: krs.periode.status === "AKTIF",
+      id_status_mahasiswa: krs.status_semester.id_status_mahasiswa,
+      jumlah_kelas: krs._count.krs_detail,
+   });
+
+   if (alasan) {
+      return reply.status(409).send({
+         success: false,
+         message: alasan,
+      });
+   }
+
+   const updated = await submitAjukanKRSRepository(prisma, {
+      id_krs: params.id_krs,
+      username: request.user?.preferred_username,
+   });
+
+   if (updated === 0) {
+      return reply.status(409).send({
+         success: false,
+         message: "Status KRS baru saja berubah. Muat ulang halaman lalu coba lagi.",
+      });
+   }
+
+   await Promise.all([forgetByPattern("GET:/portal/mahasiswa*"), segarkanCacheKrsMahasiswa(krs.riwayat_pendidikan.nim)]);
 
    return reply.send({
       success: true,

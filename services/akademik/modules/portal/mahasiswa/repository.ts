@@ -1310,20 +1310,37 @@ export const syncKRSDetailRepository = async (prisma: PrismaClient, payload: Krs
    );
 };
 
-export const submitAjukanKRSRepository = async (prisma: PrismaClient, id_krs: string) => {
+export const getKRSUntukDiajukanRepository = async (prisma: PrismaClient, id_krs: string) => {
+   return await prisma.krs.findUnique({
+      where: { id: id_krs },
+      select: {
+         status: true,
+         periode: { select: { status: true } },
+         status_semester: { select: { id_status_mahasiswa: true } },
+         riwayat_pendidikan: { select: { nim: true } },
+         _count: { select: { krs_detail: true } },
+      },
+   });
+};
+
+/** Mengajukan KRS. Hanya berhasil jika status masih DRAFT; mengembalikan jumlah KRS yang berubah. */
+export const submitAjukanKRSRepository = async (prisma: PrismaClient, payload: { id_krs: string; username?: string }) => {
+   const data = { status: "PENGAJUAN" as const, user_modified: payload.username, update_at: DateHelper.now() };
+
    return await prisma.$transaction(async (tx) => {
-      await tx.krs.update({
-         where: { id: id_krs },
-         data: { status: "PENGAJUAN" },
+      const { count } = await tx.krs.updateMany({
+         where: { id: payload.id_krs, status: "DRAFT" },
+         data,
       });
-      await tx.krs_detail.updateMany({
-         where: {
-            id_krs,
-         },
-         data: {
-            status: "PENGAJUAN",
-         },
-      });
+
+      if (count > 0) {
+         await tx.krs_detail.updateMany({
+            where: { id_krs: payload.id_krs },
+            data,
+         });
+      }
+
+      return count;
    });
 };
 
