@@ -57,7 +57,7 @@ export default function Index({ id_riwayat_pendidikan }: { id_riwayat_pendidikan
             <FieldGroup className="gap-3">
                <div className="row">
                   <Select
-                     col="2"
+                     col="4"
                      label="Periode"
                      options={optionsStatusSemester}
                      value={String(selectedIDSemester)}

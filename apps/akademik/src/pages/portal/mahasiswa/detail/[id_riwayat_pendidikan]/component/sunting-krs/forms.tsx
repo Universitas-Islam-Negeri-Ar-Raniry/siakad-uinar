@@ -87,7 +87,7 @@ export const FormsSuntigKRS = withForm({
                            onChange: ({ value }) => setId_semester(String(value)),
                         }}
                      >
-                        {(field) => <field.Combobox col="2" label="Periode" options={optionsStatusSemester} error={getFieldError(field)} />}
+                        {(field) => <field.Combobox col="4" label="Periode" options={optionsStatusSemester} error={getFieldError(field)} />}
                      </form.AppField>
                   </div>
                   <form.Field name="sunting_krs.kelas" mode="array">

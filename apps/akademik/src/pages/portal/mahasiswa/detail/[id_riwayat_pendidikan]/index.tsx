@@ -139,15 +139,26 @@ export default function Index() {
                }
                fullRedirect={!openForms}
             >
-               <Tabs defaultValue={currentTab} orientation="vertical" onValueChange={(key) => handleChangeTabs(key as TabMenuValue)}>
-                  <TabsList>
+               <Tabs
+                  className="max-lg:flex-col"
+                  defaultValue={currentTab}
+                  orientation="vertical"
+                  onValueChange={(key) => handleChangeTabs(key as TabMenuValue)}
+               >
+                  {/* Di layar kecil menu menjadi baris yang bisa digeser di atas isi. */}
+                  <TabsList className="max-lg:w-full max-lg:flex-row max-lg:justify-start max-lg:overflow-x-auto">
                      {daftarTab.map((item) => (
-                        <TabsTrigger key={item.value} value={item.value}>
+                        <TabsTrigger
+                           key={item.value}
+                           value={item.value}
+                           className="max-lg:w-auto max-lg:flex-none"
+                           onClick={(event) => event.currentTarget.scrollIntoView({ block: "nearest", inline: "center" })}
+                        >
                            <item.icon /> {item.label}
                         </TabsTrigger>
                      ))}
                   </TabsList>
-                  <TabsContent className="p-2" value={currentTab}>
+                  <TabsContent className="min-w-0 p-2 max-lg:px-0" value={currentTab}>
                      {switchCase<TabMenuValue, ReactNode>(
                         currentTab,
                         {
