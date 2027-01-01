@@ -55,7 +55,10 @@ export const NilaiMatakuliah = withForm({
    },
 });
 
-const columns = (nilai_akhir: number, tahun_kurikulum: TahunKurikulum) =>
+// Kosong saat data masih dimuat atau kurikulum prodi belum punya skala nilai.
+const ambilSkalaNilai = (tahun_kurikulum?: TahunKurikulum) => tahun_kurikulum?.kurikulum_prodi?.[0]?.skala_nilai_kurikulum ?? [];
+
+const columns = (nilai_akhir: number, tahun_kurikulum?: TahunKurikulum) =>
    defineColumns<KrsDetail>()([
       {
          header: "periode",
@@ -85,7 +88,7 @@ const columns = (nilai_akhir: number, tahun_kurikulum: TahunKurikulum) =>
          header: "grade",
          meta: { className: "text-center" },
          cell: () => {
-            const skalaNilai = tahun_kurikulum.kurikulum_prodi[0].skala_nilai_kurikulum;
+            const skalaNilai = ambilSkalaNilai(tahun_kurikulum);
 
             const hasil = skalaNilai.find(({ nilai_bawah, nilai_atas }) => nilai_akhir >= nilai_bawah && nilai_akhir <= nilai_atas);
 
@@ -99,7 +102,7 @@ const columns = (nilai_akhir: number, tahun_kurikulum: TahunKurikulum) =>
          header: "lulus",
          meta: { className: "text-center" },
          cell: () => {
-            const skalaNilai = tahun_kurikulum.kurikulum_prodi[0].skala_nilai_kurikulum;
+            const skalaNilai = ambilSkalaNilai(tahun_kurikulum);
 
             const skalaDefault = skalaNilai.find(({ is_default }) => is_default === "IYA");
 
