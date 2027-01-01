@@ -46,6 +46,9 @@ const FormsFinalisasiMK = lazy(() =>
 const NilaiKuliah = lazy(() => import("./component/nilai-kuliah"));
 const NilaiKonversi = lazy(() => import("./component/nilai-konversi"));
 const KurikulumMahasiswa = lazy(() => import("./component/kurikulum-mahasiswa"));
+const MkMengulang = lazy(() => import("./component/mk-mengulang"));
+const BerhentiStudi = lazy(() => import("./component/berhenti-studi"));
+const Wisuda = lazy(() => import("./component/wisuda"));
 const SuntingKRS = lazy(() => import("./component/sunting-krs"));
 const FormsSuntigKRS = lazy(() =>
    import("./component/sunting-krs/forms").then((module) => ({
@@ -284,6 +287,36 @@ export default function Index() {
                                  </BoneSuspense>
                                  <BoneSuspense className="mt-4" name="data_table">
                                     <KurikulumMahasiswa content={content} />
+                                 </BoneSuspense>
+                              </>
+                           ),
+                           "mk-mengulang": (
+                              <>
+                                 <BoneSuspense name="portal_mahasiswa_detail_overview">
+                                    <Overview content={content} />
+                                 </BoneSuspense>
+                                 <BoneSuspense className="mt-4" name="data_table">
+                                    <MkMengulang id_riwayat_pendidikan={String(content?.riwayat_pendidikan?.id)} />
+                                 </BoneSuspense>
+                              </>
+                           ),
+                           "berhenti-studi": (
+                              <>
+                                 <BoneSuspense name="portal_mahasiswa_detail_overview">
+                                    <Overview content={content} />
+                                 </BoneSuspense>
+                                 <BoneSuspense className="mt-4" name="portal_mahasiswa_detail_overview">
+                                    <BerhentiStudi id_riwayat_pendidikan={String(content?.riwayat_pendidikan?.id)} />
+                                 </BoneSuspense>
+                              </>
+                           ),
+                           wisuda: (
+                              <>
+                                 <BoneSuspense name="portal_mahasiswa_detail_overview">
+                                    <Overview content={content} />
+                                 </BoneSuspense>
+                                 <BoneSuspense className="mt-4" name="portal_mahasiswa_detail_overview">
+                                    <Wisuda id_riwayat_pendidikan={String(content?.riwayat_pendidikan?.id)} />
                                  </BoneSuspense>
                               </>
                            ),

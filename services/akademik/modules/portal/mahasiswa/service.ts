@@ -66,6 +66,9 @@ import {
    hitungTotalSKSKurikulumMahasiswaRepository,
    getTranskripOBERepository,
    getNilaiKuliahRepository,
+   getBerhentiStudiRepository,
+   getPengambilanMatakuliahRepository,
+   getWisudaRepository,
    hitungSKSTempuhMahasiswaRepository,
    hitungPerbandinganNilaiRepository,
    getDetailStatusSemesterRepository,
@@ -102,6 +105,7 @@ import { DateHelper } from "../../../common/date";
 import { StatusSemesterPayload } from "../../../../types/status_semester";
 import { status_krs, StatusKrs } from "../../../../types/status_krs";
 import { KrsDetailPayload } from "../../../../types/krs_detail";
+import { kelompokkanMengulang } from "./mk-mengulang";
 import { forgetByPattern, remember, segarkanCacheKrsMahasiswa } from "../../../helpers/redis/cache";
 import { buildCacheKey } from "../../../helpers/redis/cache-key";
 import dayjs from "dayjs";
@@ -2108,5 +2112,42 @@ export const getPengisianKRSDaftarKRSTersimpanService = async (prisma: PrismaCli
    return reply.send({
       success: true,
       data,
+   });
+};
+
+// Ketiga service berikut tidak memakai cache: nilai, mahasiswa keluar, dan wisuda diubah dari menu lain yang tidak menghapus cache portal.
+export const getMkMengulangService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const query = request.query as { id_riwayat_pendidikan: string };
+   const pengambilan = await getPengambilanMatakuliahRepository(prisma, query.id_riwayat_pendidikan);
+
+   return reply.send({
+      success: true,
+      data: kelompokkanMengulang(
+         pengambilan.map(({ krs, kelas_kuliah: { matakuliah }, nilai_huruf, is_lulus }) => ({
+            id_periode: Number(krs.id_periode),
+            periode: krs.periode.nama,
+            nilai_huruf,
+            is_lulus,
+            matakuliah: { ...matakuliah, sks: matakuliah.sks === null ? null : Number(matakuliah.sks) },
+         })),
+      ),
+   });
+};
+
+export const getBerhentiStudiService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const query = request.query as { id_riwayat_pendidikan: string };
+
+   return reply.send({
+      success: true,
+      data: { lulus_do: await getBerhentiStudiRepository(prisma, query.id_riwayat_pendidikan) },
+   });
+};
+
+export const getWisudaService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const query = request.query as { id_riwayat_pendidikan: string };
+
+   return reply.send({
+      success: true,
+      data: await getWisudaRepository(prisma, query.id_riwayat_pendidikan),
    });
 };

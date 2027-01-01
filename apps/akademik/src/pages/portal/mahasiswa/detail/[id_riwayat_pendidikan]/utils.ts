@@ -23,14 +23,11 @@ import {
    FileBarChart,
    FileText,
    GraduationCap,
-   MessageSquareText,
    RefreshCcw,
    RotateCcw,
    TrendingUp,
    User,
    UserX,
-   Wallet,
-   History,
    UserRound,
    Users,
    ShieldCheck,
@@ -38,6 +35,7 @@ import {
 
 export const endpoint = "/portal/mahasiswa";
 
+// Kuesioner, riwayat keuangan, dan riwayat pendaftaran belum ditampilkan karena sumber datanya belum ada.
 export const tabMenus = [
    { value: "biodata", label: "Biodata", icon: User },
    { value: "status-semester", label: "Status Semester", icon: CalendarClock },
@@ -53,14 +51,11 @@ export const tabMenus = [
    { value: "transkrip-obe", label: "Transkrip OBE", icon: GraduationCap },
    { value: "finalisasi-mk", label: "Finalisasi MK", icon: CheckCircle },
    { value: "nilai-kuliah", label: "Nilai Kuliah", icon: BarChart3 },
-   { value: "kuesioner", label: "Kuesioner", icon: MessageSquareText },
-   { value: "riwayat-keuangan", label: "Riwayat Keuangan", icon: Wallet },
    { value: "berhenti-studi", label: "Berhenti Studi", icon: UserX },
    { value: "mk-mengulang", label: "MK Mengulang", icon: RotateCcw },
    { value: "nilai-konversi", label: "Nilai Konversi", icon: RefreshCcw },
    { value: "kurikulum-mahasiswa", label: "Kurikulum Mahasiswa", icon: BookOpen },
    { value: "sunting-krs", label: "Sunting KRS", icon: Edit3 },
-   { value: "riwayat-pendaftaran", label: "Riwayat Pendaftaran", icon: History },
    { value: "wisuda", label: "Wisuda", icon: Award },
 ] as const;
 

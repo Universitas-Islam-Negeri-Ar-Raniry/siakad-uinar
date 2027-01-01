@@ -30,6 +30,9 @@ import {
    getKemajuanBelajarService,
    getKurikulumMahasiswaService,
    getNilaiKuliahService,
+   getBerhentiStudiService,
+   getMkMengulangService,
+   getWisudaService,
    getOptionsService,
    getOptionsSidebarFilterService,
    getOptionsStatusSemesterService,
@@ -537,6 +540,51 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
          },
       },
       async (request: FastifyRequest, reply: FastifyReply) => await getDaftarMatakuliahKonversiService(prisma, request, reply),
+   );
+
+   fastify.get(
+      "/mk-mengulang",
+      {
+         config: milikProdi("riwayat_pendidikan", "query"),
+         schema: {
+            tags: ["Portal"],
+            querystring: id_riwayat_pendidikan,
+            response: {
+               200: responseLists,
+            },
+         },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => await getMkMengulangService(prisma, request, reply),
+   );
+
+   fastify.get(
+      "/berhenti-studi",
+      {
+         config: milikProdi("riwayat_pendidikan", "query"),
+         schema: {
+            tags: ["Portal"],
+            querystring: id_riwayat_pendidikan,
+            response: {
+               200: responseSuccess,
+            },
+         },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => await getBerhentiStudiService(prisma, request, reply),
+   );
+
+   fastify.get(
+      "/wisuda",
+      {
+         config: milikProdi("riwayat_pendidikan", "query"),
+         schema: {
+            tags: ["Portal"],
+            querystring: id_riwayat_pendidikan,
+            response: {
+               200: responseSuccess,
+            },
+         },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => await getWisudaService(prisma, request, reply),
    );
 
    fastify.put(
