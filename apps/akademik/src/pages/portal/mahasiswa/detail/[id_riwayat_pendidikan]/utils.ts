@@ -66,6 +66,8 @@ export const tabMenus = [
 
 export type TabMenuValue = (typeof tabMenus)[number]["value"];
 
+export const tabKhususAdmin: TabMenuValue[] = ["finalisasi-mk", "sunting-krs"];
+
 export const tabMenusBiodata = [
    {
       value: "informasi-umum",

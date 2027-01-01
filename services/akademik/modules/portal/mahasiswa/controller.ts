@@ -60,6 +60,7 @@ import {
    schemaBodyPengisianKRS,
    schemaBodyStatusSemester,
 } from "./schema";
+import { milikProdi } from "../../../middleware/akses-operator";
 
 export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => {
    const { prisma } = fastify;
@@ -67,6 +68,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "",
       {
+         config: { aksesOperator: "disaring" },
          schema: {
             tags: ["Portal"],
             querystring: {
@@ -111,6 +113,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/:id_riwayat_pendidikan",
       {
+         config: milikProdi("riwayat_pendidikan", "params"),
          schema: {
             tags: ["Portal"],
             params: id_riwayat_pendidikan,
@@ -176,6 +179,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
          fastify.get(
             "",
             {
+               config: milikProdi("riwayat_pendidikan", "query"),
                schema: {
                   tags: ["Portal"],
                   querystring: id_riwayat_pendidikan,
@@ -264,6 +268,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/kurikulum-mahasiswa",
       {
+         config: milikProdi("riwayat_pendidikan", "query"),
          schema: {
             tags: ["Portal"],
             querystring: {
@@ -282,6 +287,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
          fastify.get(
             "/daftar-kelas",
             {
+               config: milikProdi("riwayat_pendidikan", "query"),
                schema: {
                   tags: ["Portal"],
                   querystring: {
@@ -298,6 +304,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
          fastify.get(
             "/krs-tersimpan",
             {
+               config: milikProdi("riwayat_pendidikan", "query"),
                schema: {
                   tags: ["Portal"],
                   querystring: id_riwayat_pendidikan,
@@ -312,6 +319,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
          fastify.post(
             "",
             {
+               config: milikProdi("riwayat_pendidikan", "body"),
                schema: {
                   tags: ["Portal"],
                   body: schemaBodyPengisianKRS,
@@ -326,6 +334,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
          fastify.delete(
             "/:id_krs_detail",
             {
+               config: milikProdi("krs_detail", "params"),
                schema: {
                   tags: ["Portal"],
                   params: id_krs_detail,
@@ -345,6 +354,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.put(
       "/pengisian-krs/:id_krs",
       {
+         config: milikProdi("krs", "params"),
          schema: {
             tags: ["Portal"],
             params: id_krs,
@@ -359,6 +369,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/kartu-rencana-studi",
       {
+         config: milikProdi("riwayat_pendidikan", "query"),
          schema: {
             tags: ["Portal"],
             querystring: id_riwayat_pendidikan,
@@ -386,6 +397,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/options-sidebar-filter",
       {
+         config: { aksesOperator: "disaring" },
          schema: {
             tags: ["Perkuliahan"],
             response: {
@@ -401,6 +413,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
          fastify.get(
             "",
             {
+               config: milikProdi("riwayat_pendidikan", "query"),
                schema: {
                   tags: ["Perkuliahan"],
                   querystring: {
@@ -420,6 +433,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/kartu-hasil-studi",
       {
+         config: milikProdi("riwayat_pendidikan", "query"),
          schema: {
             tags: ["Perkuliahan"],
             querystring: id_riwayat_pendidikan,
@@ -434,6 +448,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/transkrip",
       {
+         config: milikProdi("riwayat_pendidikan", "query"),
          schema: {
             tags: ["Perkuliahan"],
             querystring: id_riwayat_pendidikan,
@@ -448,6 +463,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/transkrip-obe",
       {
+         config: milikProdi("riwayat_pendidikan", "query"),
          schema: {
             tags: ["Perkuliahan"],
             querystring: {
@@ -464,6 +480,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/nilai-kuliah",
       {
+         config: milikProdi("riwayat_pendidikan", "query"),
          schema: {
             tags: ["Perkuliahan"],
             querystring: {
@@ -510,6 +527,7 @@ export const portalMahasiswaController: FastifyPluginAsync = async (fastify) => 
    fastify.get(
       "/nilai-konversi",
       {
+         config: milikProdi("riwayat_pendidikan", "query"),
          schema: {
             tags: ["Perkuliahan"],
             querystring: id_riwayat_pendidikan,

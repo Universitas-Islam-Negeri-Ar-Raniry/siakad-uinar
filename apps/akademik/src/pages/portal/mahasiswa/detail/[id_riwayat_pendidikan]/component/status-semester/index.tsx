@@ -10,6 +10,7 @@ import DataTableAction from "@/components/data-table-action";
 import { Button } from "@/components/ui/button";
 import { Edit } from "lucide-react";
 import { Skeleton } from "boneyard-js/react";
+import { useIsOperator } from "@/lib/akses-operator";
 import type { Dispatch, SetStateAction } from "react";
 
 export default function Index({
@@ -21,6 +22,8 @@ export default function Index({
    setIDEdit: Dispatch<SetStateAction<string>>;
    setOpenForms: Dispatch<SetStateAction<boolean>>;
 }) {
+   const isOperator = useIsOperator();
+
    const { content: contentDetail, isLoading } = useGetQueryDetail<StatusSemester[]>({
       endpoint: `${endpoint}/status-semester`,
       params: {
@@ -46,7 +49,7 @@ export default function Index({
          <DataTable
             className="mt-4"
             total={contentDetail.length ?? 0}
-            columns={columns((id: string) => handleDelete.mutate(id), setIDEdit ?? (() => {}), setOpenForms)}
+            columns={columns((id: string) => handleDelete.mutate(id), setIDEdit ?? (() => {}), setOpenForms).slice(isOperator ? 1 : 0)}
             data={contentDetail ?? []}
          />
       </Skeleton>

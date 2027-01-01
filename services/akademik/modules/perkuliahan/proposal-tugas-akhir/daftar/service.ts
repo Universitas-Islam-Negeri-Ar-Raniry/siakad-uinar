@@ -35,6 +35,7 @@ export const getAllService = async (prisma: PrismaClient, request: FastifyReques
       skip: Number(query.page) * Number(query.limit) || 0,
       search: sanitizeString(query.search) ?? "",
       status: query.status || undefined,
+      cakupan: request.cakupanProdi,
    };
 
    const data = await remember({
@@ -180,7 +181,7 @@ export const putuskanProposalService = async (prisma: PrismaClient, request: Fas
 export const getCariMahasiswaService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const query = request.query as { search: string };
 
-   const data = await getCariMahasiswaRepository(prisma, sanitizeString(query.search) ?? "");
+   const data = await getCariMahasiswaRepository(prisma, sanitizeString(query.search) ?? "", request.cakupanProdi);
 
    return reply.send({
       success: true,

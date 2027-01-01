@@ -10,10 +10,11 @@ import { formatTanggalID } from "@/lib/utils";
 import DataTableAction from "@/components/data-table-action";
 import { BoneSuspense } from "boneyard-js/react";
 import { lazy, useState } from "react";
+import { useIsOperator } from "@/lib/akses-operator";
 
 const Filter = lazy(() => import("./component/filter"));
 
-const columns = (onDelete: (id: string) => void) =>
+const columns = (onDelete: (id: string) => void, isOperator: boolean) =>
    defineColumns<ProposalTugasAkhir>()([
       {
          header: "aksi",
@@ -23,7 +24,7 @@ const columns = (onDelete: (id: string) => void) =>
 
             const id = String(original.id);
 
-            return <DataTableAction url={endpoint} id={id} onDelete={onDelete} />;
+            return <DataTableAction url={endpoint} id={id} onDelete={onDelete} useDelete={!isOperator} />;
          },
       },
       {
@@ -64,6 +65,7 @@ const columns = (onDelete: (id: string) => void) =>
    ]);
 
 export default function Index() {
+   const isOperator = useIsOperator();
    const [search, setSearch] = useState<string>("");
    const [params, setParams] = useState<Params>(defaultParams);
 
@@ -75,7 +77,7 @@ export default function Index() {
       <CardTable
          title="Proposal Tugas Akhir"
          endpoint={endpoint}
-         columns={columns}
+         columns={(onDelete) => columns(onDelete, isOperator)}
          params={params}
          searchNode={
             <BoneSuspense name="perkuliahan_data_tugas_akhir_referensi_filter">

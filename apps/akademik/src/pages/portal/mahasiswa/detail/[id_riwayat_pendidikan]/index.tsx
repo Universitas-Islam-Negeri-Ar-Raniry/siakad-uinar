@@ -1,11 +1,12 @@
 import CardDetail from "@/components/card-detail";
 import { useGetQueryDetail } from "@/hooks/use-get-query-detail";
 import { useParams } from "react-router-dom";
-import { defaultValues, endpoint, tabMenus, transformPayload, type DetailProps, type TabMenuValue } from "./utils";
+import { defaultValues, endpoint, tabKhususAdmin, tabMenus, transformPayload, type DetailProps, type TabMenuValue } from "./utils";
 import { BoneSuspense, Skeleton } from "boneyard-js/react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { lazy, useCallback, useEffect, useState, type ReactNode } from "react";
 import { isNotEmpty, switchCase } from "@/lib/utils";
+import { useIsOperator } from "@/lib/akses-operator";
 import CardAction from "./component/card-actions";
 import { useAppForm } from "@/hooks/form";
 import { resetServerErrors } from "@/hooks/reset-server-errors";
@@ -54,6 +55,8 @@ const FormsSuntigKRS = lazy(() =>
 
 export default function Index() {
    const { id_riwayat_pendidikan } = useParams();
+   const isOperator = useIsOperator();
+   const daftarTab = isOperator ? tabMenus.filter((item) => !tabKhususAdmin.includes(item.value)) : tabMenus;
 
    const [currentTab, setCurrentTab] = useState<TabMenuValue>("biodata");
    const [IDEdit, setIDEdit] = useState<string>("");
@@ -135,7 +138,7 @@ export default function Index() {
             >
                <Tabs defaultValue={currentTab} orientation="vertical" onValueChange={(key) => handleChangeTabs(key as TabMenuValue)}>
                   <TabsList>
-                     {tabMenus.map((item) => (
+                     {daftarTab.map((item) => (
                         <TabsTrigger key={item.value} value={item.value}>
                            <item.icon /> {item.label}
                         </TabsTrigger>
