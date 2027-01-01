@@ -323,7 +323,7 @@ JANGAN mengandalkan ingatan atau hanya melaporkan progres melalui percakapan. Fi
 - Tulis path lengkap dari root project, disertai keterangan singkat tentang perubahannya.
 - Jangan meringkas daftar, misalnya dengan "dan beberapa file lainnya".
 - Cocokkan daftar dengan hasil `git status` dan `git diff --stat` sebelum ditampilkan.
-- Sertakan juga file yang diabaikan git, seperti `docs/todo.md`, apabila ikut diubah.
+- Sertakan juga file yang diabaikan git apabila ikut diubah.
 
 Contoh:
 

@@ -2,32 +2,21 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
    DropdownMenu,
    DropdownMenuContent,
-   DropdownMenuGroup,
    DropdownMenuItem,
    DropdownMenuLabel,
    DropdownMenuSeparator,
    DropdownMenuTrigger,
-   DropdownMenuSub,
-   DropdownMenuSubTrigger,
-   DropdownMenuPortal,
-   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, UseSidebar } from "@/components/ui/sidebar";
-import { modules } from "@/lib/module";
 import { getAliasNama } from "@/lib/utils";
 import { keycloakLogout } from "@/middleware/keycloak";
 import { useAuth } from "@/middleware/use-auth";
-import { BlocksIcon, ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
+import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
 
 export default function NavUser() {
    const { isMobile } = UseSidebar();
 
-   const { profile, user } = useAuth();
-   const accessibleModuleSlugs = new Set(profile?.pengguna_module_akses.map(({ module_slug }) => module_slug) ?? []);
-
-   const handleChangeModule = (moduleName: string) => {
-      window.open(`/${moduleName}/`, "_parent");
-   };
+   const { user } = useAuth();
 
    return (
       <SidebarMenu>
@@ -67,28 +56,6 @@ export default function NavUser() {
                         </div>
                      </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                     <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                           <BlocksIcon />
-                           Daftar Module
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
-                           <DropdownMenuSubContent>
-                              {modules
-                                 .filter(({ id }) => accessibleModuleSlugs.has(id))
-                                 .map((item) => {
-                                    return (
-                                       <DropdownMenuItem key={item.id} onClick={() => handleChangeModule(item.id)}>
-                                          {item.title}
-                                       </DropdownMenuItem>
-                                    );
-                                 })}
-                           </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
-                     </DropdownMenuSub>
-                  </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => keycloakLogout()}>
                      <LogOutIcon />
