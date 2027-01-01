@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Edit, Plus, Save, Shuffle, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useSubmitData } from "@/hooks/use-submit-data";
+import { PengisianKrsActions } from "./pengisian-kartu-rencana-studi/actions";
 
 export default function CardAction({
    currentTab,
@@ -75,9 +76,7 @@ export default function CardAction({
             </Button>
          ),
          "pengisian-kartu-rencana-studi": (
-            <Button onClick={() => setOpenForms(true)}>
-               <Plus /> Tambah
-            </Button>
+            <PengisianKrsActions id_riwayat_pendidikan={id_riwayat_pendidikan} onTambah={() => setOpenForms(true)} />
          ),
          "finalisasi-mk": (
             <Button onClick={() => setOpenForms(true)} className="bg-yellow-600 hover:bg-yellow-700">

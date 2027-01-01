@@ -1,46 +1,71 @@
-import { useGetQueryDetail } from "@/hooks/use-get-query-detail";
 import { endpoint, type DetailProps } from "../../utils";
 import type { Krs } from "@/lib/types/krs";
 import { Skeleton } from "boneyard-js/react";
+import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table";
+import { StatusKrsBadge } from "@/components/status-krs-badge";
 import { useDeleteMutation } from "@/hooks/use-delete-mutation";
-import { getNamaHari, joinNullable, refetchByMatcher } from "@/lib/utils";
+import { getNamaHari, joinNullable } from "@/lib/utils";
 import { defineColumns } from "@/lib/define-columns";
 import type { KrsDetail } from "@/lib/types/krs_detail";
 import DataTableAction from "@/components/data-table-action";
 import { isNonEmptyArray } from "@tanstack/react-form";
-import type { StatusKrs } from "@/lib/types/status_krs";
+import { isKrsBisaDiubah, segarkanKrs, useKrsTersimpan } from "./krs-tersimpan";
+
+const getKeterangan = (krs: Partial<Krs>): string => {
+   if (!krs.krs_detail?.length) return "Belum ada kelas yang dipilih pada periode aktif.";
+   if (krs.status === "PENGAJUAN")
+      return "KRS sedang menunggu persetujuan. Kembalikan lewat menu Persetujuan KRS bila kelasnya perlu diubah.";
+   if (krs.status === "DISETUJUI") return "KRS sudah disetujui. Buka kembali lewat menu Persetujuan KRS bila kelasnya perlu diubah.";
+
+   return "Periksa kelas di bawah, lalu ajukan KRS untuk disetujui.";
+};
 
 export default function Index({ content }: { content: DetailProps }) {
-   const { content: contentDetail, isLoading } = useGetQueryDetail<Krs>({
-      endpoint: `${endpoint}/pengisian-kartu-rencana-studi/krs-tersimpan`,
-      params: {
-         id_riwayat_pendidikan: String(content.riwayat_pendidikan.id),
-      },
-   });
+   const { krs, isLoading, error, refetch } = useKrsTersimpan(String(content.riwayat_pendidikan.id));
 
    const handleDelete = useDeleteMutation({
       url: `${endpoint}/pengisian-kartu-rencana-studi`,
       onSuccessCallback: (res) => {
          if (res.success) {
-            refetchByMatcher(`${endpoint}/pengisian-kartu-rencana-studi/krs-tersimpan`);
+            segarkanKrs();
          }
       },
    });
 
+   if (error) {
+      return (
+         <div className="mt-4 space-y-2">
+            <p className="text-muted-foreground text-sm">KRS gagal dimuat.</p>
+            <Button variant="outline" onClick={() => refetch()}>
+               Coba lagi
+            </Button>
+         </div>
+      );
+   }
+
+   const kelas = krs.krs_detail ?? [];
+
    return (
       <Skeleton loading={isLoading} className="mt-4" name="data_table">
+         <div className="mb-4 space-y-1">
+            <StatusKrsBadge status={krs.status} />
+            <p className="text-muted-foreground text-sm">{getKeterangan(krs)}</p>
+            {krs.status === "DRAFT" && krs.catatan && (
+               <p className="text-sm whitespace-pre-line wrap-anywhere">Catatan pengembalian: {krs.catatan}</p>
+            )}
+         </div>
          <DataTable
             usePagination={false}
-            total={contentDetail?.krs_detail?.length ?? 0}
-            data={contentDetail?.krs_detail ?? []}
-            columns={columns((id: string) => handleDelete.mutate(id), contentDetail?.status as StatusKrs)}
+            total={kelas.length}
+            data={kelas}
+            columns={columns((id: string) => handleDelete.mutate(id), isKrsBisaDiubah(krs))}
          />
       </Skeleton>
    );
 }
 
-const columns = (onDelete: (id: string) => void, status: StatusKrs) =>
+const columns = (onDelete: (id: string) => void, bisaDiubah: boolean) =>
    defineColumns<KrsDetail>()([
       {
          header: "aksi",
@@ -49,15 +74,7 @@ const columns = (onDelete: (id: string) => void, status: StatusKrs) =>
 
             const id = String(original.id);
 
-            return (
-               <DataTableAction
-                  id={id}
-                  useDetail={false}
-                  onDelete={onDelete}
-                  useEdit={false}
-                  useDelete={status !== "DISETUJUI" || original?.status !== "DISETUJUI"}
-               />
-            );
+            return <DataTableAction id={id} useDetail={false} onDelete={onDelete} useEdit={false} useDelete={bisaDiubah} />;
          },
          meta: {
             className: "text-center w-20",

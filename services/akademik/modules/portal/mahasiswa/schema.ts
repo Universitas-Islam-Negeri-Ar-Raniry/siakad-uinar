@@ -497,10 +497,7 @@ export const schemaBodyPengisianKRS = {
             additionalProperties: false,
             required: ["id_kelas_kuliah", "checked"],
             properties: {
-               id_kelas_kuliah: {
-                  type: "integer",
-                  minimum: 1,
-               },
+               id_kelas_kuliah: { type: "string", format: "uuid" },
                checked: {
                   type: "boolean",
                },

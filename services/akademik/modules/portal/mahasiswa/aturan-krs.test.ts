@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { alasanTidakBisaDiajukan, type RingkasanPengajuanKrs } from "./aturan-krs";
+import { alasanKelasTidakBisaDiubah, alasanTidakBisaDiajukan, type RingkasanPengajuanKrs } from "./aturan-krs";
 
 const krs: RingkasanPengajuanKrs = {
    status: "DRAFT",
@@ -22,5 +22,14 @@ describe("alasanTidakBisaDiajukan", () => {
       ["periode lama", { periode_aktif: false }, "periode"],
    ] as const)("ditolak: %s", (_, ubah, pesan) => {
       expect(alasanTidakBisaDiajukan({ ...krs, ...ubah })).toContain(pesan);
+   });
+});
+
+describe("alasanKelasTidakBisaDiubah", () => {
+   test("hanya draft pada periode aktif yang bisa diubah", () => {
+      expect(alasanKelasTidakBisaDiubah(krs)).toBeNull();
+      expect(alasanKelasTidakBisaDiubah({ ...krs, status: "PENGAJUAN" })).toContain("menunggu persetujuan");
+      expect(alasanKelasTidakBisaDiubah({ ...krs, status: "DISETUJUI" })).toContain("sudah disetujui");
+      expect(alasanKelasTidakBisaDiubah({ ...krs, periode_aktif: false })).toContain("periode aktif");
    });
 });
