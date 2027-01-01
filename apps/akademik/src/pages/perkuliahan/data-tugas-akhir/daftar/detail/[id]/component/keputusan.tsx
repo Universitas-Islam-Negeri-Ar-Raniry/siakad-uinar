@@ -43,6 +43,8 @@ export type TujuanKeputusan = {
    nama: string;
    url: string;
    payload?: Record<string, string>;
+   /** Kunci query yang dimuat ulang; daftar dan detail punya kunci berbeda. */
+   refetch: string[];
 };
 
 type TombolProps = {
@@ -71,18 +73,17 @@ export function TombolKeputusan({ nilai, catatan, onPilih }: Readonly<TombolProp
 
 type DialogProps = {
    tujuan: TujuanKeputusan;
-   refetch: string[];
    onClose: () => void;
 };
 
-type KesalahanServer = { message?: string; errors?: Record<string, string> };
+type KesalahanServer = { success?: boolean; message?: string; errors?: Record<string, string> };
 
 /** Dipasang di luar tabel: isi sel dibuat ulang setiap data dimuat, sehingga catatan yang sedang diketik akan hilang. */
-export function DialogKeputusan({ tujuan, refetch, onClose }: Readonly<DialogProps>) {
+export function DialogKeputusan({ tujuan, onClose }: Readonly<DialogProps>) {
    const { mutate, isPending } = usePutMutation<Record<string, string>>(tujuan.url);
 
    const selesai = () => {
-      refetch.forEach((item) => void queryClient.invalidateQueries({ queryKey: [item] }));
+      tujuan.refetch.forEach((item) => void queryClient.invalidateQueries({ queryKey: [item] }));
       onClose();
    };
 
@@ -97,16 +98,18 @@ export function DialogKeputusan({ tujuan, refetch, onClose }: Readonly<DialogPro
                   selesai();
                },
                onError: (error) => {
-                  const { message, errors } = error as KesalahanServer;
+                  const { success, message, errors } = error as KesalahanServer;
 
                   if (errors) {
                      applyServerErrors(form, errors);
                      return;
                   }
 
-                  // Data di layar sudah usang atau gagal disimpan, jadi dimuat ulang sebelum diputuskan lagi.
-                  gooeyToast.error(message || "Gagal menyimpan hasil pemeriksaan.");
-                  selesai();
+                  // Ditolak server berarti data di layar sudah usang. Gangguan lain tidak menutup dialog agar catatan bisa dikirim ulang.
+                  const usang = success === false;
+
+                  gooeyToast.error((usang && message) || "Gagal menyimpan hasil pemeriksaan. Coba lagi.");
+                  if (usang) selesai();
                },
             },
          );
