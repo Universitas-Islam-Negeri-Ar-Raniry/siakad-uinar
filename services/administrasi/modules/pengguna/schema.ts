@@ -17,6 +17,10 @@ export const payloadPengguna = {
             additionalProperties: false,
          },
       },
+      pengguna_program_studi: {
+         type: "array",
+         items: { type: "string", format: "uuid" },
+      },
    },
    anyOf: [
       {

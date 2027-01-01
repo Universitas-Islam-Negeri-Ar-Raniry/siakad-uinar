@@ -23,6 +23,12 @@ const ModuleForms = lazy(() =>
    })),
 );
 
+const ProgramStudiForms = lazy(() =>
+   import("../program-studi-forms").then((module) => ({
+      default: module.ProgramStudiForms,
+   })),
+);
+
 export default function Index() {
    const { username } = useParams();
    const loadedUsername = useRef<string | undefined>(undefined);
@@ -43,7 +49,8 @@ export default function Index() {
       id: username,
       form,
       endpoint,
-      refetchQuery: [[endpoint]],
+      // Detail memakai kunci sendiri; tanpa ini, form yang dibuka lagi bisa berisi akses lama.
+      refetchQuery: [[endpoint], [`${endpoint}/${username}`]],
    });
 
    const handleSubmit = useCallback(async () => {
@@ -70,6 +77,7 @@ export default function Index() {
                title: item.title,
                description: item.description,
             })),
+            pengguna_program_studi: (content.pengguna_program_studi ?? []).map((item) => item.id_program_studi),
          },
          { keepDefaultValues: true },
       );
@@ -84,6 +92,9 @@ export default function Index() {
             </BoneSuspense>
             <BoneSuspense name="pengguna_forms__module_forms">
                <ModuleForms form={form} />
+            </BoneSuspense>
+            <BoneSuspense name="pengguna_forms_program_studi">
+               <ProgramStudiForms form={form} />
             </BoneSuspense>
          </CardForms>
       </Skeleton>

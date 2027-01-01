@@ -12,11 +12,13 @@ type AppDefaultValues = PenggunaFormValues & {
          checked: boolean;
       }
    >;
+   pengguna_program_studi: string[];
 };
 
 export const defaultValues = {
    ...penggunaFormDefaults,
    pengguna_module_akses: [],
+   pengguna_program_studi: [],
 } as AppDefaultValues;
 
 export const transformPayload = (payload: AppDefaultValues) => {

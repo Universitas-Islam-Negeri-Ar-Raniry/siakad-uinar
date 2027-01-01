@@ -45,7 +45,7 @@ export const ModuleForms = withForm({
 
                         return (
                            <FieldSet className={cn("mt-4", fieldError && "border border-destructive rounded-md p-2")}>
-                              <div className="grid grid-cols-3 gap-3">
+                              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                  {value.map((item, index) => {
                                     return (
                                        <FieldLabel key={item.id}>

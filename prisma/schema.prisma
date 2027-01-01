@@ -1495,12 +1495,13 @@ model pengembang_rps {
 }
 
 model pengguna {
-  username              String                  @id
-  role_akses            RoleAkses
-  create_at             DateTime?               @db.Timestamp(6)
-  update_at             DateTime?               @db.Timestamp(6)
-  user_modified         String?                 @db.VarChar
-  pengguna_module_akses pengguna_module_akses[]
+  username               String                   @id
+  role_akses             RoleAkses
+  create_at              DateTime?                @db.Timestamp(6)
+  update_at              DateTime?                @db.Timestamp(6)
+  user_modified          String?                  @db.VarChar
+  pengguna_module_akses  pengguna_module_akses[]
+  pengguna_program_studi pengguna_program_studi[]
 }
 
 model pengguna_module_akses {
@@ -1509,6 +1510,18 @@ model pengguna_module_akses {
   pengguna    pengguna @relation(fields: [username], references: [username], onUpdate: Restrict, map: "pengguna_module_akses_pengguna_fk")
 
   @@id([username, module_slug])
+}
+
+model pengguna_program_studi {
+  username         String
+  id_program_studi String        @db.Uuid
+  create_at        DateTime?     @db.Timestamp(6)
+  user_modified    String?       @db.VarChar
+  pengguna         pengguna      @relation(fields: [username], references: [username], onUpdate: Restrict, map: "pengguna_program_studi_pengguna_fk")
+  program_studi    program_studi @relation(fields: [id_program_studi], references: [id], onUpdate: Restrict, map: "pengguna_program_studi_program_studi_fk")
+
+  @@id([username, id_program_studi], map: "pengguna_program_studi_pk")
+  @@index([id_program_studi])
 }
 
 model penghasilan {
@@ -1794,6 +1807,7 @@ model program_studi {
   matakuliah_kurikulum                                         matakuliah_kurikulum[]
   pejabat_program_studi                                        pejabat_program_studi?
   pemetaan_cpmk                                                pemetaan_cpmk[]
+  pengguna_program_studi                                       pengguna_program_studi[]
   pengumuman                                                   pengumuman[]
   peserta_lulus_nasional                                       peserta_lulus_nasional[]
   pilihan_prodi_pendaftar                                      pilihan_prodi_pendaftar[]
