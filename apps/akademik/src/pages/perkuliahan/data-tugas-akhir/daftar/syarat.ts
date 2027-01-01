@@ -16,6 +16,14 @@ export const statusPeriksa = (nilai?: IyaTidak | null, catatan?: string | null):
    return catatan ? "TOLAK" : "MENUNGGU";
 };
 
+export type KeputusanDilihat = { nilai: IyaTidak | null; catatan: string | null };
+
+/** Dikirim bersama keputusan baru agar server menolak bila pemeriksa lain sudah mengubahnya. */
+export const keputusanDilihat = (nilai?: IyaTidak | null, catatan?: string | null): KeputusanDilihat => ({
+   nilai: nilai ?? null,
+   catatan: catatan ?? null,
+});
+
 /** Nama syarat unggahan yang belum valid dari tahap pertama sampai tahap dengan urutan tersebut. */
 export const syaratBelumValid = (tahap: Tahap[], lampiran: Lampiran[], sampaiUrutan: number): string[] => {
    const valid = new Set(lampiran.filter((item) => item.is_valid === "IYA").map((item) => item.id_syarat_tugas_akhir));

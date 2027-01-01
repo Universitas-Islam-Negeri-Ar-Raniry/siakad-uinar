@@ -4,6 +4,9 @@ export type Keputusan = "SETUJU" | "TOLAK" | "BATAL";
 
 export type HasilKeputusan = { nilai: IyaTidak; catatan: string | null };
 
+/** Keputusan yang tampil di layar pemeriksa. Bila di database sudah berbeda, keputusan baru tidak boleh menimpanya. */
+export type KeputusanDilihat = { nilai: IyaTidak | null; catatan: string | null };
+
 /**
  * TIDAK dengan catatan berarti ditolak, TIDAK tanpa catatan berarti menunggu diperiksa.
  * Karena itu penolakan wajib punya catatan; null bila catatannya kosong.

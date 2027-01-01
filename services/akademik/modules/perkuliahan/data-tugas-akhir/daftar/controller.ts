@@ -57,6 +57,7 @@ import {
    payloadNilaiAkhir,
    payloadSubmitPembimbing,
    payloadTugasAkhir,
+   payloadUbahBimbingan,
    queryBerkasSyaratUjian,
    queryOptionsFormsTahap,
 } from "./schema";
@@ -365,7 +366,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
                schema: {
                   tags: ["Perkuliahan"],
                   params: id_konsultasi_bimbingan_ta,
-                  body: payloadBimbingan,
+                  body: payloadUbahBimbingan,
                   response: {
                      200: responseSuccess,
                   },

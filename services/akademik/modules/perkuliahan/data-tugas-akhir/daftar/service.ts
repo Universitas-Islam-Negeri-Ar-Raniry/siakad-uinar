@@ -18,7 +18,6 @@ import {
    getDetailRepository,
    getOptionsFormsBimbinganRepository,
    getOptionsFormsRepository,
-   updateBimbinganRepository,
    updateRepository,
    uploadFileLampiranBimbinganRepository,
    getLampiranUploadSyaratTugasAkhirRepository,
@@ -47,13 +46,14 @@ import {
    updateKRSDetailMahasiswaRepository,
    getKRSNilaiAkhirFinalRepository,
 } from "./repository";
-import { bacaKeputusan, Keputusan } from "./aturan";
+import { bacaKeputusan, Keputusan, KeputusanDilihat } from "./aturan";
 import {
+   adaBimbinganRepository,
    getSyaratMilikTugasAkhirRepository,
    getSyaratTugasAkhirRepository,
-   putuskanBimbinganRepository,
    putuskanLampiranRepository,
    simpanLampiranRepository,
+   ubahBimbinganRepository,
 } from "./pemeriksaan";
 import { getAturanMilikTugasAkhirRepository, getTahapAturanRepository, PESAN_TAHAP_ATURAN_LAIN, tahapMilikAturanRepository } from "./tahap";
 import { GetAllFilter, GetOptionsFormsTahapFilter, PayloadNilaiAkhir } from "./schema";
@@ -112,11 +112,26 @@ const tolakTanpaCatatan = (reply: FastifyReply) =>
       errors: { catatan: "Catatan wajib diisi." },
    });
 
+const PESAN_KEPUTUSAN_LAIN = "Hasil pemeriksaan sudah diubah pemeriksa lain. Muat ulang halaman lalu periksa kembali.";
+
+/** Cache dihapus agar muat ulang menampilkan keputusan terbaru. */
+const tolakBimbinganUsang = async (prisma: PrismaClient, reply: FastifyReply, id: string) => {
+   const ada = await adaBimbinganRepository(prisma, id);
+
+   await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
+
+   return reply.code(ada ? 409 : 404).send({
+      success: false,
+      message: ada ? PESAN_KEPUTUSAN_LAIN : "Data konsultasi bimbingan tidak ditemukan.",
+   });
+};
+
 export const updateLampiranSyaratUjianService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const body = request.body as {
       id_tugas_akhir: string;
       id_syarat_tugas_akhir: string;
       file_name: string;
+      sebelumnya: KeputusanDilihat;
       keputusan: Keputusan;
       catatan?: string | null;
    };
@@ -124,19 +139,29 @@ export const updateLampiranSyaratUjianService = async (prisma: PrismaClient, req
 
    if (!hasil) return tolakTanpaCatatan(reply);
 
-   const jumlah = await putuskanLampiranRepository(prisma, body, hasil, body.keputusan === "BATAL", request.user?.preferred_username);
+   const jumlah = await putuskanLampiranRepository(
+      prisma,
+      body,
+      body.sebelumnya,
+      hasil,
+      body.keputusan === "BATAL",
+      request.user?.preferred_username,
+   );
 
    if (jumlah === 0) {
       const lampiran = await getLampiranSyaratUjianRepository(prisma, body.id_tugas_akhir, body.id_syarat_tugas_akhir);
+
+      const pesan =
+         lampiran?.file_name === body.file_name
+            ? PESAN_KEPUTUSAN_LAIN
+            : "Berkas baru saja diganti mahasiswa. Muat ulang lalu periksa kembali.";
 
       // Daftar yang tampil sudah usang; cache dihapus agar muat ulang menampilkan berkas terbaru.
       await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
 
       return reply.code(lampiran ? 409 : 404).send({
          success: false,
-         message: lampiran
-            ? "Berkas baru saja diganti mahasiswa. Muat ulang lalu periksa kembali."
-            : "Lampiran syarat ujian tidak ditemukan.",
+         message: lampiran ? pesan : "Lampiran syarat ujian tidak ditemukan.",
       });
    }
 
@@ -156,19 +181,18 @@ export const updateLampiranSyaratUjianService = async (prisma: PrismaClient, req
 
 export const putuskanBimbinganService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const params = request.params as { id_konsultasi_bimbingan_ta: string };
-   const body = request.body as { keputusan: Keputusan; catatan?: string | null };
+   const body = request.body as { keputusan: Keputusan; catatan?: string | null; sebelumnya: KeputusanDilihat };
    const hasil = bacaKeputusan(body.keputusan, body.catatan);
 
    if (!hasil) return tolakTanpaCatatan(reply);
 
-   const jumlah = await putuskanBimbinganRepository(prisma, params.id_konsultasi_bimbingan_ta, hasil, request.user?.preferred_username);
+   const jumlah = await ubahBimbinganRepository(prisma, params.id_konsultasi_bimbingan_ta, body.sebelumnya, {
+      disetujui: hasil.nilai,
+      catatan: hasil.catatan,
+      user_modified: request.user?.preferred_username,
+   });
 
-   if (jumlah === 0) {
-      return reply.code(404).send({
-         success: false,
-         message: "Data konsultasi bimbingan tidak ditemukan.",
-      });
-   }
+   if (jumlah === 0) return await tolakBimbinganUsang(prisma, reply, params.id_konsultasi_bimbingan_ta);
 
    await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
 
@@ -481,9 +505,9 @@ export const createBimbinganService = async (prisma: PrismaClient, request: Fast
 export const updateBimbinganService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const params = request.params as { id_konsultasi_bimbingan_ta: string };
    const username = request.user?.preferred_username;
-   const body = request.body as KonsultasiBimbinganTaPayload;
+   const body = request.body as KonsultasiBimbinganTaPayload & { sebelumnya: KeputusanDilihat };
 
-   const update = await updateBimbinganRepository(prisma, params.id_konsultasi_bimbingan_ta, {
+   const jumlah = await ubahBimbinganRepository(prisma, params.id_konsultasi_bimbingan_ta, body.sebelumnya, {
       id_tugas_akhir: body.id_tugas_akhir,
       id_dosen_pembimbing_ta: body.id_dosen_pembimbing_ta,
       topik: encode(sanitizeString(body.topik) ?? ""),
@@ -495,13 +519,16 @@ export const updateBimbinganService = async (prisma: PrismaClient, request: Fast
       link_pendukung: encode(sanitizeString(body.link_pendukung) ?? ""),
       user_modified: username,
    });
+
+   if (jumlah === 0) return await tolakBimbinganUsang(prisma, reply, params.id_konsultasi_bimbingan_ta);
+
    await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
 
    return reply.send({
       success: true,
       message: "Data berhasil ditambahkan.",
       data: {
-         id_konsultasi_bimbingan_ta: update?.id,
+         id_konsultasi_bimbingan_ta: params.id_konsultasi_bimbingan_ta,
       },
    });
 };

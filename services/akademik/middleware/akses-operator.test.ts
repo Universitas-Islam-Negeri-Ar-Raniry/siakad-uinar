@@ -306,6 +306,7 @@ test("daftar tugas akhir dan jumlahnya disaring dengan syarat yang sama", async 
 test("keputusan syarat ujian: prodi lain 404, catatan wajib saat menolak, berkas yang berubah 409", async () => {
    let berkas = "a.pdf";
    let ada = true;
+   const sebelumnya = { nilai: "TIDAK", catatan: null };
    const diubah: unknown[] = [];
    const minta = await siapkanTugasAkhir({
       tugas_akhir: { count: async ({ where }: { where: SyaratProdi }) => punyaProdiA(where) },
@@ -323,6 +324,7 @@ test("keputusan syarat ujian: prodi lain 404, catatan wajib saat menolak, berkas
          id_tugas_akhir: ID,
          id_syarat_tugas_akhir: ID_LAIN,
          file_name: "a.pdf",
+         sebelumnya,
          ...isi,
       });
 
@@ -351,20 +353,27 @@ test("keputusan bimbingan prodi lain dijawab 404 tanpa mengubah data", async () 
       },
    });
    const url = `/bimbingan/keputusan/${ID}`;
+   const sebelumnya = { nilai: "TIDAK", catatan: null };
 
-   expect((await minta("operatorB", url, "PUT", { keputusan: "SETUJU" })).statusCode).toBe(404);
+   expect((await minta("operatorB", url, "PUT", { keputusan: "SETUJU", sebelumnya })).statusCode).toBe(404);
    expect(diubah).toBe(0);
-   expect((await minta("operatorA", url, "PUT", { keputusan: "TOLAK" })).statusCode).toBe(400);
-   expect((await minta("operatorA", url, "PUT", { keputusan: "SETUJU" })).statusCode).toBe(200);
+   expect((await minta("operatorA", url, "PUT", { keputusan: "TOLAK", sebelumnya })).statusCode).toBe(400);
+   expect((await minta("operatorA", url, "PUT", { keputusan: "SETUJU", sebelumnya })).statusCode).toBe(200);
    expect(diubah).toBe(1);
 });
 
 test("menyunting bimbingan menjadi disetujui menghapus catatan penolakan", async () => {
    const data: Record<string, unknown>[] = [];
    const minta = await siapkanTugasAkhir({
-      konsultasi_bimbingan_ta: { update: async (opsi: { data: Record<string, unknown> }) => (data.push(opsi.data), { id: ID }) },
+      konsultasi_bimbingan_ta: { updateMany: async (opsi: { data: Record<string, unknown> }) => (data.push(opsi.data), { count: 1 }) },
    });
-   const isi = { id_tugas_akhir: ID, id_dosen_pembimbing_ta: ID, topik: "Bab 1", tanggal_bimbingan: "2026-12-01" };
+   const isi = {
+      id_tugas_akhir: ID,
+      id_dosen_pembimbing_ta: ID,
+      topik: "Bab 1",
+      tanggal_bimbingan: "2026-12-01",
+      sebelumnya: { nilai: "TIDAK", catatan: "buram" },
+   };
 
    await minta("admin", `/bimbingan/${ID}`, "PUT", { ...isi, disetujui: "IYA" });
    await minta("admin", `/bimbingan/${ID}`, "PUT", { ...isi, disetujui: "TIDAK" });
@@ -372,6 +381,62 @@ test("menyunting bimbingan menjadi disetujui menghapus catatan penolakan", async
    expect(data[0].catatan).toBeNull();
    expect(data[1].catatan).toBeUndefined();
 });
+
+/** Dua pemeriksa membuka halaman saat statusnya masih menunggu; yang kedua memutuskan setelah yang pertama. */
+for (const { nama, url, kolom, model, isi } of [
+   {
+      nama: "syarat ujian",
+      url: "/syarat-ujian/lampiran",
+      kolom: "is_valid",
+      model: "lampiran_syarat_ujian_ta",
+      isi: { id_tugas_akhir: ID, id_syarat_tugas_akhir: ID_LAIN, file_name: "a.pdf", keputusan: "TOLAK", catatan: "terlambat" },
+   },
+   {
+      nama: "bimbingan",
+      url: `/bimbingan/keputusan/${ID}`,
+      kolom: "disetujui",
+      model: "konsultasi_bimbingan_ta",
+      isi: { keputusan: "TOLAK", catatan: "terlambat" },
+   },
+   {
+      nama: "form ubah bimbingan",
+      url: `/bimbingan/${ID}`,
+      kolom: "disetujui",
+      model: "konsultasi_bimbingan_ta",
+      isi: { id_tugas_akhir: ID, id_dosen_pembimbing_ta: ID, topik: "Bab 1", tanggal_bimbingan: "2026-12-01", disetujui: "TIDAK" },
+   },
+]) {
+   test(`keputusan ${nama} dari halaman lama ditolak 409 tanpa menimpa keputusan lain`, async () => {
+      let baris: Record<string, unknown> | null = { [kolom]: "IYA", catatan: null, file_name: "a.pdf" };
+      const minta = await siapkanTugasAkhir({
+         [model]: {
+            updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+               const cocok = baris && [kolom, "catatan"].every((kunci) => !(kunci in where) || where[kunci] === baris?.[kunci]);
+               if (cocok) baris = { ...baris, ...data };
+               return { count: cocok ? 1 : 0 };
+            },
+            findFirst: async () => baris,
+            count: async () => (baris ? 1 : 0),
+         },
+      });
+      const putuskan = (sebelumnya?: object) => minta("admin", url, "PUT", { ...isi, sebelumnya });
+
+      const usang = await putuskan({ nilai: "TIDAK", catatan: null });
+      expect(usang.statusCode).toBe(409);
+      expect(usang.json().message).toContain("sudah diubah pemeriksa lain");
+      expect(baris).toMatchObject({ [kolom]: "IYA", catatan: null });
+
+      expect((await putuskan()).statusCode).toBe(400);
+      expect((await putuskan({ nilai: "IYA", catatan: null })).statusCode).toBe(200);
+      expect(baris).toMatchObject({ [kolom]: "TIDAK" });
+
+      baris = { [kolom]: null, catatan: null, file_name: "a.pdf" };
+      expect((await putuskan({ nilai: null, catatan: null })).statusCode).toBe(200);
+
+      baris = null;
+      expect((await putuskan({ nilai: "TIDAK", catatan: null })).statusCode).toBe(404);
+   });
+}
 
 const TAUTAN = "https://drive.google.com/file/d/berkas-contoh-1/view";
 

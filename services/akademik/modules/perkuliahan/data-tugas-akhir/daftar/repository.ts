@@ -245,16 +245,6 @@ export const createBimbinganRepository = async (prisma: PrismaClient, payload: K
    });
 };
 
-export const updateBimbinganRepository = async (prisma: PrismaClient, id: string, payload: KonsultasiBimbinganTaPayload) => {
-   return await prisma.konsultasi_bimbingan_ta.update({
-      where: { id },
-      data: { ...payload, update_at: DateHelper.now() },
-      select: {
-         id: true,
-      },
-   });
-};
-
 export const getAllPembimbingRepository = async (prisma: PrismaClient, id_tugas_akhir: string) => {
    return await prisma.dosen_pembimbing_ta.findMany({
       where: { id_tugas_akhir },

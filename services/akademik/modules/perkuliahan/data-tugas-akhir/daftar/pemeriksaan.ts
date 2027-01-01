@@ -1,20 +1,22 @@
 import type { PrismaClient } from "../../../../../../generated/prisma/client";
+import type { KonsultasiBimbinganTaPayload } from "../../../../../types/konsultasi_bimbingan_ta";
 import type { LampiranSyaratUjianTaPayload } from "../../../../../types/lampiran_syarat_ujian_ta";
 import { DateHelper } from "../../../../common/date";
-import type { HasilKeputusan } from "./aturan";
+import type { HasilKeputusan, KeputusanDilihat } from "./aturan";
 
 type KunciLampiran = { id_tugas_akhir: string; id_syarat_tugas_akhir: string; file_name: string };
 
-/** `file_name` ikut dicocokkan agar berkas yang baru diganti tidak disahkan tanpa dilihat. Mengembalikan jumlah baris yang berubah. */
+/** `file_name` dan `sebelumnya` ikut dicocokkan agar berkas baru dan keputusan pemeriksa lain tidak tertimpa. Mengembalikan jumlah baris yang berubah. */
 export const putuskanLampiranRepository = async (
    prisma: PrismaClient,
    { id_tugas_akhir, id_syarat_tugas_akhir, file_name }: KunciLampiran,
+   sebelumnya: KeputusanDilihat,
    { nilai, catatan }: HasilKeputusan,
    dibatalkan: boolean,
    user_modified?: string,
 ): Promise<number> => {
    const { count } = await prisma.lampiran_syarat_ujian_ta.updateMany({
-      where: { id_tugas_akhir, id_syarat_tugas_akhir, file_name },
+      where: { id_tugas_akhir, id_syarat_tugas_akhir, file_name, is_valid: sebelumnya.nilai, catatan: sebelumnya.catatan },
       data: {
          is_valid: nilai,
          catatan,
@@ -99,17 +101,20 @@ export const getSyaratTugasAkhirRepository = async (prisma: PrismaClient, id_tug
    return tugasAkhir?.aturan_tugas_akhir ?? null;
 };
 
-/** Mengembalikan jumlah baris yang berubah. */
-export const putuskanBimbinganRepository = async (
+/** Dipakai tombol keputusan dan form ubah. Mengembalikan jumlah baris yang berubah; 0 bila keputusannya sudah diubah pemeriksa lain. */
+export const ubahBimbinganRepository = async (
    prisma: PrismaClient,
    id: string,
-   { nilai, catatan }: HasilKeputusan,
-   user_modified?: string,
+   sebelumnya: KeputusanDilihat,
+   data: Partial<KonsultasiBimbinganTaPayload>,
 ): Promise<number> => {
    const { count } = await prisma.konsultasi_bimbingan_ta.updateMany({
-      where: { id },
-      data: { disetujui: nilai, catatan, user_modified, update_at: DateHelper.now() },
+      where: { id, disetujui: sebelumnya.nilai, catatan: sebelumnya.catatan },
+      data: { ...data, update_at: DateHelper.now() },
    });
 
    return count;
 };
+
+export const adaBimbinganRepository = async (prisma: PrismaClient, id: string): Promise<boolean> =>
+   (await prisma.konsultasi_bimbingan_ta.count({ where: { id } })) > 0;

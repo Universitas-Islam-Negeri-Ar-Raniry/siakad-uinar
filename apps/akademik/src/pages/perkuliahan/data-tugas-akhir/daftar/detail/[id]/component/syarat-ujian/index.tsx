@@ -16,6 +16,7 @@ import { gooeyToast } from "@/components/ui/goey-toaster";
 import SyaratUploadButton from "./syarat-upload-button";
 import { useIsOperator } from "@/lib/akses-operator";
 import { DialogKeputusan, TombolKeputusan, type TujuanKeputusan } from "../keputusan";
+import { keputusanDilihat } from "../../../../syarat";
 import StatusPeriksaBadge from "../status-periksa";
 import { formatTanggalID } from "@/lib/utils";
 import { Skeleton } from "boneyard-js/react";
@@ -47,6 +48,7 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
          keputusan,
          nama: syarat.referensi_tugas_akhir.nama,
          url: `${endpoint}/syarat-ujian/lampiran`,
+         sebelumnya: keputusanDilihat(lampiran.is_valid, lampiran.catatan),
          refetch: [`${endpoint}/syarat-ujian/lampiran`],
          payload: {
             id_tugas_akhir: String(contentDetail?.id),
