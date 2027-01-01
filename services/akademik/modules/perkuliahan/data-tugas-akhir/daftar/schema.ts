@@ -7,16 +7,19 @@ export interface GetAllFilter {
 }
 
 export interface GetOptionsFormsTahapFilter {
-   id_fakultas?: string;
-   id_program_studi: string;
+   /** Mahasiswa yang dipilih saat menambah. */
+   id_riwayat_pendidikan?: string;
+   /** Tugas akhir yang sedang diubah; didahulukan karena aturannya sudah melekat. */
+   id_tugas_akhir?: string;
 }
 
-export const id_fakultas = {
+export const queryOptionsFormsTahap = {
    type: "object",
-   required: ["id_fakultas"],
    properties: {
-      id_fakultas: { type: "string", format: "uuid" },
+      id_riwayat_pendidikan: { type: "string", format: "uuid" },
+      id_tugas_akhir: { type: "string", format: "uuid" },
    },
+   anyOf: [{ required: ["id_riwayat_pendidikan"] }, { required: ["id_tugas_akhir"] }],
 };
 
 export const id_program_studi = {

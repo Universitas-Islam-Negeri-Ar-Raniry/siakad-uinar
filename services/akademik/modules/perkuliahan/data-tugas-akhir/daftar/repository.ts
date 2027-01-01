@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from "../../../../../../generated/prisma/client";
-import { aturan_tugas_akhirSelect, ruang_kuliahWhereInput } from "../../../../../../generated/prisma/models";
+import { ruang_kuliahWhereInput } from "../../../../../../generated/prisma/models";
 import { DateHelper } from "../../../../common/date";
 import { saringProdi } from "../../../../middleware/akses-operator";
 import { drive, extractGoogleDriveFileId } from "../../../../lib/google-drive";
@@ -8,7 +8,7 @@ import { KonsultasiBimbinganTaPayload } from "../../../../../types/konsultasi_bi
 import { LampiranKonsultasiTaPayload } from "../../../../../types/lampiran_konsultasi_ta";
 import { TugasAkhirPayload } from "../../../../../types/tugas_akhir";
 import { IyaTidak } from "../../../../../types/iya_tidak";
-import { GetAllFilter, GetOptionsFormsTahapFilter } from "./schema";
+import { GetAllFilter } from "./schema";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { JadwalUjianTaPayload } from "../../../../../types/jadwal_ujian_ta";
@@ -119,75 +119,6 @@ export const getOptionsFormsRepository = async (prisma: PrismaClient) => {
    );
 
    return Object.fromEntries(entries);
-};
-
-export const getOptionsFormsTahapRepository = async (prisma: PrismaClient, filter: GetOptionsFormsTahapFilter) => {
-   const select = {
-      id: true,
-      id_periode: true,
-      tahap_aturan_tugas_akhir: {
-         orderBy: {
-            urutan: "asc",
-         },
-         select: {
-            id: true,
-            urutan: true,
-            tahap_tugas_akhir: {
-               select: {
-                  id: true,
-                  nama: true,
-               },
-            },
-         },
-      },
-   } satisfies aturan_tugas_akhirSelect;
-
-   // 1. Cari aturan PROGRAM_STUDI
-   let aturan = await prisma.aturan_tugas_akhir.findFirst({
-      where: {
-         level: "PROGRAM_STUDI",
-         id_program_studi: filter.id_program_studi,
-      },
-      orderBy: {
-         id_periode: "desc",
-      },
-      select,
-   });
-
-   // 2. Jika tidak ada, cari aturan FAKULTAS
-   if (!aturan) {
-      aturan = await prisma.aturan_tugas_akhir.findFirst({
-         where: {
-            level: "FAKULTAS",
-            id_fakultas: filter.id_fakultas,
-         },
-         orderBy: {
-            id_periode: "desc",
-         },
-         select,
-      });
-   }
-
-   // 3. Jika tidak ada, cari aturan UNIVERSITAS
-   if (!aturan) {
-      aturan = await prisma.aturan_tugas_akhir.findFirst({
-         where: {
-            level: "UNIVERSITAS",
-         },
-         orderBy: {
-            id_periode: "desc",
-         },
-         select,
-      });
-   }
-
-   return (
-      aturan?.tahap_aturan_tugas_akhir.map((item) => ({
-         urutan: item.urutan,
-         id: item.id,
-         nama: item.tahap_tugas_akhir.nama,
-      })) ?? []
-   );
 };
 
 export const createRepository = async (prisma: PrismaClient, payload: TugasAkhirPayload) => {
@@ -1001,13 +932,15 @@ export const getAturanTugasAkhirRepository = async (prisma: PrismaClient, id: st
       },
    });
 
+   const id_jenis_aktivitas_mahasiswa = riwayatPendidikan?.program_studi?.informasi_akademik_program_studi?.id_jenis_aktivitas_mahasiswa;
+
+   if (!id_jenis_aktivitas_mahasiswa) return null;
+
    const [aturanProdi, aturanFakultas, aturanUniversitas] = await Promise.all([
       prisma.aturan_tugas_akhir.findFirst({
          orderBy: { id_periode: "desc" },
          where: {
-            id_jenis_aktivitas_mahasiswa: Number(
-               riwayatPendidikan?.program_studi?.informasi_akademik_program_studi?.id_jenis_aktivitas_mahasiswa,
-            ),
+            id_jenis_aktivitas_mahasiswa,
             id_program_studi: riwayatPendidikan?.id_prodi,
          },
          select: {
@@ -1017,9 +950,7 @@ export const getAturanTugasAkhirRepository = async (prisma: PrismaClient, id: st
       prisma.aturan_tugas_akhir.findFirst({
          orderBy: { id_periode: "desc" },
          where: {
-            id_jenis_aktivitas_mahasiswa: Number(
-               riwayatPendidikan?.program_studi?.informasi_akademik_program_studi?.id_jenis_aktivitas_mahasiswa,
-            ),
+            id_jenis_aktivitas_mahasiswa,
             id_fakultas: riwayatPendidikan?.program_studi?.id_fakultas,
          },
          select: {
@@ -1029,9 +960,7 @@ export const getAturanTugasAkhirRepository = async (prisma: PrismaClient, id: st
       prisma.aturan_tugas_akhir.findFirst({
          orderBy: { id_periode: "desc" },
          where: {
-            id_jenis_aktivitas_mahasiswa: Number(
-               riwayatPendidikan?.program_studi?.informasi_akademik_program_studi?.id_jenis_aktivitas_mahasiswa,
-            ),
+            id_jenis_aktivitas_mahasiswa,
             level: "UNIVERSITAS",
          },
          select: {

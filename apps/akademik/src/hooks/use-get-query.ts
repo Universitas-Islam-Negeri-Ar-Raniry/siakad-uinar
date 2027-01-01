@@ -26,7 +26,7 @@ export function useGetQuery<T = Record<string, unknown>>(input: string | UseGetQ
       setPage(0);
    }
 
-   const { data, isLoading } = useApiQuery<{ success: boolean; message?: string; data: T[]; total: number }>({
+   const { data, isLoading, isSuccess } = useApiQuery<{ success: boolean; message?: string; data: T[]; total: number }>({
       url: endpoint,
       params: usePagination ? { ...params, limit: String(pageSize), page: String(page) } : (params ?? {}),
       options: { enabled },
@@ -39,5 +39,5 @@ export function useGetQuery<T = Record<string, unknown>>(input: string | UseGetQ
    const results = Array.isArray(data?.data) ? data.data : ([] as T[]);
    const total = data?.total || 0;
 
-   return { results, total, isLoading, page, setPage, pageSize, setPageSize };
+   return { results, total, isLoading, isSuccess, page, setPage, pageSize, setPageSize };
 }
