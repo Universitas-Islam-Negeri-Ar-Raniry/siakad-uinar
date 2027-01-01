@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import Fastify, { type FastifyPluginAsync } from "fastify";
+import { Readable } from "node:stream";
 import { keycloakAuthPlugin, type KeycloakUser } from "../../../prisma/keycloak-auth";
 import { redis } from "../helpers/redis/redis";
 import { perkuliahanAdministrasiPersetujuanKrsController } from "../modules/perkuliahan/administrasi/persetujuan-krs/controller";
@@ -146,9 +147,11 @@ test("hanya rute yang disepakati yang terbuka untuk operator", async () => {
          `GET ${TA}/pembimbing`,
          `GET ${TA}/bimbingan`,
          `GET ${TA}/bimbingan/:id_konsultasi_bimbingan_ta`,
+         `GET ${TA}/bimbingan/berkas/:id_konsultasi_bimbingan_ta`,
          `PUT ${TA}/bimbingan/keputusan/:id_konsultasi_bimbingan_ta`,
          `GET ${TA}/syarat-ujian/syarat-tugas-akhir`,
          `GET ${TA}/syarat-ujian/lampiran`,
+         `GET ${TA}/syarat-ujian/berkas`,
          `PUT ${TA}/syarat-ujian/lampiran`,
       ].sort(),
    );
@@ -368,4 +371,77 @@ test("menyunting bimbingan menjadi disetujui menghapus catatan penolakan", async
 
    expect(data[0].catatan).toBeNull();
    expect(data[1].catatan).toBeUndefined();
+});
+
+const TAUTAN = "https://drive.google.com/file/d/berkas-contoh-1/view";
+
+for (const { nama, url, model } of [
+   {
+      nama: "syarat ujian",
+      url: `/syarat-ujian/berkas?id_tugas_akhir=${ID}&id_syarat_tugas_akhir=${ID_LAIN}`,
+      model: (lampiran: object | null) => ({
+         tugas_akhir: { count: async ({ where }: { where: SyaratProdi }) => punyaProdiA(where) },
+         lampiran_syarat_ujian_ta: {
+            findFirst: async ({ where }: { where: object }) =>
+               Bun.deepEquals(where, { id_tugas_akhir: ID, id_syarat_tugas_akhir: ID_LAIN }) ? lampiran : null,
+         },
+      }),
+   },
+   {
+      nama: "lampiran bimbingan",
+      url: `/bimbingan/berkas/${ID}`,
+      model: (lampiran: object | null) => ({
+         konsultasi_bimbingan_ta: {
+            count: async ({ where }: { where: { tugas_akhir: SyaratProdi } }) => punyaProdiA(where.tugas_akhir),
+         },
+         lampiran_konsultasi_ta: {
+            findUnique: async ({ where }: { where: object }) =>
+               Bun.deepEquals(where, { id_konsultasi_bimbingan_ta: ID }) ? lampiran : null,
+         },
+      }),
+   },
+]) {
+   test(`berkas ${nama} dibuka lewat server hanya untuk prodi sendiri`, async () => {
+      const penyimpanan = await muatTanpaDrive(() => import("../lib/google-drive"));
+      const dibaca: unknown[] = [];
+      let adaDiDrive = true;
+      mata.push(
+         spyOn(penyimpanan.drive.files, "get").mockImplementation((async ({ fileId }: { fileId: string }) => {
+            dibaca.push(fileId);
+            if (!adaDiDrive) throw Object.assign(new Error("hilang"), { response: { status: 404 } });
+            return { data: Readable.from(Buffer.from("isi berkas")) };
+         }) as never),
+      );
+      const minta = await siapkanTugasAkhir(model({ file_name: "ktp.PDF", view_link: null, download_link: TAUTAN }));
+
+      expect((await minta("operatorB", url)).statusCode).toBe(404);
+      expect(dibaca).toEqual([]);
+
+      const hasil = await minta("operatorA", url);
+      expect(hasil.statusCode).toBe(200);
+      expect(hasil.body).toBe("isi berkas");
+      expect(hasil.headers).toMatchObject({
+         "content-type": "application/pdf",
+         "cache-control": "private, no-store",
+         "x-content-type-options": "nosniff",
+      });
+      expect(dibaca).toEqual(["berkas-contoh-1"]);
+
+      adaDiDrive = false;
+      const hilang = await minta("admin", url);
+      expect([hilang.statusCode, hilang.json().message]).toEqual([404, "Berkas tidak ditemukan."]);
+
+      const tanpaLampiran = await siapkanTugasAkhir(model(null));
+      expect((await tanpaLampiran("admin", url)).json().message).toBe("Berkas tidak ditemukan.");
+   });
+}
+
+test("berkas dengan jenis tak dikenal diunduh, bukan dijalankan browser", async () => {
+   const penyimpanan = await muatTanpaDrive(() => import("../lib/google-drive"));
+   mata.push(spyOn(penyimpanan.drive.files, "get").mockImplementation((async () => ({ data: Readable.from("<script>") })) as never));
+   const minta = await siapkanTugasAkhir({
+      lampiran_konsultasi_ta: { findUnique: async () => ({ file_name: "a.html", view_link: TAUTAN, download_link: null }) },
+   });
+
+   expect((await minta("admin", `/bimbingan/berkas/${ID}`)).headers["content-type"]).toBe("application/octet-stream");
 });

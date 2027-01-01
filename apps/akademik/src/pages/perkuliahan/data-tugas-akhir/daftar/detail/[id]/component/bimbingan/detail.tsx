@@ -1,3 +1,4 @@
+import { BukaBerkasButton } from "@/components/buka-berkas-button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
 import { useGetQueryDetail } from "@/hooks/use-get-query-detail";
 import { endpoint } from "../../../../utils";
@@ -5,7 +6,6 @@ import type { KonsultasiBimbinganTa } from "@/lib/types/konsultasi_bimbingan_ta"
 import { DetailItem, DetailList } from "@/lib/detail";
 import { formatTanggalID, joinNullable } from "@/lib/utils";
 import StatusPeriksaBadge from "../status-periksa";
-import { Link } from "react-router-dom";
 import { Skeleton } from "boneyard-js/react";
 import { Separator } from "@/components/ui/separator";
 
@@ -59,9 +59,14 @@ export default function DetailBimbingan({ detailID }: { detailID: string }) {
                      <DetailItem
                         label="Lampiran"
                         value={
-                           <Link target="_blank" to={String(contentDetail?.lampiran_konsultasi_ta?.view_link)} className="hover:underline">
-                              {contentDetail?.lampiran_konsultasi_ta?.file_name}
-                           </Link>
+                           contentDetail?.lampiran_konsultasi_ta?.view_link && (
+                              <BukaBerkasButton
+                                 className="h-auto justify-start p-0 text-left break-all whitespace-normal"
+                                 url={`${endpoint}/bimbingan/berkas/${detailID}`}
+                              >
+                                 {contentDetail.lampiran_konsultasi_ta.file_name ?? "Lihat berkas"}
+                              </BukaBerkasButton>
+                           )
                         }
                      />
                   </DetailList>

@@ -438,6 +438,17 @@ export const getLampiranSyaratUjianRepository = async (prisma: PrismaClient, id_
    });
 };
 
+export const getLampiranBimbinganRepository = async (prisma: PrismaClient, id_konsultasi_bimbingan_ta: string) => {
+   return await prisma.lampiran_konsultasi_ta.findUnique({
+      where: { id_konsultasi_bimbingan_ta },
+      select: {
+         file_name: true,
+         view_link: true,
+         download_link: true,
+      },
+   });
+};
+
 export const deleteRepository = async (prisma: PrismaClient, id: string) => {
    return await prisma.tugas_akhir.delete({
       where: { id },

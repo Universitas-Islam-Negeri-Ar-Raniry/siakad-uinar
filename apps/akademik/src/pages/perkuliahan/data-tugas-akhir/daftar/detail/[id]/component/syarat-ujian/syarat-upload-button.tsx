@@ -1,17 +1,20 @@
+import { BukaBerkasButton } from "@/components/buka-berkas-button";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import type { LampiranSyaratUjianTa } from "@/lib/types/lampiran_syarat_ujian_ta";
 import { Loader2, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
-import { Link } from "react-router-dom";
+import { endpoint } from "../../../../utils";
 
 export default function SyaratUploadButton({
+   idTugasAkhir,
    idSyaratTugasAkhir,
    data,
    uploading,
    disabled,
    onUpload,
 }: {
+   idTugasAkhir: string;
    idSyaratTugasAkhir: string;
    data?: LampiranSyaratUjianTa;
    uploading: boolean;
@@ -44,11 +47,15 @@ export default function SyaratUploadButton({
             </>
          )}
          {data?.view_link && (
-            <Button asChild variant="link" className="h-6">
-               <Link target="_blank" rel="noopener noreferrer" to={data.view_link}>
-                  Lihat berkas
-               </Link>
-            </Button>
+            <BukaBerkasButton
+               className="h-6"
+               url={`${endpoint}/syarat-ujian/berkas?${new URLSearchParams({
+                  id_tugas_akhir: idTugasAkhir,
+                  id_syarat_tugas_akhir: idSyaratTugasAkhir,
+               })}`}
+            >
+               Lihat berkas
+            </BukaBerkasButton>
          )}
       </ButtonGroup>
    );

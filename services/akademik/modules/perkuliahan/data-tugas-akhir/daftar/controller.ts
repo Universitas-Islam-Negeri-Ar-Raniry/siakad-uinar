@@ -1,6 +1,8 @@
 import { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
 import { paginationQuerySchema, responseDataTable, responseLists, responseSubmitSuccess, responseSuccess } from "../../../../common/schema";
 import {
+   bukaBerkasBimbinganService,
+   bukaBerkasSyaratUjianService,
    createBimbinganService,
    createPembimbingService,
    createService,
@@ -55,6 +57,7 @@ import {
    payloadNilaiAkhir,
    payloadSubmitPembimbing,
    payloadTugasAkhir,
+   queryBerkasSyaratUjian,
    queryOptionsFormsTahap,
 } from "./schema";
 import { milikProdi } from "../../../../middleware/akses-operator";
@@ -299,6 +302,18 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
             async (request: FastifyRequest, reply: FastifyReply) => await uploadFileLampiranBimbinganService(prisma, request, reply),
          );
 
+         fastify.get(
+            "/berkas/:id_konsultasi_bimbingan_ta",
+            {
+               config: milikProdi("konsultasi_bimbingan_ta", "params"),
+               schema: {
+                  tags: ["Perkuliahan"],
+                  params: id_konsultasi_bimbingan_ta,
+               },
+            },
+            async (request: FastifyRequest, reply: FastifyReply) => await bukaBerkasBimbinganService(prisma, request, reply),
+         );
+
          fastify.put(
             "/keputusan/:id_konsultasi_bimbingan_ta",
             {
@@ -404,6 +419,18 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
                },
             },
             async (request: FastifyRequest, reply: FastifyReply) => await uploadFileLampiranSyaratUjianService(prisma, request, reply),
+         );
+
+         fastify.get(
+            "/berkas",
+            {
+               config: milikProdi("tugas_akhir", "query"),
+               schema: {
+                  tags: ["Perkuliahan"],
+                  querystring: queryBerkasSyaratUjian,
+               },
+            },
+            async (request: FastifyRequest, reply: FastifyReply) => await bukaBerkasSyaratUjianService(prisma, request, reply),
          );
 
          fastify.put(
