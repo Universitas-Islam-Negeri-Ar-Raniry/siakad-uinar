@@ -107,7 +107,7 @@ export default function Index() {
             setOpenForms(false);
             setIDEdit("");
 
-            if (currentTab === "pengisian-kartu-rencana-studi") {
+            if (currentTab === "pengisian-kartu-rencana-studi" || currentTab === "sunting-krs") {
                segarkanKrs();
             }
          }

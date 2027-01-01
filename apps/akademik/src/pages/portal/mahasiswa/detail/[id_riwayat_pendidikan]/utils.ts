@@ -161,6 +161,8 @@ export const transformPayload = (currentTab: TabMenuValue, payload: AppDefaultVa
          return transformStatusSemester({ ...payload });
       case "pengisian-kartu-rencana-studi":
          return { id_riwayat_pendidikan: String(payload.id_riwayat_pendidikan), krs_detail: payload.krs_detail ?? [] };
+      case "sunting-krs":
+         return { sunting_krs: payload.sunting_krs };
       case "finalisasi-mk":
          return { finalisasi_mk: payload.finalisasi_mk ?? [] };
       default:

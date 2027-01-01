@@ -1362,6 +1362,39 @@ export const getKRSDetailUntukDihapusRepository = async (prisma: PrismaClient, i
    });
 };
 
+export class KapasitasKelasTerpenuhiError extends Error {}
+
+/**
+ * Mengisi satu kursi di setiap kelas; gagal bila ada kelas yang penuh. Panggil di dalam transaksi sebelum mengubah KRS.
+ * Dikunci dengan urutan ID yang sama seperti pengisian KRS di service mahasiswa agar tidak terjadi deadlock.
+ */
+export const isiKursiKelasRepository = async (tx: Prisma.TransactionClient, id_kelas_kuliah: string[]) => {
+   for (const id of [...id_kelas_kuliah].sort()) {
+      // Raw SQL: `terisi` bisa NULL, sedangkan increment Prisma membiarkan NULL tetap NULL. Satu UPDATE membuat
+      // pengecekan kapasitas dan penambahannya atomik. ID dikirim sebagai parameter.
+      const updated = await tx.$executeRaw`
+         UPDATE "kelas_kuliah"
+         SET "terisi" = COALESCE("terisi", 0) + 1
+         WHERE "id" = ${id}::uuid
+           AND COALESCE("terisi", 0) < "kapasitas"
+      `;
+
+      if (updated !== 1) {
+         throw new KapasitasKelasTerpenuhiError();
+      }
+   }
+};
+
+/** Mengembalikan satu kursi ke kelas. Panggil di dalam transaksi sebelum mengubah KRS. */
+const kembalikanKursiKelasRepository = async (tx: Prisma.TransactionClient, id_kelas_kuliah: string) => {
+   // Raw SQL: decrement Prisma tidak bisa menahan nilai di batas 0 (GREATEST) maupun memperlakukan NULL sebagai 0.
+   await tx.$executeRaw`
+      UPDATE "kelas_kuliah"
+      SET "terisi" = GREATEST(COALESCE("terisi", 0) - 1, 0)
+      WHERE "id" = ${id_kelas_kuliah}::uuid
+   `;
+};
+
 /** Status KRS berubah (misalnya diajukan mahasiswa) setelah diperiksa, sehingga kelasnya tidak boleh lagi diubah. */
 export class KRSTidakDapatDiubahError extends Error {}
 
@@ -1372,12 +1405,7 @@ export const deleteKRSDetailRepository = async (
 ) => {
    await prisma.$transaction(async (tx) => {
       // Kelas dikunci lebih dulu, lalu KRS: urutan yang sama seperti saat menambah kelas agar tidak deadlock.
-      // Raw SQL: decrement Prisma tidak bisa menahan nilai di batas 0 (GREATEST) maupun memperlakukan NULL sebagai 0.
-      await tx.$executeRaw`
-         UPDATE "kelas_kuliah"
-         SET "terisi" = GREATEST(COALESCE("terisi", 0) - 1, 0)
-         WHERE "id" = ${payload.id_kelas_kuliah}::uuid
-      `;
+      await kembalikanKursiKelasRepository(tx, payload.id_kelas_kuliah);
 
       const krs = await tx.krs.updateMany({
          where: { id: payload.id_krs, status: "DRAFT" },
@@ -2715,26 +2743,21 @@ export const upsertKRSRepository = async (prisma: PrismaClient, payload: KrsPayl
    });
 };
 
-export const upsertKRSDetailSuntingKRSRepository = async (prisma: PrismaClient, payload: KrsDetailPayload[]) => {
-   return await Promise.all(
-      payload.map((item) =>
-         prisma.krs_detail.upsert({
-            where: {
-               id_krs_id_kelas_kuliah: {
-                  id_krs: item.id_krs,
-                  id_kelas_kuliah: item.id_kelas_kuliah,
-               },
-            },
-            create: { ...item, nilai_detail: item.nilai_detail as Prisma.InputJsonValue, create_at: DateHelper.now() },
-            update: { ...item, nilai_detail: item.nilai_detail as Prisma.InputJsonValue, update_at: DateHelper.now() },
-         }),
-      ),
-   );
+export const createKRSDetailSuntingKRSRepository = async (prisma: PrismaClient, payload: KrsDetailPayload[]) => {
+   return await prisma.krs_detail.createMany({
+      data: payload.map((item) => ({
+         ...item,
+         nilai_detail: item.nilai_detail as Prisma.InputJsonValue,
+         create_at: DateHelper.now(),
+      })),
+   });
 };
 
-export const deleteSuntigKRSRepository = async (prisma: PrismaClient, id: string) => {
-   return await prisma.krs_detail.delete({
-      where: { id },
+/** Menghapus kelas dari KRS dan mengembalikan satu kursi ke kelasnya. */
+export const deleteSuntigKRSRepository = async (prisma: PrismaClient, payload: { id_krs_detail: string; id_kelas_kuliah: string }) => {
+   await prisma.$transaction(async (tx) => {
+      await kembalikanKursiKelasRepository(tx, payload.id_kelas_kuliah);
+      await tx.krs_detail.delete({ where: { id: payload.id_krs_detail } });
    });
 };
 
