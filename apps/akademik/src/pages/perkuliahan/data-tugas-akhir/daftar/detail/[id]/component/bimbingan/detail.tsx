@@ -4,7 +4,7 @@ import { endpoint } from "../../../../utils";
 import type { KonsultasiBimbinganTa } from "@/lib/types/konsultasi_bimbingan_ta";
 import { DetailItem, DetailList } from "@/lib/detail";
 import { formatTanggalID, joinNullable } from "@/lib/utils";
-import { StatusIyaTidakBadge } from "@/components/status-iya-tidak-badge";
+import StatusPeriksaBadge from "../status-periksa";
 import { Link } from "react-router-dom";
 import { Skeleton } from "boneyard-js/react";
 import { Separator } from "@/components/ui/separator";
@@ -30,7 +30,17 @@ export default function DetailBimbingan({ detailID }: { detailID: string }) {
                   </DetailList>
                   <DetailList col="6">
                      <DetailItem label="Topik Bimbingan" value={contentDetail?.topik} />
-                     <DetailItem label="Disetujui" value={<StatusIyaTidakBadge status={contentDetail?.disetujui} />} />
+                     <DetailItem
+                        label="Status"
+                        value={
+                           <StatusPeriksaBadge
+                              nilai={contentDetail?.disetujui}
+                              catatan={contentDetail?.catatan}
+                              labelSetuju="Disetujui"
+                              labelTolak="Ditolak"
+                           />
+                        }
+                     />
                   </DetailList>
                </div>
                <div className="row -mt-2">

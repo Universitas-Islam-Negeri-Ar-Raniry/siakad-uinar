@@ -61,20 +61,20 @@ const siapkan = async (controller: FastifyPluginAsync, prefix: string, model: ob
       app.inject({ method, url: prefix + url, payload, headers: { authorization: pengguna } });
 };
 
-/** Modul Google Drive menolak dimuat tanpa konfigurasi, sedangkan tes ini hanya membaca daftar rute (CI tidak punya kuncinya). */
-const muatRoutes = async () => {
+/** Modul Google Drive menolak dimuat tanpa konfigurasi, sedangkan tes ini tidak memakainya (CI tidak punya kuncinya). */
+const muatTanpaDrive = async <T>(muat: () => Promise<T>): Promise<T> => {
    const kosong = ["GOOGLE_DRIVE_KEY_FILE", "GOOGLE_DRIVE_FOLDER_ID"].filter((nama) => !process.env[nama]);
 
    for (const nama of kosong) process.env[nama] = "tes";
    try {
-      return (await import("../routes")).routes;
+      return await muat();
    } finally {
       for (const nama of kosong) delete process.env[nama];
    }
 };
 
 const kumpulkanRute = async () => {
-   const routes = await muatRoutes();
+   const { routes } = await muatTanpaDrive(() => import("../routes"));
    const app = Fastify();
    const terbuka: string[] = [];
    const tertutup: string[] = [];
@@ -102,6 +102,7 @@ test("hanya rute yang disepakati yang terbuka untuk operator", async () => {
    const KRS = "/perkuliahan/administrasi/persetujuan-krs";
    const MHS = "/portal/mahasiswa";
    const PROPOSAL = "/perkuliahan/proposal-tugas-akhir/daftar";
+   const TA = "/perkuliahan/data-tugas-akhir/daftar";
 
    expect(terbuka.sort()).toEqual(
       [
@@ -140,6 +141,15 @@ test("hanya rute yang disepakati yang terbuka untuk operator", async () => {
          `POST ${PROPOSAL}/bimbingan-proposal`,
          `PUT ${PROPOSAL}/:id_proposal_tugas_akhir`,
          `PUT ${PROPOSAL}/status/:id_proposal_tugas_akhir`,
+         `GET ${TA}`,
+         `GET ${TA}/:id_tugas_akhir`,
+         `GET ${TA}/pembimbing`,
+         `GET ${TA}/bimbingan`,
+         `GET ${TA}/bimbingan/:id_konsultasi_bimbingan_ta`,
+         `PUT ${TA}/bimbingan/keputusan/:id_konsultasi_bimbingan_ta`,
+         `GET ${TA}/syarat-ujian/syarat-tugas-akhir`,
+         `GET ${TA}/syarat-ujian/lampiran`,
+         `PUT ${TA}/syarat-ujian/lampiran`,
       ].sort(),
    );
    expect(tertutup.length).toBeGreaterThan(100);
@@ -265,4 +275,97 @@ test("pencarian mahasiswa untuk proposal memakai parameter search dan disaring p
    expect((await minta("operatorA", "/cari-mahasiswa?search=budi")).statusCode).toBe(200);
    expect(where[0]).toMatchObject({ id_prodi: { in: [PRODI_A] } });
    expect(JSON.stringify(where[0])).toContain("budi");
+});
+
+const siapkanTugasAkhir = async (model: object) => {
+   const { perkuliahanDataTugasAkhirDaftarController } = await muatTanpaDrive(
+      () => import("../modules/perkuliahan/data-tugas-akhir/daftar/controller"),
+   );
+   return await siapkan(perkuliahanDataTugasAkhirDaftarController, "/ta", model);
+};
+
+type SyaratProdi = { riwayat_pendidikan: { id_prodi: { in: string[] } } };
+const punyaProdiA = (syarat: SyaratProdi) => (syarat.riwayat_pendidikan.id_prodi.in.includes(PRODI_A) ? 1 : 0);
+
+test("daftar tugas akhir dan jumlahnya disaring dengan syarat yang sama", async () => {
+   const where: unknown[] = [];
+   const minta = await siapkanTugasAkhir({
+      tugas_akhir: {
+         findMany: async (opsi: { where: unknown }) => (where.push(opsi.where), []),
+         count: async (opsi: { where: unknown }) => (where.push(opsi.where), 0),
+      },
+   });
+
+   expect((await minta("operatorA", "?page=0&limit=10")).statusCode).toBe(200);
+   expect(where).toEqual(Array(2).fill({ riwayat_pendidikan: { id_prodi: { in: [PRODI_A] } } }));
+});
+
+test("keputusan syarat ujian: prodi lain 404, catatan wajib saat menolak, berkas yang berubah 409", async () => {
+   let berkas = "a.pdf";
+   let ada = true;
+   const diubah: unknown[] = [];
+   const minta = await siapkanTugasAkhir({
+      tugas_akhir: { count: async ({ where }: { where: SyaratProdi }) => punyaProdiA(where) },
+      lampiran_syarat_ujian_ta: {
+         updateMany: async ({ where, data }: { where: { file_name: string }; data: unknown }) => {
+            const count = ada && where.file_name === berkas ? 1 : 0;
+            if (count) diubah.push(data);
+            return { count };
+         },
+         findFirst: async () => (ada ? { file_name: berkas } : null),
+      },
+   });
+   const putuskan = (pengguna: string, isi: object) =>
+      minta(pengguna, "/syarat-ujian/lampiran", "PUT", {
+         id_tugas_akhir: ID,
+         id_syarat_tugas_akhir: ID_LAIN,
+         file_name: "a.pdf",
+         ...isi,
+      });
+
+   expect((await putuskan("operatorB", { keputusan: "SETUJU" })).statusCode).toBe(404);
+   expect(diubah).toHaveLength(0);
+
+   const tanpaCatatan = await putuskan("operatorA", { keputusan: "TOLAK", catatan: "  " });
+   expect(tanpaCatatan.statusCode).toBe(400);
+   expect(tanpaCatatan.json().errors).toEqual({ catatan: "Catatan wajib diisi." });
+
+   expect((await putuskan("operatorA", { keputusan: "TOLAK", catatan: "buram" })).statusCode).toBe(200);
+   expect(diubah[0]).toMatchObject({ is_valid: "TIDAK", catatan: "buram" });
+
+   berkas = "b.pdf";
+   expect((await putuskan("operatorA", { keputusan: "SETUJU" })).statusCode).toBe(409);
+   ada = false;
+   expect((await putuskan("operatorA", { keputusan: "SETUJU" })).statusCode).toBe(404);
+});
+
+test("keputusan bimbingan prodi lain dijawab 404 tanpa mengubah data", async () => {
+   let diubah = 0;
+   const minta = await siapkanTugasAkhir({
+      konsultasi_bimbingan_ta: {
+         count: async ({ where }: { where: { tugas_akhir: SyaratProdi } }) => punyaProdiA(where.tugas_akhir),
+         updateMany: async () => (diubah++, { count: 1 }),
+      },
+   });
+   const url = `/bimbingan/keputusan/${ID}`;
+
+   expect((await minta("operatorB", url, "PUT", { keputusan: "SETUJU" })).statusCode).toBe(404);
+   expect(diubah).toBe(0);
+   expect((await minta("operatorA", url, "PUT", { keputusan: "TOLAK" })).statusCode).toBe(400);
+   expect((await minta("operatorA", url, "PUT", { keputusan: "SETUJU" })).statusCode).toBe(200);
+   expect(diubah).toBe(1);
+});
+
+test("menyunting bimbingan menjadi disetujui menghapus catatan penolakan", async () => {
+   const data: Record<string, unknown>[] = [];
+   const minta = await siapkanTugasAkhir({
+      konsultasi_bimbingan_ta: { update: async (opsi: { data: Record<string, unknown> }) => (data.push(opsi.data), { id: ID }) },
+   });
+   const isi = { id_tugas_akhir: ID, id_dosen_pembimbing_ta: ID, topik: "Bab 1", tanggal_bimbingan: "2026-12-01" };
+
+   await minta("admin", `/bimbingan/${ID}`, "PUT", { ...isi, disetujui: "IYA" });
+   await minta("admin", `/bimbingan/${ID}`, "PUT", { ...isi, disetujui: "TIDAK" });
+
+   expect(data[0].catatan).toBeNull();
+   expect(data[1].catatan).toBeUndefined();
 });

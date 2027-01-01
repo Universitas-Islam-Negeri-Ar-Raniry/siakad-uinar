@@ -1,6 +1,7 @@
 import CardTable from "@/components/card-table";
 import DataTableAction from "@/components/data-table-action";
 import { Button } from "@/components/ui/button";
+import { useIsOperator } from "@/lib/akses-operator";
 import { defineColumns } from "@/lib/define-columns";
 import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -13,28 +14,34 @@ import { StatusTugasAkhirBadge } from "@/components/status-tugas-akhir-badge";
 import DaftarPembimbing from "./component/daftar-pembimbing";
 
 export default function Index() {
+   const isOperator = useIsOperator();
+
    return (
       <CardTable
          title="Tugas Akhir Mahasiswa"
          endpoint={endpoint}
-         columns={columns}
+         columns={(onDelete) => columns(onDelete, isOperator)}
          cardAction={
-            <Button asChild>
-               <Link to={`${endpoint}/forms`}>
-                  <Plus /> Tambah
-               </Link>
-            </Button>
+            !isOperator && (
+               <Button asChild>
+                  <Link to={`${endpoint}/forms`}>
+                     <Plus /> Tambah
+                  </Link>
+               </Button>
+            )
          }
       />
    );
 }
 
-const columns = (onDelete: (id: string) => void) =>
+const columns = (onDelete: (id: string) => void, isOperator: boolean) =>
    defineColumns<TugasAkhir>()([
       {
          accessorKey: "id",
          cell: ({ getValue }) => {
-            return <DataTableAction url={endpoint} id={String(getValue())} onDelete={onDelete} />;
+            return (
+               <DataTableAction url={endpoint} id={String(getValue())} onDelete={onDelete} useEdit={!isOperator} useDelete={!isOperator} />
+            );
          },
          meta: {
             className: "w-25 text-center",

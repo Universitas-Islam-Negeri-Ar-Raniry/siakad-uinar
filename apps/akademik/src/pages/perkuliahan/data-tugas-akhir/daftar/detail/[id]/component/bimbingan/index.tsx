@@ -1,14 +1,18 @@
 import { DataTable } from "@/components/data-table";
 import DataTableAction from "@/components/data-table-action";
 import { useDeleteMutation } from "@/hooks/use-delete-mutation";
+import { useIsOperator } from "@/lib/akses-operator";
 import { defineColumns } from "@/lib/define-columns";
 import type { KonsultasiBimbinganTa } from "@/lib/types/konsultasi_bimbingan_ta";
 import { endpoint } from "../../../../utils";
 import { useGetQuery } from "@/hooks/use-get-query";
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { Button } from "@/components/ui/button";
 import { Edit, Eye } from "lucide-react";
-import { StatusIyaTidakBadge } from "@/components/status-iya-tidak-badge";
+import { Skeleton } from "boneyard-js/react";
+import { decode } from "html-entities";
+import { DialogKeputusan, TombolKeputusan, type TujuanKeputusan } from "../keputusan";
+import StatusPeriksaBadge from "../status-periksa";
 import { formatTanggalID } from "@/lib/utils";
 
 export default function Bimbingan({
@@ -28,22 +32,27 @@ export default function Bimbingan({
       usePagination: false,
    });
 
+   const isOperator = useIsOperator();
+   const [tujuan, setTujuan] = useState<TujuanKeputusan>();
+
    const handleDelete = useDeleteMutation({
       url: `${endpoint}/bimbingan`,
       refetchQuery: [[`${endpoint}/bimbingan`]],
    });
 
-   if (isLoading) {
-      return <div>loading...</div>;
-   }
-
    return (
-      <DataTable
-         className="mt-4"
-         total={results.length ?? 0}
-         columns={columns((id: string) => handleDelete.mutate(id), setOpenForms, setOpenDetail, setDetailID)}
-         data={results ?? []}
-      />
+      <>
+         <Skeleton loading={isLoading} name="data_table">
+            <DataTable
+               className="mt-4"
+               total={results.length}
+               usePagination={false}
+               columns={columns((id: string) => handleDelete.mutate(id), setOpenForms, setOpenDetail, setDetailID, setTujuan, isOperator)}
+               data={results}
+            />
+         </Skeleton>
+         {tujuan && <DialogKeputusan tujuan={tujuan} refetch={[`${endpoint}/bimbingan`]} onClose={() => setTujuan(undefined)} />}
+      </>
    );
 }
 
@@ -52,6 +61,8 @@ const columns = (
    setOpenForms: Dispatch<SetStateAction<boolean>>,
    setOpenDetail: Dispatch<SetStateAction<boolean>>,
    setDetailID: Dispatch<SetStateAction<string>>,
+   onPutuskan: (tujuan: TujuanKeputusan) => void,
+   isOperator: boolean,
 ) =>
    defineColumns<KonsultasiBimbinganTa>()([
       {
@@ -65,6 +76,8 @@ const columns = (
                <DataTableAction
                   id={id}
                   onDelete={onDelete}
+                  useEdit={!isOperator}
+                  useDelete={!isOperator}
                   customEditButton={
                      <Button
                         className="h-6"
@@ -111,14 +124,28 @@ const columns = (
       },
       {
          header: "topik",
-         accessorKey: "topik",
+         cell: ({ row }) => decode(row.original.topik),
       },
       {
-         header: "disetujui",
-         meta: { className: "text-center" },
+         header: "status",
          cell: ({ row }) => {
-            const { original } = row;
-            return <StatusIyaTidakBadge status={original.disetujui} />;
+            const { disetujui, catatan } = row.original;
+            return <StatusPeriksaBadge nilai={disetujui} catatan={catatan} labelSetuju="Disetujui" labelTolak="Ditolak" />;
+         },
+      },
+      {
+         header: "pemeriksaan",
+         meta: { className: "text-center w-24" },
+         cell: ({ row }) => {
+            const { id, topik, disetujui, catatan } = row.original;
+
+            return (
+               <TombolKeputusan
+                  nilai={disetujui}
+                  catatan={catatan}
+                  onPilih={(keputusan) => onPutuskan({ keputusan, nama: decode(topik), url: `${endpoint}/bimbingan/keputusan/${id}` })}
+               />
+            );
          },
       },
    ]);

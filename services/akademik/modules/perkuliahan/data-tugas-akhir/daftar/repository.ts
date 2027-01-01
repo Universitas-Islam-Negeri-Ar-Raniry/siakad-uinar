@@ -1,14 +1,14 @@
 import { Prisma, PrismaClient } from "../../../../../../generated/prisma/client";
-import { aturan_tugas_akhirSelect, aturan_tugas_akhirWhereInput, ruang_kuliahWhereInput } from "../../../../../../generated/prisma/models";
+import { aturan_tugas_akhirSelect, ruang_kuliahWhereInput } from "../../../../../../generated/prisma/models";
 import { DateHelper } from "../../../../common/date";
+import { saringProdi } from "../../../../middleware/akses-operator";
 import { drive, extractGoogleDriveFileId } from "../../../../lib/google-drive";
 import { DosenPembimbingTaPayload } from "../../../../../types/dosen_pembimbing_ta";
 import { KonsultasiBimbinganTaPayload } from "../../../../../types/konsultasi_bimbingan_ta";
 import { LampiranKonsultasiTaPayload } from "../../../../../types/lampiran_konsultasi_ta";
-import { LampiranSyaratUjianTaPayload } from "../../../../../types/lampiran_syarat_ujian_ta";
 import { TugasAkhirPayload } from "../../../../../types/tugas_akhir";
 import { IyaTidak } from "../../../../../types/iya_tidak";
-import { GetAllFilter, GetOptionsFormsTahapFilter, GetSyaratTugasAkhir } from "./schema";
+import { GetAllFilter, GetOptionsFormsTahapFilter } from "./schema";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { JadwalUjianTaPayload } from "../../../../../types/jadwal_ujian_ta";
@@ -23,8 +23,11 @@ dayjs.locale("id");
 dayjs.extend(utc);
 
 export const getAllRepository = async (prisma: PrismaClient, filter: GetAllFilter) => {
+   const where = filter.cakupan ? { riwayat_pendidikan: saringProdi(filter.cakupan) } : {};
+
    const queries = {
       data: prisma.tugas_akhir.findMany({
+         where,
          take: filter.take,
          skip: filter.skip,
          select: {
@@ -84,7 +87,7 @@ export const getAllRepository = async (prisma: PrismaClient, filter: GetAllFilte
             },
          },
       }),
-      total: prisma.tugas_akhir.count(),
+      total: prisma.tugas_akhir.count({ where }),
    };
 
    const entries = await Promise.all(
@@ -256,6 +259,7 @@ export const getDetailRepository = async (prisma: PrismaClient, id: string) => {
          tahap_aturan_tugas_akhir: {
             select: {
                apakah_ujian: true,
+               urutan: true,
                tahap_tugas_akhir: {
                   select: {
                      nama: true,
@@ -365,6 +369,7 @@ export const getAllBimbinganRepository = async (prisma: PrismaClient, id_tugas_a
          topik: true,
          tanggal_bimbingan: true,
          disetujui: true,
+         catatan: true,
       },
    });
 };
@@ -458,6 +463,7 @@ export const getDetailBimbinganRepository = async (prisma: PrismaClient, id: str
          topik: true,
          tanggal_bimbingan: true,
          disetujui: true,
+         catatan: true,
          deskripsi: true,
          link_pendukung: true,
          lampiran_konsultasi_ta: {
@@ -471,127 +477,6 @@ export const getDetailBimbinganRepository = async (prisma: PrismaClient, id: str
    });
 };
 
-export const getSyaratTugasAkhirRepository = async (prisma: PrismaClient, filter: GetSyaratTugasAkhir) => {
-   const where: aturan_tugas_akhirWhereInput = {
-      id_jenis_aktivitas_mahasiswa: filter.id_jenis_aktivitas_mahasiswa,
-   };
-
-   const selectAturanTugasAkhir: aturan_tugas_akhirSelect = {
-      id: true,
-      level: true,
-      tahap_aturan_tugas_akhir: {
-         orderBy: { urutan: "asc" as const },
-         where: {
-            syarat_tugas_akhir: {
-               some: {
-                  aktif: "IYA" as const,
-               },
-            },
-         },
-         select: {
-            id: true,
-            apakah_ujian: true,
-            tahap_tugas_akhir: {
-               select: {
-                  id: true,
-                  nama: true,
-               },
-            },
-            syarat_tugas_akhir: {
-               where: {
-                  aktif: "IYA" as const,
-               },
-               select: {
-                  id: true,
-                  keterangan: true,
-                  upload_berkas: true,
-                  jumlah_dokumen: true,
-                  referensi_tugas_akhir: {
-                     select: {
-                        nama: true,
-                     },
-                  },
-               },
-            },
-         },
-      },
-   };
-
-   // Prioritas 1: Program Studi
-   if (filter.id_program_studi) {
-      const aturanProgramStudi = await prisma.aturan_tugas_akhir.findFirst({
-         where: {
-            ...where,
-            level: "PROGRAM_STUDI",
-            id_program_studi: filter.id_program_studi,
-         },
-         orderBy: {
-            id_periode: "desc",
-         },
-         select: selectAturanTugasAkhir,
-      });
-
-      if (aturanProgramStudi) {
-         return aturanProgramStudi;
-      }
-   }
-
-   // Prioritas 2: Fakultas
-   if (filter.id_fakultas) {
-      const aturanFakultas = await prisma.aturan_tugas_akhir.findFirst({
-         where: {
-            ...where,
-            level: "FAKULTAS",
-            id_fakultas: filter.id_fakultas,
-         },
-         orderBy: {
-            id_periode: "desc",
-         },
-         select: selectAturanTugasAkhir,
-      });
-
-      if (aturanFakultas) {
-         return aturanFakultas;
-      }
-   }
-
-   // Prioritas 3: Universitas
-   return await prisma.aturan_tugas_akhir.findFirst({
-      where: {
-         ...where,
-         level: "UNIVERSITAS",
-      },
-      orderBy: {
-         id_periode: "desc",
-      },
-      select: selectAturanTugasAkhir,
-   });
-};
-
-export const getSyaratTugasAkhirByIdRepository = async (prisma: PrismaClient, id: string) => {
-   return await prisma.syarat_tugas_akhir.findUnique({
-      where: { id },
-      select: {
-         id: true,
-         id_tahap_aturan_tugas_akhir: true,
-         upload_berkas: true,
-      },
-   });
-};
-
-export const upsertLampiranSyaratUjianRepository = async (prisma: PrismaClient, payload: LampiranSyaratUjianTaPayload) => {
-   return await prisma.lampiran_syarat_ujian_ta.upsert({
-      where: {
-         id_tugas_akhir_id_syarat_tugas_akhir: {
-            id_tugas_akhir: payload.id_tugas_akhir,
-            id_syarat_tugas_akhir: payload.id_syarat_tugas_akhir,
-         },
-      },
-      create: { ...payload, create_at: DateHelper.now() },
-      update: { ...payload, update_at: DateHelper.now() },
-   });
-};
-
 export const getLampiranUploadSyaratTugasAkhirRepository = async (prisma: PrismaClient, id_tugas_akhir: string) => {
    return await prisma.lampiran_syarat_ujian_ta.findMany({
       where: { id_tugas_akhir },
@@ -600,6 +485,7 @@ export const getLampiranUploadSyaratTugasAkhirRepository = async (prisma: Prisma
          id_syarat_tugas_akhir: true,
          tanggal_validasi: true,
          is_valid: true,
+         catatan: true,
          file_name: true,
          view_link: true,
          download_link: true,
@@ -617,27 +503,6 @@ export const getLampiranSyaratUjianRepository = async (prisma: PrismaClient, id_
          file_name: true,
          view_link: true,
          download_link: true,
-      },
-   });
-};
-
-export const updateLampiranSyaratUjianRepository = async (
-   prisma: PrismaClient,
-   id_tugas_akhir: string,
-   id_syarat_tugas_akhir: string,
-   is_valid: IyaTidak,
-   user_modified?: string,
-) => {
-   return await prisma.lampiran_syarat_ujian_ta.updateMany({
-      where: {
-         id_tugas_akhir,
-         id_syarat_tugas_akhir,
-      },
-      data: {
-         is_valid,
-         user_modified,
-         update_at: DateHelper.now(),
-         tanggal_validasi: DateHelper.now(),
       },
    });
 };

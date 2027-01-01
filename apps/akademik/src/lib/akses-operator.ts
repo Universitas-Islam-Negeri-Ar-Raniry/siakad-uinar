@@ -7,9 +7,10 @@ const HALAMAN_OPERATOR = [
    "/portal/mahasiswa",
    "/perkuliahan/administrasi/persetujuan-krs",
    "/perkuliahan/proposal-tugas-akhir/daftar",
+   "/perkuliahan/data-tugas-akhir/daftar",
 ] as const;
 
-const KHUSUS_ADMIN = ["/portal/mahasiswa/forms"] as const;
+const KHUSUS_ADMIN = ["/portal/mahasiswa/forms", "/perkuliahan/data-tugas-akhir/daftar/forms"] as const;
 
 export const HALAMAN_AWAL_OPERATOR = HALAMAN_OPERATOR[0];
 
