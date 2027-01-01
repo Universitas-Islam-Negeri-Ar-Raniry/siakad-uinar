@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (16)
 
-- [Aturan centang item pasca-merge di `CLAUDE.md`](#todo-aturan-checklist-pasca-merge) (1 terbuka, 4 selesai)
+- [Hapus dialog pintasan daftar modul di aplikasi mahasiswa](#todo-hapus-pintasan-modul-mahasiswa) (1 terbuka, 6 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
 - [Todo: Detail Keuangan (baris 3 card 1)](#todo-dashboard-detail-keuangan) (1 terbuka, 7 selesai)
@@ -21,8 +21,9 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 - [TODO Sinkron Kurikulum Mahasiswa dari Sevima](#todo-sinkron-kurikulum-mahasiswa) (1 terbuka, 10 selesai)
 - [Unggah syarat ujian dan konsultasi bimbingan di portal mahasiswa](#todo-syarat-ujian-dan-bimbingan-mahasiswa) (5 terbuka, 81 selesai)
 
-## Daftar isi: Selesai (115)
+## Daftar isi: Selesai (116)
 
+- [Aturan centang item pasca-merge di `CLAUDE.md`](#todo-aturan-checklist-pasca-merge)
 - [Hapus submenu Daftar Module di aplikasi mahasiswa](#todo-hapus-daftar-module-mahasiswa)
 - [Todo: Desain ulang Dashboard Pimpinan](#todo-desain-ulang-dashboard-pimpinan)
 - [Tampilan HP halaman detail Akademik lain (branch fix/halaman-detail-hp)](#todo-halaman-detail-hp)
@@ -3081,4 +3082,20 @@ Branch: `docs/aturan-checklist-pasca-merge`.
 - [x] Centang item pasca-merge PR #70 dan pindahkan tautannya ke daftar isi "Selesai".
 - [x] Cocokkan daftar isi dengan isi setiap bagian dan tinjau diff.
 - [x] Commit, push, buka PR #71, dan jalankan `bun run commit:pdf`.
+- [x] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+
+---
+
+<a id="todo-hapus-pintasan-modul-mahasiswa"></a>
+
+## Hapus dialog pintasan daftar modul di aplikasi mahasiswa
+
+Branch: `fix/hapus-pintasan-modul-mahasiswa`. Lanjutan PR #70.
+
+- [x] Pastikan dialog Ctrl/Cmd+M hanya berisi daftar modul dan cari semua pemakaiannya.
+- [x] Hapus dialog, pendengar tombol, dan kode pendukungnya di `App.tsx`.
+- [x] Hapus kode yang tidak lagi terpakai akibat perubahan ini (`lib/module.ts`; dicek dengan grep karena knip tidak mencakup `apps/`).
+- [x] Lint dan build (termasuk typecheck).
+- [x] Cek di browser: aplikasi terbuka dan Ctrl/Cmd+M tidak memunculkan dialog.
+- [x] Commit, push, buka PR #72, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
