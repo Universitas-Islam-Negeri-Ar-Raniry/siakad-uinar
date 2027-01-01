@@ -10,6 +10,7 @@ import { lazy } from "react";
 import { BoneSuspense, Skeleton } from "boneyard-js/react";
 
 const Modul = lazy(() => import("./modul"));
+const ProgramStudi = lazy(() => import("./program-studi"));
 
 export default function Index() {
    const { username } = useParams();
@@ -38,6 +39,9 @@ export default function Index() {
                   </div>
                   <BoneSuspense name="pengguna_detail_modul">
                      <Modul content={content} />
+                  </BoneSuspense>
+                  <BoneSuspense name="pengguna_detail_program_studi">
+                     <ProgramStudi content={content} />
                   </BoneSuspense>
                </FieldGroup>
             </FieldSet>

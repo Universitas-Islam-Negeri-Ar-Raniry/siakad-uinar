@@ -18,6 +18,12 @@ const ModuleForms = lazy(() =>
    })),
 );
 
+const ProgramStudiForms = lazy(() =>
+   import("./program-studi-forms").then((module) => ({
+      default: module.ProgramStudiForms,
+   })),
+);
+
 export default function Index() {
    const form = useAppForm({
       defaultValues,
@@ -44,6 +50,9 @@ export default function Index() {
          </BoneSuspense>
          <BoneSuspense name="pengguna_forms__module_forms">
             <ModuleForms form={form} />
+         </BoneSuspense>
+         <BoneSuspense name="pengguna_forms_program_studi">
+            <ProgramStudiForms form={form} />
          </BoneSuspense>
       </CardForms>
    );

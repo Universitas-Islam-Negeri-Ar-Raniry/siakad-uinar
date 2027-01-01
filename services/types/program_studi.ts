@@ -21,6 +21,7 @@ import type { Matakuliah } from "./matakuliah";
 import type { MatakuliahKurikulum } from "./matakuliah_kurikulum";
 import type { PejabatProgramStudi } from "./pejabat_program_studi";
 import type { PemetaanCpmk } from "./pemetaan_cpmk";
+import type { PenggunaProgramStudi } from "./pengguna_program_studi";
 import type { Pengumuman } from "./pengumuman";
 import type { PesertaLulusNasional } from "./peserta_lulus_nasional";
 import type { PilihanProdiPendaftar } from "./pilihan_prodi_pendaftar";
@@ -81,6 +82,7 @@ export interface ProgramStudi {
    matakuliah_kurikulum: MatakuliahKurikulum[];
    pejabat_program_studi?: PejabatProgramStudi | null;
    pemetaan_cpmk: PemetaanCpmk[];
+   pengguna_program_studi: PenggunaProgramStudi[];
    pengumuman: Pengumuman[];
    peserta_lulus_nasional: PesertaLulusNasional[];
    pilihan_prodi_pendaftar: PilihanProdiPendaftar[];
@@ -127,6 +129,7 @@ export type ProgramStudiPayload = Omit<
    | "matakuliah_kurikulum"
    | "pejabat_program_studi"
    | "pemetaan_cpmk"
+   | "pengguna_program_studi"
    | "pengumuman"
    | "peserta_lulus_nasional"
    | "pilihan_prodi_pendaftar"

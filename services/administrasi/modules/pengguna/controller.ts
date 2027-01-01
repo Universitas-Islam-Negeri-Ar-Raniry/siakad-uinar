@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
-import { paginationQuerySchema, responseDataTable, responseSubmitSuccess, responseSuccess } from "../../common/schema";
-import { createService, deleteService, getDetailService, getPenggunaService, updateService } from "./service";
+import { paginationQuerySchema, responseDataTable, responseLists, responseSubmitSuccess, responseSuccess } from "../../common/schema";
+import { createService, deleteService, getDetailService, getOpsiProgramStudiService, getPenggunaService, updateService } from "./service";
 import { payloadPengguna, username } from "./schema";
 
 export const penggunaController: FastifyPluginAsync = async (fastify) => {
@@ -32,6 +32,19 @@ export const penggunaController: FastifyPluginAsync = async (fastify) => {
          },
       },
       async (request: FastifyRequest, reply: FastifyReply) => await createService(prisma, request, reply),
+   );
+
+   fastify.get(
+      "/opsi/program-studi",
+      {
+         schema: {
+            tags: ["Beranda"],
+            response: {
+               200: responseLists,
+            },
+         },
+      },
+      async (request: FastifyRequest, reply: FastifyReply) => await getOpsiProgramStudiService(prisma, request, reply),
    );
 
    fastify.delete(

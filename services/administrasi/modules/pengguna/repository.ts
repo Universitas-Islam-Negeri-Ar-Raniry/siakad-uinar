@@ -1,6 +1,7 @@
 import { PrismaClient } from "../../../../generated/prisma/client";
 import { PenggunaPayload } from "../../../types/pengguna";
 import { PenggunaModuleAksesPayload } from "../../../types/pengguna_module_akses";
+import { PenggunaProgramStudiPayload } from "../../../types/pengguna_program_studi";
 import { querystring } from "../../common/schema";
 import { DateHelper } from "../../helpers/date";
 
@@ -63,6 +64,45 @@ export const deletePenggunaAksesRepository = async (prisma: PrismaClient, userna
    });
 };
 
+export const createPenggunaProgramStudiRepository = async (prisma: PrismaClient, payload: PenggunaProgramStudiPayload[]) => {
+   return await prisma.pengguna_program_studi.createMany({
+      data: payload.map((item) => ({ ...item, create_at: DateHelper.now() })),
+   });
+};
+
+export const deletePenggunaProgramStudiRepository = async (prisma: PrismaClient, username: string) => {
+   return await prisma.pengguna_program_studi.deleteMany({
+      where: { username },
+   });
+};
+
+export const countProgramStudiRepository = async (prisma: PrismaClient, ids: string[]) => {
+   return await prisma.program_studi.count({
+      where: { id: { in: ids } },
+   });
+};
+
+export const getOpsiProgramStudiRepository = async (prisma: PrismaClient) => {
+   return await prisma.fakultas.findMany({
+      where: { program_studi: { some: {} } },
+      orderBy: { nama: "asc" },
+      select: {
+         id: true,
+         nama: true,
+         program_studi: {
+            orderBy: [{ nama: "asc" }, { kode: "asc" }],
+            select: {
+               id: true,
+               kode: true,
+               nama: true,
+               status: true,
+               tingkat_pend: { select: { jenjang: true } },
+            },
+         },
+      },
+   });
+};
+
 export const deletePenggunaRepository = async (prisma: PrismaClient, username: string) => {
    return await prisma.pengguna.delete({
       where: { username },
@@ -76,6 +116,19 @@ export const getDetailRepository = async (prisma: PrismaClient, username: string
          username: true,
          role_akses: true,
          pengguna_module_akses: true,
+         pengguna_program_studi: {
+            orderBy: { program_studi: { nama: "asc" } },
+            select: {
+               id_program_studi: true,
+               program_studi: {
+                  select: {
+                     nama: true,
+                     fakultas: { select: { nama: true } },
+                     tingkat_pend: { select: { jenjang: true } },
+                  },
+               },
+            },
+         },
       },
    });
 };
