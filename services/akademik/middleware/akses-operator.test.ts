@@ -1,3 +1,4 @@
+import multipart from "@fastify/multipart";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import Fastify, { type FastifyPluginAsync } from "fastify";
 import { Readable } from "node:stream";
@@ -40,6 +41,7 @@ const PENGGUNA: Record<string, { role_akses: string; prodi: string[] }> = {
 const siapkan = async (controller: FastifyPluginAsync, prefix: string, model: object = {}) => {
    const app = Fastify();
 
+   await app.register(multipart);
    await app.register(ajvCompilerPlugin);
    app.decorate("prisma", {
       pengguna: {
@@ -58,8 +60,8 @@ const siapkan = async (controller: FastifyPluginAsync, prefix: string, model: ob
    pasangAksesAkademik(app);
    await app.register(controller, { prefix });
 
-   return (pengguna: string, url: string, method: "GET" | "PUT" | "POST" | "DELETE" = "GET", payload?: object) =>
-      app.inject({ method, url: prefix + url, payload, headers: { authorization: pengguna } });
+   return (pengguna: string, url: string, method: "GET" | "PUT" | "POST" | "DELETE" = "GET", payload?: object, headers: object = {}) =>
+      app.inject({ method, url: prefix + url, payload, headers: { ...headers, authorization: pengguna } });
 };
 
 /** Modul Google Drive menolak dimuat tanpa konfigurasi, sedangkan tes ini tidak memakainya (CI tidak punya kuncinya). */
@@ -301,6 +303,75 @@ test("daftar tugas akhir dan jumlahnya disaring dengan syarat yang sama", async 
 
    expect((await minta("operatorA", "?page=0&limit=10")).statusCode).toBe(200);
    expect(where).toEqual(Array(2).fill({ riwayat_pendidikan: { id_prodi: { in: [PRODI_A] } } }));
+});
+
+test.each([
+   ["detail tugas akhir", `/${ID}`, "tugas_akhir", "findUnique"],
+   ["pembimbing", `/pembimbing?id_tugas_akhir=${ID}`, "dosen_pembimbing_ta", "findMany"],
+   ["daftar bimbingan", `/bimbingan?id_tugas_akhir=${ID}`, "konsultasi_bimbingan_ta", "findMany"],
+   ["detail bimbingan", `/bimbingan/${ID}`, "konsultasi_bimbingan_ta", "findUnique"],
+   ["syarat tugas akhir", `/syarat-ujian/syarat-tugas-akhir?id_tugas_akhir=${ID}`, "tugas_akhir", "findUnique"],
+   ["lampiran syarat ujian", `/syarat-ujian/lampiran?id_tugas_akhir=${ID}`, "lampiran_syarat_ujian_ta", "findMany"],
+])("%s prodi lain dijawab 404, sebelum maupun sesudah ada di cache", async (_, url, tabel, metode) => {
+   let dibaca = 0;
+   const isi = { id: "rahasia", aturan_tugas_akhir: { id: "rahasia" } };
+   const model: Record<string, Record<string, unknown>> = {
+      tugas_akhir: { count: async ({ where }: { where: SyaratProdi }) => punyaProdiA(where) },
+      konsultasi_bimbingan_ta: { count: async ({ where }: { where: { tugas_akhir: SyaratProdi } }) => punyaProdiA(where.tugas_akhir) },
+   };
+   model[tabel] = { ...model[tabel], [metode]: async () => (dibaca++, metode === "findMany" ? [isi] : isi) };
+   const minta = await siapkanTugasAkhir(model);
+
+   expect((await minta("operatorB", url)).statusCode).toBe(404);
+   expect(dibaca).toBe(0);
+
+   const sah = await minta("operatorA", url);
+   expect(sah.statusCode).toBe(200);
+   expect(sah.body).toContain("rahasia");
+   expect(simpanan.size).toBe(1);
+
+   const ditolak = await minta("operatorB", url);
+   expect(ditolak.statusCode).toBe(404);
+   expect(ditolak.body).not.toContain("rahasia");
+   expect(dibaca).toBe(1);
+});
+
+test("syarat dari aturan lain dijawab 404 tanpa mengunggah berkas", async () => {
+   const penyimpanan = await muatTanpaDrive(() => import("../lib/google-drive"));
+   const diunggah = spyOn(penyimpanan.drive.files, "create").mockImplementation((async () => ({
+      data: { id: "baru", name: "baru.pdf", webViewLink: "v", webContentLink: "d" },
+   })) as never);
+   mata.push(diunggah);
+   const ATURAN = "55555555-5555-4555-8555-555555555555";
+   const tersimpan: unknown[] = [];
+   const minta = await siapkanTugasAkhir({
+      tugas_akhir: { findUnique: async () => ({ id_aturan_tugas_akhir: ATURAN }) },
+      syarat_tugas_akhir: {
+         findFirst: async ({ where }: { where: { id: string; tahap_aturan_tugas_akhir?: { id_aturan_tugas_akhir: string } } }) =>
+            where.id === ID || where.tahap_aturan_tugas_akhir?.id_aturan_tugas_akhir !== ATURAN ? { id: where.id } : null,
+      },
+      lampiran_syarat_ujian_ta: { findFirst: async () => null, upsert: async (opsi: unknown) => tersimpan.push(opsi) },
+   });
+   const unggah = async (id_syarat_tugas_akhir: string) => {
+      const form = new FormData();
+      form.append("id_tugas_akhir", ID);
+      form.append("id_syarat_tugas_akhir", id_syarat_tugas_akhir);
+      form.append("file_lampiran", new Blob(["%PDF-1.7\n%isi berkas"]), "ktp.pdf");
+      const badan = new Response(form);
+      const tipe = badan.headers.get("content-type");
+
+      return await minta("admin", "/syarat-ujian/upload-file-lampiran", "POST", Buffer.from(await badan.arrayBuffer()), {
+         "content-type": tipe,
+      });
+   };
+
+   expect((await unggah(ID_LAIN)).statusCode).toBe(404);
+   expect(diunggah).not.toHaveBeenCalled();
+   expect(tersimpan).toEqual([]);
+
+   expect((await unggah(ID)).statusCode).toBe(200);
+   expect(diunggah).toHaveBeenCalledTimes(1);
+   expect(tersimpan).toHaveLength(1);
 });
 
 test("keputusan syarat ujian: prodi lain 404, catatan wajib saat menolak, berkas yang berubah 409", async () => {
