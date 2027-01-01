@@ -75,6 +75,15 @@ export const id_tugas_akhir = {
    },
 };
 
+export const queryBerkasSyaratUjian = {
+   type: "object",
+   required: ["id_tugas_akhir", "id_syarat_tugas_akhir"],
+   properties: {
+      id_tugas_akhir: { type: "string", format: "uuid" },
+      id_syarat_tugas_akhir: { type: "string", format: "uuid" },
+   },
+};
+
 export const id_dosen_pembimbing_ta = {
    type: "object",
    required: ["id_dosen_pembimbing_ta"],

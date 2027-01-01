@@ -103,7 +103,13 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
                            usePagination={false}
                            total={item?.syarat_tugas_akhir?.length ?? 0}
                            data={item?.syarat_tugas_akhir ?? []}
-                           columns={columns(daftarLampiran, uploading, isOperator ? undefined : handleUploadSyaratUjian, handlePutuskan)}
+                           columns={columns(
+                              contentDetail.id,
+                              daftarLampiran,
+                              uploading,
+                              isOperator ? undefined : handleUploadSyaratUjian,
+                              handlePutuskan,
+                           )}
                         />
                      </FieldGroup>
                   </FieldSet>
@@ -116,6 +122,7 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
 }
 
 const columns = (
+   idTugasAkhir: string,
    daftarLampiran: LampiranSyaratUjianTa[],
    uploading: string | null,
    handleUploadSyaratUjian: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined,
@@ -145,6 +152,7 @@ const columns = (
 
                return (
                   <SyaratUploadButton
+                     idTugasAkhir={idTugasAkhir}
                      idSyaratTugasAkhir={original.id}
                      data={data}
                      uploading={uploading === original.id}

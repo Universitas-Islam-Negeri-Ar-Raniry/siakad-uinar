@@ -23,6 +23,7 @@ import {
    uploadFileLampiranBimbinganRepository,
    getLampiranUploadSyaratTugasAkhirRepository,
    getLampiranSyaratUjianRepository,
+   getLampiranBimbinganRepository,
    deleteRepository,
    getOptionsFormsJadwalUjianRepository,
    cariRuanganJadwalUjianRepository,
@@ -63,7 +64,7 @@ import { StatusTugasAkhir } from "../../../../../types/status_tugas_akhir";
 import { DosenPembimbingTaPayload } from "../../../../../types/dosen_pembimbing_ta";
 import { KonsultasiBimbinganTaPayload } from "../../../../../types/konsultasi_bimbingan_ta";
 import { IyaTidak } from "../../../../../types/iya_tidak";
-import { drive, extractGoogleDriveFileId, uploadFileToGoogleDrive } from "../../../../lib/google-drive";
+import { bacaGoogleDriveFile, drive, extractGoogleDriveFileId, uploadFileToGoogleDrive } from "../../../../lib/google-drive";
 import { Readable } from "node:stream";
 import { readAndValidateUpload, UploadValidationError } from "../../../../lib/upload";
 import { silahStorage } from "../../../../lib/google-folder";
@@ -195,6 +196,47 @@ const tolakTahap = (reply: FastifyReply) =>
       message: PESAN_TAHAP_ATURAN_LAIN,
       errors: { id_tahap_aturan_tugas_akhir: PESAN_TAHAP_ATURAN_LAIN },
    });
+
+const TIPE_BERKAS: Record<string, string> = {
+   pdf: "application/pdf",
+   jpg: "image/jpeg",
+   jpeg: "image/jpeg",
+   png: "image/png",
+   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+
+type Lampiran = { file_name: string | null; view_link: string | null; download_link: string | null };
+
+/** Berkas dikirim lewat server karena folder Drive tidak terbuka untuk operator. */
+const kirimBerkas = async (reply: FastifyReply, lampiran: Lampiran | null) => {
+   const fileId = extractGoogleDriveFileId(lampiran?.view_link) ?? extractGoogleDriveFileId(lampiran?.download_link);
+   const isi = fileId ? await bacaGoogleDriveFile(fileId) : null;
+
+   if (!isi) {
+      return reply.status(404).send({ success: false, message: "Berkas tidak ditemukan." });
+   }
+
+   const ekstensi = lampiran?.file_name?.split(".").pop()?.toLowerCase() ?? "";
+
+   return reply
+      .header("Cache-Control", "private, no-store")
+      .header("X-Content-Type-Options", "nosniff")
+      .type(TIPE_BERKAS[ekstensi] ?? "application/octet-stream")
+      .send(isi);
+};
+
+export const bukaBerkasSyaratUjianService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const { id_tugas_akhir, id_syarat_tugas_akhir } = request.query as { id_tugas_akhir: string; id_syarat_tugas_akhir: string };
+
+   return await kirimBerkas(reply, await getLampiranSyaratUjianRepository(prisma, id_tugas_akhir, id_syarat_tugas_akhir));
+};
+
+export const bukaBerkasBimbinganService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const { id_konsultasi_bimbingan_ta } = request.params as { id_konsultasi_bimbingan_ta: string };
+
+   return await kirimBerkas(reply, await getLampiranBimbinganRepository(prisma, id_konsultasi_bimbingan_ta));
+};
 
 const tugasAkhirTidakAda = (reply: FastifyReply) => reply.status(404).send({ success: false, message: "Tugas akhir tidak ditemukan." });
 
