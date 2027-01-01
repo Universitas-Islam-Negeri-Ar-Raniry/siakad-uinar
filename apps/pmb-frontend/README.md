@@ -35,4 +35,4 @@ Data prodi, pengumuman, dan periode selalu dimuat dari API PMB; aplikasi tidak m
 - `default.conf` berisi konfigurasi Nginx produksi (termasuk header CSP; `img-src` mengizinkan `blob:` untuk pratinjau pas foto). `deploy.sh` mengisi origin `connect-src` dari `VITE_API_URL` di `.env.production` sebelum mengunggah konfigurasi.
 - `deploy.sh` membangun `dist/`, mengunggah `dist/` + `default.conf` + `docker-compose.yml` ke server, lalu me-recreate container `portal-pmb-frontend`.
 
-Lihat spesifikasi awal di `docs/superpowers/specs/2026-12-07-pmb-frontend-design.md` dan daftar kerja lanjutan di `docs/todo-pmb-frontend.md`.
+Lihat spesifikasi awal di `docs/superpowers/specs/2026-12-07-pmb-frontend-design.md` dan daftar kerja lanjutan di `docs/todo.md` (bagian `TODO Pengembangan pmb-frontend`).
