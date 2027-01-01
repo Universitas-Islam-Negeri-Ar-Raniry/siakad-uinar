@@ -252,12 +252,22 @@ Semua pekerjaan harus melalui branch dan Pull Request. Setelah PR berhasil di-me
 - Checklist harus mencakup seluruh tahapan pekerjaan, mulai dari analisis, persiapan, implementasi, pengujian, hingga verifikasi akhir.
 - Setiap item harus spesifik, terukur, dan dapat diverifikasi.
 - Jangan memulai implementasi sebelum checklist selesai dibuat.
-- Checklist disimpan dalam folder `/docs/` dengan format nama:
+- Seluruh checklist disimpan dalam satu file: `docs/todo.md`. Jangan membuat file `docs/todo-*.md` terpisah.
+- Setiap pekerjaan baru ditambahkan sebagai satu bagian di akhir `docs/todo.md` dengan format:
 
-   `docs/todo-{jenis-pekerjaan}.md`
+   ```markdown
+   ---
 
-- Gunakan nama file yang deskriptif, menggunakan huruf kecil dan tanda hubung.
-- Jika folder `/docs/` belum tersedia, buat terlebih dahulu.
+   <a id="todo-{jenis-pekerjaan}"></a>
+
+   ## Judul pekerjaan
+   ```
+
+- Gunakan `{jenis-pekerjaan}` yang deskriptif dan unik, dengan huruf kecil dan tanda hubung.
+- Tambahkan tautan ke bagian tersebut pada daftar isi "Masih ada item terbuka". Setelah seluruh itemnya selesai, pindahkan tautannya ke daftar isi "Selesai" dan sesuaikan jumlah pada kedua judul daftar isi.
+- Jika pekerjaan merupakan lanjutan dari bagian yang sudah ada, perbarui bagian tersebut, jangan membuat bagian baru.
+- Ubah hanya bagian milik pekerjaan yang sedang dikerjakan. Jangan menulis ulang seluruh file.
+- Jika `docs/todo.md` belum tersedia, buat terlebih dahulu beserta kedua daftar isinya.
 
 ### 2. Format Checklist
 
@@ -296,12 +306,12 @@ Sebelum menyatakan pekerjaan selesai:
 1. Periksa kembali seluruh item checklist.
 2. Pastikan tidak ada item yang terlewat.
 3. Pastikan seluruh implementasi sudah diuji sesuai kebutuhan.
-4. Pastikan file checklist tersimpan di `/docs/`.
-5. Sertakan lokasi file checklist dalam laporan akhir.
+4. Pastikan checklist tersimpan di `docs/todo.md` dan daftar isinya sudah diperbarui.
+5. Sertakan nama bagian checklist di `docs/todo.md` dalam laporan akhir.
 
 **Prinsip utama:**
 
 Setiap pekerjaan WAJIB memiliki checklist yang terdokumentasi.
 Pekerjaan dilakukan secara bertahap dan setiap item yang selesai harus langsung dicentang.
 
-JANGAN mengandalkan ingatan atau hanya melaporkan progres melalui percakapan. File checklist merupakan sumber utama untuk melacak progres pekerjaan.
+JANGAN mengandalkan ingatan atau hanya melaporkan progres melalui percakapan. File `docs/todo.md` merupakan sumber utama untuk melacak progres pekerjaan.
