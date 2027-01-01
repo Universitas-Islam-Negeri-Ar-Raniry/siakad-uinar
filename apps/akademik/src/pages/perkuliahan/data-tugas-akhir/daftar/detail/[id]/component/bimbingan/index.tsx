@@ -12,7 +12,7 @@ import { Edit, Eye } from "lucide-react";
 import { Skeleton } from "boneyard-js/react";
 import { decode } from "html-entities";
 import { DialogKeputusan, TombolKeputusan, type TujuanKeputusan } from "../keputusan";
-import { keputusanDilihat } from "../../../../syarat";
+import { bimbinganDilihat } from "../../../../syarat";
 import StatusPeriksaBadge from "../status-periksa";
 import { formatTanggalID } from "@/lib/utils";
 
@@ -149,7 +149,7 @@ const columns = (
                         keputusan,
                         nama: decode(topik),
                         url: `${endpoint}/bimbingan/keputusan/${id}`,
-                        sebelumnya: keputusanDilihat(disetujui, catatan),
+                        sebelumnya: bimbinganDilihat(row.original),
                         refetch: [`${endpoint}/bimbingan`, `${endpoint}/bimbingan/${id}`],
                      })
                   }

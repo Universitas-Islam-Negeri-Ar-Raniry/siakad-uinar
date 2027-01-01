@@ -3,9 +3,9 @@ import { BASE_URL } from "./apiClient";
 import { queryClient } from "./queryClient";
 
 /** Upload multipart; Content-Type tidak di-set agar browser mengisi boundary FormData sendiri. */
-export const postFile = async (url: string, data: FormData) => {
+export const postFile = async (url: string, data: FormData, method: "POST" | "PUT" = "POST") => {
    const response = await fetch(`${BASE_URL}${url}`, {
-      method: "POST",
+      method,
       headers: {
          Authorization: `Bearer ${keycloak.token}`,
       },

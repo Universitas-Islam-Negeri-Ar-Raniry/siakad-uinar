@@ -89,3 +89,46 @@ export const masalahBerkas = ({ name, size }: File): string | null => {
 
    return null;
 };
+
+export const status_bimbingan = {
+   MENUNGGU: "MENUNGGU",
+   TOLAK: "TOLAK",
+   SETUJU: "SETUJU",
+} as const;
+
+export type StatusBimbingan = (typeof status_bimbingan)[keyof typeof status_bimbingan];
+
+type Pembimbing = Pick<DosenPembimbingTa, "id" | "nip" | "nama">;
+
+export type Bimbingan = {
+   id: string;
+   /** YYYY-MM-DD */
+   tanggal: string;
+   pembimbing: Pembimbing;
+   topik: string;
+   deskripsi: string;
+   link_pendukung: string;
+   status: StatusBimbingan;
+   /** Alasan pemeriksa; hanya terisi bila ditolak. */
+   catatan: string | null;
+   ada_lampiran: boolean;
+   boleh_ubah: boolean;
+};
+
+export interface DaftarBimbingan {
+   aktif?: boolean;
+   pembimbing?: Pembimbing[];
+   bimbingan?: Bimbingan[];
+}
+
+export const isianBimbingan = (data?: Bimbingan) => ({
+   tanggal_bimbingan: data?.tanggal ?? "",
+   id_dosen_pembimbing_ta: data?.pembimbing.id ?? "",
+   topik: data?.topik ?? "",
+   deskripsi: data?.deskripsi ?? "",
+   link_pendukung: data?.link_pendukung ?? "",
+   lampiran: null as File | null,
+});
+
+/** Tanggal hari ini di WIB (YYYY-MM-DD), sama dengan patokan server. */
+export const hariIniWib = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" });

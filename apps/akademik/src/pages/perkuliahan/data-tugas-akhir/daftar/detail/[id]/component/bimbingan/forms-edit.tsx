@@ -1,6 +1,6 @@
 import { withForm } from "@/hooks/form";
 import { appFormsValues, endpoint, type ContentOptions } from "../../../../utils";
-import { keputusanDilihat } from "../../../../syarat";
+import { bimbinganDilihat } from "../../../../syarat";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { getFieldError } from "@/hooks/get-field-error";
 import { composeValidators, notInList, required } from "@/hooks/validation-schema";
@@ -8,6 +8,7 @@ import { enumToLabel, useSelectOptions } from "@/lib/utils";
 import { iya_tidak } from "@/lib/types/iya_tidak";
 import { useGetQueryDetail } from "@/hooks/use-get-query-detail";
 import { mapKonsultasiBimbinganTaToFormValues, type KonsultasiBimbinganTa } from "@/lib/types/konsultasi_bimbingan_ta";
+import { decode } from "html-entities";
 import { useEffect } from "react";
 import { Skeleton } from "boneyard-js/react";
 import { Separator } from "@/components/ui/separator";
@@ -46,7 +47,11 @@ export const FormsEditBimbingan = withForm({
             {
                ...appFormsValues,
                ...mapKonsultasiBimbinganTaToFormValues(contentDetail),
-               sebelumnya: keputusanDilihat(contentDetail.disetujui, contentDetail.catatan),
+               // Tersimpan ter-encode; tanpa decode, teksnya ter-encode dua kali saat disimpan lagi.
+               topik: decode(contentDetail.topik),
+               deskripsi: decode(contentDetail.deskripsi ?? ""),
+               link_pendukung: decode(contentDetail.link_pendukung ?? ""),
+               sebelumnya: bimbinganDilihat(contentDetail),
             },
             { keepDefaultValues: true },
          );

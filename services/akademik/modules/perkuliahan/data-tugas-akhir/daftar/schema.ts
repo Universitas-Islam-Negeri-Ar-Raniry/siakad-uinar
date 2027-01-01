@@ -131,10 +131,16 @@ const sebelumnya = {
    additionalProperties: false,
 };
 
+const bimbinganSebelumnya = {
+   ...sebelumnya,
+   required: [...sebelumnya.required, "diperbarui"],
+   properties: { ...sebelumnya.properties, diperbarui: { type: ["string", "null"], format: "date-time" } },
+};
+
 export const payloadUbahBimbingan = {
    ...payloadBimbingan,
    required: [...payloadBimbingan.required, "sebelumnya"],
-   properties: { ...payloadBimbingan.properties, sebelumnya },
+   properties: { ...payloadBimbingan.properties, sebelumnya: bimbinganSebelumnya },
 };
 
 export const id_konsultasi_bimbingan_ta = {
@@ -186,7 +192,7 @@ const keputusan = {
 export const payloadKeputusanBimbingan = {
    type: "object",
    required: ["keputusan", "sebelumnya"],
-   properties: keputusan,
+   properties: { ...keputusan, sebelumnya: bimbinganSebelumnya },
    additionalProperties: false,
 };
 

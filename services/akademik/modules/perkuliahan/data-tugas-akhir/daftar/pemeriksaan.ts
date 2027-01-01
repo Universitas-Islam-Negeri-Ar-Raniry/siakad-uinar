@@ -2,7 +2,7 @@ import type { PrismaClient } from "../../../../../../generated/prisma/client";
 import type { KonsultasiBimbinganTaPayload } from "../../../../../types/konsultasi_bimbingan_ta";
 import type { LampiranSyaratUjianTaPayload } from "../../../../../types/lampiran_syarat_ujian_ta";
 import { DateHelper } from "../../../../common/date";
-import type { HasilKeputusan, KeputusanDilihat } from "./aturan";
+import type { BimbinganDilihat, HasilKeputusan, KeputusanDilihat } from "./aturan";
 
 type KunciLampiran = { id_tugas_akhir: string; id_syarat_tugas_akhir: string; file_name: string };
 
@@ -101,20 +101,32 @@ export const getSyaratTugasAkhirRepository = async (prisma: PrismaClient, id_tug
    return tugasAkhir?.aturan_tugas_akhir ?? null;
 };
 
-/** Dipakai tombol keputusan dan form ubah. Mengembalikan jumlah baris yang berubah; 0 bila keputusannya sudah diubah pemeriksa lain. */
+/** Dipakai tombol keputusan dan form ubah. Mengembalikan jumlah baris yang berubah; 0 bila keputusan atau isinya sudah berubah. */
 export const ubahBimbinganRepository = async (
    prisma: PrismaClient,
    id: string,
-   sebelumnya: KeputusanDilihat,
+   sebelumnya: BimbinganDilihat,
    data: Partial<KonsultasiBimbinganTaPayload>,
 ): Promise<number> => {
    const { count } = await prisma.konsultasi_bimbingan_ta.updateMany({
-      where: { id, disetujui: sebelumnya.nilai, catatan: sebelumnya.catatan },
+      where: {
+         id,
+         disetujui: sebelumnya.nilai,
+         catatan: sebelumnya.catatan,
+         update_at: sebelumnya.diperbarui ? new Date(sebelumnya.diperbarui) : null,
+      },
       data: { ...data, update_at: DateHelper.now() },
    });
 
    return count;
 };
 
-export const adaBimbinganRepository = async (prisma: PrismaClient, id: string): Promise<boolean> =>
-   (await prisma.konsultasi_bimbingan_ta.count({ where: { id } })) > 0;
+export const getKeputusanBimbinganRepository = async (prisma: PrismaClient, id: string) => {
+   return await prisma.konsultasi_bimbingan_ta.findUnique({
+      where: { id },
+      select: {
+         disetujui: true,
+         catatan: true,
+      },
+   });
+};

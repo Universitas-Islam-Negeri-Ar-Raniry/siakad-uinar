@@ -291,6 +291,7 @@ export const getAllBimbinganRepository = async (prisma: PrismaClient, id_tugas_a
          tanggal_bimbingan: true,
          disetujui: true,
          catatan: true,
+         update_at: true,
       },
    });
 };
@@ -385,6 +386,7 @@ export const getDetailBimbinganRepository = async (prisma: PrismaClient, id: str
          tanggal_bimbingan: true,
          disetujui: true,
          catatan: true,
+         update_at: true,
          deskripsi: true,
          link_pendukung: true,
          lampiran_konsultasi_ta: {

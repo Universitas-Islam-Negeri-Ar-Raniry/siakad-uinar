@@ -3,6 +3,7 @@ export const silahStorage = {
    perkuliahan: {
       dataTugasAkhir: {
          daftar: {
+            bimbingan: "1iKAkAAd-KYcHaLvfh84DtmuthvwYYQUg",
             syaratUjian: "1gH95QfIzY9ibt6qZTn4ledrhAeR8vQfL",
          },
       },

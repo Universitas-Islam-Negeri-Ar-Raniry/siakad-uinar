@@ -7,6 +7,7 @@ import { Fragment } from "react";
 import { Halaman } from "../component/halaman";
 import { RichText } from "../component/rich-text";
 import { StatusBadge } from "../component/status-badge";
+import { Bimbingan } from "./component/bimbingan";
 import { DaftarTahap } from "./component/daftar-tahap";
 import { JadwalSidang } from "./component/jadwal-sidang";
 import { SyaratUjian } from "./component/syarat-ujian";
@@ -98,6 +99,7 @@ export default function Index() {
                      </div>
                   )}
                </DetailSection>
+               <Bimbingan idTugasAkhir={item.id} />
                <DetailSection
                   icon={CalendarClock}
                   title="Jadwal Sidang"

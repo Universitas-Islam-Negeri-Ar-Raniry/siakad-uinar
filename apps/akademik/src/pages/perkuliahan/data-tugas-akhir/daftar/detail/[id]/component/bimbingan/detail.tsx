@@ -7,6 +7,7 @@ import { DetailItem, DetailList } from "@/lib/detail";
 import { formatTanggalID, joinNullable } from "@/lib/utils";
 import StatusPeriksaBadge from "../status-periksa";
 import { Skeleton } from "boneyard-js/react";
+import { decode } from "html-entities";
 import { Separator } from "@/components/ui/separator";
 
 export default function DetailBimbingan({ detailID }: { detailID: string }) {
@@ -29,7 +30,7 @@ export default function DetailBimbingan({ detailID }: { detailID: string }) {
                      <DetailItem label="Tanggal Bimbingan" value={formatTanggalID(contentDetail?.tanggal_bimbingan)} />
                   </DetailList>
                   <DetailList col="6">
-                     <DetailItem label="Topik Bimbingan" value={contentDetail?.topik} />
+                     <DetailItem label="Topik Bimbingan" value={decode(contentDetail?.topik ?? "")} />
                      <DetailItem
                         label="Status"
                         value={
@@ -45,7 +46,14 @@ export default function DetailBimbingan({ detailID }: { detailID: string }) {
                </div>
                <div className="row -mt-2">
                   <DetailList>
-                     <DetailItem label="Deskripsi Bimbingan" value={contentDetail?.deskripsi} />
+                     <DetailItem
+                        label="Deskripsi Bimbingan"
+                        value={
+                           contentDetail?.deskripsi && (
+                              <p className="whitespace-pre-line wrap-anywhere">{decode(contentDetail.deskripsi)}</p>
+                           )
+                        }
+                     />
                   </DetailList>
                </div>
             </FieldGroup>
@@ -55,7 +63,7 @@ export default function DetailBimbingan({ detailID }: { detailID: string }) {
             <FieldGroup className="gap-3">
                <div className="row">
                   <DetailList col="12">
-                     <DetailItem label="Link" value={contentDetail?.link_pendukung} />
+                     <DetailItem label="Link" value={decode(contentDetail?.link_pendukung ?? "")} />
                      <DetailItem
                         label="Lampiran"
                         value={

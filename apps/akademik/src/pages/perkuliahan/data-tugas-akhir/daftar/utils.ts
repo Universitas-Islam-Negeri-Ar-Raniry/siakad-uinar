@@ -30,7 +30,7 @@ import {
    UserRoundCog,
 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
-import type { KeputusanDilihat } from "./syarat";
+import type { BimbinganDilihat } from "./syarat";
 
 export const endpoint = "/perkuliahan/data-tugas-akhir/daftar";
 
@@ -128,7 +128,7 @@ export type AppFormsValues = JadwalUjianTaFormValues &
    KonsultasiBimbinganTaFormValues & {
       file_lampiran: string;
       /** Status bimbingan saat form ubah dibuka. */
-      sebelumnya: KeputusanDilihat;
+      sebelumnya: BimbinganDilihat;
       dosen_penguji: DosenPengujiTaFormValues[];
    } & {
       nilai_akhir: {
@@ -156,7 +156,7 @@ export const appFormsValues = {
    ...konsultasiBimbinganTaFormDefaults,
    ...jadwalUjianTaFormDefaults,
    file_lampiran: "",
-   sebelumnya: { nilai: null, catatan: null },
+   sebelumnya: { nilai: null, catatan: null, diperbarui: null },
    dosen_penguji: [],
    nilai_akhir: {
       id_jenis_aktivitas_mahasiswa: "",

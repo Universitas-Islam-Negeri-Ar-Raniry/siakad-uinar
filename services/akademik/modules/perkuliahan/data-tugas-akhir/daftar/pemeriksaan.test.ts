@@ -72,7 +72,9 @@ test("keputusan bimbingan hanya mengenai status yang dilihat", async () => {
       konsultasi_bimbingan_ta: { updateMany: async (isi: Opsi) => ((opsi = isi), { count: 1 }) },
    } as unknown as PrismaClient;
 
-   expect(await ubahBimbinganRepository(prisma, TA, menunggu, { disetujui: "TIDAK", catatan: "belum sesuai" })).toBe(1);
-   expect(opsi?.where).toEqual({ id: TA, disetujui: "TIDAK", catatan: null });
+   expect(
+      await ubahBimbinganRepository(prisma, TA, { ...menunggu, diperbarui: null }, { disetujui: "TIDAK", catatan: "belum sesuai" }),
+   ).toBe(1);
+   expect(opsi?.where).toEqual({ id: TA, disetujui: "TIDAK", catatan: null, update_at: null });
    expect(opsi?.data).toMatchObject({ disetujui: "TIDAK", catatan: "belum sesuai" });
 });
