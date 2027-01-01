@@ -23,7 +23,8 @@ BigInt.prototype.toJSON = function () {
 
 // routes
 import { normalizeEmptyString } from "./middleware/normalizeEmptyString";
-import { keycloakAuthPlugin, pasangPemeriksaanAwal } from "../../prisma/keycloak-auth";
+import { keycloakAuthPlugin } from "../../prisma/keycloak-auth";
+import { pasangAksesAkademik } from "./middleware/akses-operator";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -143,12 +144,7 @@ async function main() {
    if (process.env.BYPASS_AUTH !== "true") {
       await fastify.register(keycloakAuthPlugin);
 
-      pasangPemeriksaanAwal(
-         fastify,
-         fastify.authenticate,
-         fastify.requireRoles(["super_admin"]),
-         fastify.requireModules(["akademik"]),
-      );
+      pasangAksesAkademik(fastify);
    }
 
    fastify.addHook("preValidation", async (request) => {

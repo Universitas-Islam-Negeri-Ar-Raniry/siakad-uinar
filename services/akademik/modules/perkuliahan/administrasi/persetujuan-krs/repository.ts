@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from "../../../../../../generated/prisma/client";
+import { saringProdi } from "../../../../middleware/akses-operator";
 import type { StatusKrs } from "../../../../../types/status_krs";
 import { DateHelper } from "../../../../common/date";
 
@@ -10,6 +11,7 @@ export type FilterKrs = {
    id_prodi?: string;
    angkatan?: number;
    status?: StatusKrs;
+   cakupan?: string[];
 };
 
 const selectRingkasan = {
@@ -62,6 +64,7 @@ export const getAllRepository = async (prisma: PrismaClient, filter: FilterKrs) 
    const where: Prisma.krsWhereInput = {
       id_periode: filter.id_periode,
       riwayat_pendidikan: {
+         AND: [saringProdi(filter.cakupan)],
          ...(filter.id_prodi && { id_prodi: filter.id_prodi }),
          ...(filter.angkatan && { id_periode_masuk: { gte: filter.angkatan * 10, lt: (filter.angkatan + 1) * 10 } }),
          ...(filter.search && { OR: [{ nim: pencarian }, { mahasiswa: { nama_mahasiswa: pencarian } }] }),
@@ -99,9 +102,10 @@ export const getAllRepository = async (prisma: PrismaClient, filter: FilterKrs) 
    return { data: [...atas, ...bawah], total };
 };
 
-export const getOptionsRepository = async (prisma: PrismaClient) => {
+export const getOptionsRepository = async (prisma: PrismaClient, cakupan?: string[]) => {
    const [program_studi, periode] = await Promise.all([
       prisma.program_studi.findMany({
+         where: cakupan && { id: { in: cakupan } },
          orderBy: [{ tingkat_pend: { jenjang: "asc" } }, { nama: "asc" }],
          select: { id: true, nama: true, tingkat_pend: { select: { jenjang: true } } },
       }),

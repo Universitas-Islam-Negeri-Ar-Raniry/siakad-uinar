@@ -7,6 +7,7 @@ import { useGetQuery } from "@/hooks/use-get-query";
 import { defineColumns } from "@/lib/define-columns";
 import type { RiwayatPendidikan } from "@/lib/types/riwayat_pendidikan";
 import { joinNullable } from "@/lib/utils";
+import { useIsOperator } from "@/lib/akses-operator";
 import { type CellContext } from "@tanstack/react-table";
 import { BoneSuspense, Skeleton } from "boneyard-js/react";
 import { Plus } from "lucide-react";
@@ -17,12 +18,14 @@ const Filter = lazy(() => import("./component/filter"));
 
 const endpoint = "/portal/mahasiswa";
 
-const columns = (onDelete: (id: string) => void) =>
+const columns = (onDelete: (id: string) => void, isOperator: boolean) =>
    defineColumns<RiwayatPendidikan>()([
       {
          accessorKey: "id",
          cell: ({ getValue }: CellContext<RiwayatPendidikan, unknown>) => {
-            return <DataTableAction url={endpoint} id={String(getValue())} onDelete={onDelete} />;
+            return (
+               <DataTableAction url={endpoint} id={String(getValue())} onDelete={onDelete} useEdit={!isOperator} useDelete={!isOperator} />
+            );
          },
          meta: {
             className: "w-25 text-center",
@@ -84,6 +87,7 @@ const columns = (onDelete: (id: string) => void) =>
    ]);
 
 export default function Index() {
+   const isOperator = useIsOperator();
    const [search, setSearch] = useState<string>("");
    const [params, setParams] = useState<Record<string, string>>({});
 
@@ -107,13 +111,15 @@ export default function Index() {
             <CardHeader>
                <CardTitle>Daftar Mahasiswa</CardTitle>
                <CardDescription>Menampilkan daftar seluruh mahasiswa yang tersedia pada sistem.</CardDescription>
-               <CardAction>
-                  <Button asChild>
-                     <Link to={`${endpoint}/forms`}>
-                        <Plus /> Tambah
-                     </Link>
-                  </Button>
-               </CardAction>
+               {!isOperator && (
+                  <CardAction>
+                     <Button asChild>
+                        <Link to={`${endpoint}/forms`}>
+                           <Plus /> Tambah
+                        </Link>
+                     </Button>
+                  </CardAction>
+               )}
             </CardHeader>
             <CardContent className="space-y-4">
                <BoneSuspense name="portal_mahasiswa_filter">
@@ -131,7 +137,7 @@ export default function Index() {
                      total={total}
                      page={page}
                      onPageChange={setPage}
-                     columns={columns((id: string) => handleDelete.mutate(id))}
+                     columns={columns((id: string) => handleDelete.mutate(id), isOperator)}
                      data={results}
                   />
                </div>

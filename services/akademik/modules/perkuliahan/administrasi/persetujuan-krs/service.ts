@@ -78,6 +78,7 @@ export const getAllService = async (prisma: PrismaClient, request: FastifyReques
       id_prodi: query.id_prodi || undefined,
       angkatan: Number(query.angkatan) || undefined,
       status: query.status || undefined,
+      cakupan: request.cakupanProdi,
    });
 
    return reply.send({
@@ -91,7 +92,7 @@ export const getOptionsService = async (prisma: PrismaClient, request: FastifyRe
    const data = await remember({
       key: buildCacheKey(request),
       callback: async () => {
-         const { program_studi, periode } = await getOptionsRepository(prisma);
+         const { program_studi, periode } = await getOptionsRepository(prisma, request.cakupanProdi);
 
          return { program_studi, angkatan: [...new Set(periode.map((item) => String(item.id_periode).slice(0, 4)))] };
       },

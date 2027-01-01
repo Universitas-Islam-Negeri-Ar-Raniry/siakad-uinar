@@ -2,17 +2,30 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { lazy, useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { findBreadcrumbTrail, normalizePathname } from "@/lib/utils";
 import { navMainItems } from "@/components/layout/navigation-data";
 import { modules } from "@/lib/module";
 import { useAuth } from "@/middleware/use-auth";
 import Routes from "@/pages/routes";
+import { KhususAdmin } from "@/components/khusus-admin";
+import { bolehDibukaOperator, HALAMAN_AWAL_OPERATOR, useIsOperator } from "@/lib/akses-operator";
 import AppSidebar from "@/components/layout/app-sidebar";
 import { BoneSuspense } from "boneyard-js/react";
 import "@/bones/registry";
 
 const Header = lazy(() => import("@/components/layout/header"));
+
+function Halaman() {
+   const pathname = normalizePathname(useLocation().pathname);
+   const isOperator = useIsOperator();
+
+   if (isOperator && (pathname === "/" || pathname === "/beranda")) {
+      return <Navigate to={HALAMAN_AWAL_OPERATOR} replace />;
+   }
+
+   return isOperator && !bolehDibukaOperator(pathname) ? <KhususAdmin /> : <Routes />;
+}
 
 function App() {
    const { pathname } = useLocation();
@@ -62,7 +75,7 @@ function App() {
                <BoneSuspense name="header">
                   <Header breadcrumbTrail={breadcrumbTrail} />
                </BoneSuspense>
-               <Routes />
+               <Halaman />
             </SidebarInset>
          </SidebarProvider>
          <CommandDialog open={commandOpen} onOpenChange={handleCommandOpenChange}>

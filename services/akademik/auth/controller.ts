@@ -7,6 +7,7 @@ export const userController: FastifyPluginAsync = async (fastify) => {
       "/login/:username",
       {
          config: {
+            aksesOperator: "umum",
             rateLimit: {
                max: 20,
                timeWindow: "1 minute",

@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from "../../../../../generated/prisma/client";
+import { saringProdi } from "../../../middleware/akses-operator";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { DateHelper, formatJam, formatTanggal } from "../../../common/date";
@@ -27,7 +28,14 @@ export const getAllRepository = async (
    prisma: PrismaClient,
    take: number,
    skip: number,
-   params: { search?: string; id_program_studi?: string; angkatan?: number; status_mahasiswa?: string; id_fakultas?: string },
+   params: {
+      search?: string;
+      id_program_studi?: string;
+      angkatan?: number;
+      status_mahasiswa?: string;
+      id_fakultas?: string;
+      cakupan?: string[];
+   },
 ) => {
    const [statusMahasiswa, jenisKeluar] = await Promise.all([
       prisma.status_mahasiswa.findMany({
@@ -45,55 +53,58 @@ export const getAllRepository = async (
    const mappingStatusMahasiswa = statusMahasiswa.map((item) => item.id);
    const mappingJenisKeluar = jenisKeluar.map((item) => item.id);
 
+   const where: Prisma.riwayat_pendidikanWhereInput = {
+      AND: [saringProdi(params.cakupan)],
+      ...(params.angkatan &&
+         params.angkatan > 0 && {
+            angkatan: params.angkatan,
+         }),
+      ...(params.id_program_studi && {
+         id_prodi: params.id_program_studi,
+      }),
+      ...(params.search && {
+         OR: [
+            {
+               nim: {
+                  contains: params.search.trim(),
+                  mode: "insensitive",
+               },
+            },
+            {
+               mahasiswa: {
+                  nama_mahasiswa: {
+                     contains: params.search.trim(),
+                     mode: "insensitive",
+                  },
+               },
+            },
+         ],
+      }),
+      ...(params.status_mahasiswa &&
+         mappingStatusMahasiswa.includes(params.status_mahasiswa) && {
+            id_status_mahasiswa: params.status_mahasiswa,
+            lulus_do: null,
+         }),
+      ...(params.status_mahasiswa &&
+         mappingJenisKeluar.includes(params.status_mahasiswa) && {
+            lulus_do: {
+               id_jenis_keluar: params.status_mahasiswa,
+            },
+         }),
+      ...(params.id_fakultas &&
+         params.id_fakultas && {
+            program_studi: {
+               id_fakultas: params.id_fakultas,
+            },
+         }),
+   };
+
    const queries = {
       data: prisma.riwayat_pendidikan.findMany({
          take,
          skip: take * skip,
          orderBy: [{ id_periode_masuk: "desc" }, { nim: "desc" }],
-         where: {
-            ...(params.angkatan &&
-               params.angkatan > 0 && {
-                  angkatan: params.angkatan,
-               }),
-            ...(params.id_program_studi && {
-               id_prodi: params.id_program_studi,
-            }),
-            ...(params.search && {
-               OR: [
-                  {
-                     nim: {
-                        contains: params.search.trim(),
-                        mode: "insensitive",
-                     },
-                  },
-                  {
-                     mahasiswa: {
-                        nama_mahasiswa: {
-                           contains: params.search.trim(),
-                           mode: "insensitive",
-                        },
-                     },
-                  },
-               ],
-            }),
-            ...(params.status_mahasiswa &&
-               mappingStatusMahasiswa.includes(params.status_mahasiswa) && {
-                  id_status_mahasiswa: params.status_mahasiswa,
-                  lulus_do: null,
-               }),
-            ...(params.status_mahasiswa &&
-               mappingJenisKeluar.includes(params.status_mahasiswa) && {
-                  lulus_do: {
-                     id_jenis_keluar: params.status_mahasiswa,
-                  },
-               }),
-            ...(params.id_fakultas &&
-               params.id_fakultas && {
-                  program_studi: {
-                     id_fakultas: params.id_fakultas,
-                  },
-               }),
-         },
+         where,
          select: {
             id: true,
             nim: true,
@@ -144,50 +155,7 @@ export const getAllRepository = async (
          },
       }),
       total: prisma.riwayat_pendidikan.count({
-         where: {
-            ...(params.angkatan &&
-               params.angkatan > 0 && {
-                  angkatan: params.angkatan,
-               }),
-            ...(params.id_program_studi && {
-               id_prodi: params.id_program_studi,
-            }),
-            ...(params.search && {
-               OR: [
-                  {
-                     nim: {
-                        contains: params.search.trim(),
-                        mode: "insensitive",
-                     },
-                  },
-                  {
-                     mahasiswa: {
-                        nama_mahasiswa: {
-                           contains: params.search.trim(),
-                           mode: "insensitive",
-                        },
-                     },
-                  },
-               ],
-            }),
-            ...(params.status_mahasiswa &&
-               mappingStatusMahasiswa.includes(params.status_mahasiswa) && {
-                  id_status_mahasiswa: params.status_mahasiswa,
-                  lulus_do: null,
-               }),
-            ...(params.status_mahasiswa &&
-               mappingJenisKeluar.includes(params.status_mahasiswa) && {
-                  lulus_do: {
-                     id_jenis_keluar: params.status_mahasiswa,
-                  },
-               }),
-            ...(params.id_fakultas &&
-               params.id_fakultas && {
-                  program_studi: {
-                     id_fakultas: params.id_fakultas,
-                  },
-               }),
-         },
+         where,
       }),
    };
 
@@ -1705,9 +1673,11 @@ export const getPeriodeRepository = async (prisma: PrismaClient) => {
    });
 };
 
-export const getOptionsSidebarFilterRepository = async (prisma: PrismaClient) => {
+export const getOptionsSidebarFilterRepository = async (prisma: PrismaClient, cakupan?: string[]) => {
+   const prodi = cakupan && { id: { in: cakupan } };
    const queries = {
       program_studi: prisma.program_studi.findMany({
+         where: prodi,
          select: {
             id: true,
             nama: true,
@@ -1720,7 +1690,7 @@ export const getOptionsSidebarFilterRepository = async (prisma: PrismaClient) =>
       }),
       // id_periode_masuk = tahun + semester (20241), angkatan = tahunnya saja
       angkatan: prisma.riwayat_pendidikan
-         .groupBy({ by: ["id_periode_masuk"], orderBy: { id_periode_masuk: "desc" } })
+         .groupBy({ by: ["id_periode_masuk"], where: saringProdi(cakupan), orderBy: { id_periode_masuk: "desc" } })
          .then((rows) => [...new Set(rows.map((row) => String(row.id_periode_masuk).slice(0, -1)))].map((tahun) => ({ tahun }))),
       status_mahasiswa: prisma.status_mahasiswa.findMany({
          orderBy: {
@@ -1733,6 +1703,7 @@ export const getOptionsSidebarFilterRepository = async (prisma: PrismaClient) =>
          },
       }),
       fakultas: prisma.fakultas.findMany({
+         where: prodi && { program_studi: { some: prodi } },
          orderBy: {
             nama: "asc",
          },

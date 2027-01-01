@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from "../../../../../../generated/prisma/client";
+import { saringProdi } from "../../../../middleware/akses-operator";
 import { DateHelper } from "../../../../common/date";
 import { PembimbingProposalPayload } from "../../../../../types/pembimbing_proposal";
 import { StatusProposalTugasAkhir } from "../../../../../types/status_proposal_tugas_akhir";
@@ -11,10 +12,12 @@ export const getAllRepository = async (
       skip: number;
       search?: string;
       status?: StatusProposalTugasAkhir;
+      cakupan?: string[];
    },
 ) => {
    const pencarian = { contains: filter.search, mode: "insensitive" as const };
    const where: Prisma.proposal_tugas_akhirWhereInput = {
+      ...(filter.cakupan && { riwayat_pendidikan: saringProdi(filter.cakupan) }),
       ...(filter.status && { status: filter.status }),
       ...(filter.search && {
          OR: [
@@ -130,10 +133,11 @@ export const putuskanProposalRepository = async (
    return count > 0;
 };
 
-export const getCariMahasiswaRepository = async (prisma: PrismaClient, search: string) => {
+export const getCariMahasiswaRepository = async (prisma: PrismaClient, search: string, cakupan?: string[]) => {
    return await prisma.riwayat_pendidikan.findMany({
       take: 10,
       where: {
+         ...saringProdi(cakupan),
          proposal_tugas_akhir: null,
          ...(search && {
             OR: [

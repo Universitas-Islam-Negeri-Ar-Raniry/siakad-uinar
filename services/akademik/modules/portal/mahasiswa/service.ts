@@ -130,6 +130,7 @@ export const getAllService = async (prisma: any, request: FastifyRequest, reply:
       angkatan: Number(query.angkatan) ?? 0,
       status_mahasiswa: query.status_mahasiswa ?? "",
       id_fakultas: query.id_fakultas || undefined,
+      cakupan: request.cakupanProdi,
    };
 
    const data = await remember({
@@ -1516,7 +1517,7 @@ export const getFeederMahasiswaService = async (prisma: PrismaClient, request: F
 export const getOptionsSidebarFilterService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const data = await remember({
       key: buildCacheKey(request),
-      callback: () => getOptionsSidebarFilterRepository(prisma),
+      callback: () => getOptionsSidebarFilterRepository(prisma, request.cakupanProdi),
    });
 
    return reply.send({

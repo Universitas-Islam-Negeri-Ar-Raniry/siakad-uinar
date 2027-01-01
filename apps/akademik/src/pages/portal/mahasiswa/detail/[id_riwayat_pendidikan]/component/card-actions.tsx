@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Edit, Plus, Save, Shuffle, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useSubmitData } from "@/hooks/use-submit-data";
+import { useIsOperator } from "@/lib/akses-operator";
 import { PengisianKrsActions } from "./pengisian-kartu-rencana-studi/actions";
 
 export default function CardAction({
@@ -24,6 +25,8 @@ export default function CardAction({
    isPending: boolean;
    id_riwayat_pendidikan: string;
 }) {
+   const isOperator = useIsOperator();
+
    const { onSubmit, isPending: isPendingHitungUlang } = useSubmitData({
       formData: {
          jenis: "status-semester",
@@ -60,7 +63,7 @@ export default function CardAction({
    return switchCase<TabMenuValue, ReactNode>(
       currentTab,
       {
-         "status-semester": (
+         "status-semester": !isOperator && (
             <>
                <Button className="bg-yellow-600 hover:bg-yellow-700" disabled={isPendingHitungUlang} onClick={() => onSubmit()}>
                   {isPendingHitungUlang ? <Spinner /> : <Shuffle />} Hitung Ulang

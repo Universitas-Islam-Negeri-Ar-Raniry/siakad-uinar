@@ -34,9 +34,9 @@ export const ubahProposal = {
 
 export const cariMahasiswa = {
    type: "object",
-   required: ["keyword"],
+   required: ["search"],
    properties: {
-      keyword: { type: "string", minLength: 1 },
+      search: { type: "string", minLength: 1 },
    },
    additionalProperties: false,
 };
