@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (16)
 
-- [Aturan centang item pasca-merge di `CLAUDE.md`](#todo-aturan-checklist-pasca-merge) (2 terbuka, 3 selesai)
+- [Aturan centang item pasca-merge di `CLAUDE.md`](#todo-aturan-checklist-pasca-merge) (1 terbuka, 4 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
 - [Todo: Detail Keuangan (baris 3 card 1)](#todo-dashboard-detail-keuangan) (1 terbuka, 7 selesai)
@@ -3080,5 +3080,5 @@ Branch: `docs/aturan-checklist-pasca-merge`.
 - [x] Tambahkan aturan item pasca-merge di Task Checklist Standards bagian 3.
 - [x] Centang item pasca-merge PR #70 dan pindahkan tautannya ke daftar isi "Selesai".
 - [x] Cocokkan daftar isi dengan isi setiap bagian dan tinjau diff.
-- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [x] Commit, push, buka PR #71, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
