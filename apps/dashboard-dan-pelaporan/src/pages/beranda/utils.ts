@@ -65,11 +65,6 @@ export type Dashboard = {
       /** Hanya diisi bila periode terpilih tidak punya calon mahasiswa. */
       periode_terakhir: { id_periode: number; nama: string } | null;
    };
-   dosen: { dosen: number; kelas: number; rasio_mahasiswa: number | null };
-   lulusan: {
-      jumlah: number;
-      per_jenjang: LulusanJenjang[];
-   };
    lulusan_tahunan: {
       /** Tahun akademik, misalnya 2026/2027. */
       tahun: string;

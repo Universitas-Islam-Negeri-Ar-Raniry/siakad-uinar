@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import {
    hariIniWib,
    masaStudiSemester,
-   rasio,
    ringkasAkreditasi,
    ringkasKehadiran,
    ringkasLulusan,
@@ -31,13 +30,6 @@ describe("statusPeriode", () => {
       const kosong = { tanggal_awal_kuliah: null, tanggal_akhir_kuliah: null };
       expect(statusPeriode({ ...kosong, status: "AKTIF" }, "2026-06-28")).toBe("berjalan");
       expect(statusPeriode({ ...kosong, status: "TIDAK_AKTIF" }, "2026-06-28")).toBe("selesai");
-   });
-});
-
-describe("rasio", () => {
-   test("null bila pembagi nol", () => {
-      expect(rasio(100, 0)).toBeNull();
-      expect(rasio(100, 8)).toBe(12.5);
    });
 });
 
