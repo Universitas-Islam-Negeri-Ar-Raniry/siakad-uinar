@@ -5,11 +5,12 @@ import { defaultValues, endpoint, tabMenus, transformPayload, type DetailProps, 
 import { BoneSuspense, Skeleton } from "boneyard-js/react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { lazy, useCallback, useEffect, useState, type ReactNode } from "react";
-import { isNotEmpty, refetchByMatcher, switchCase } from "@/lib/utils";
+import { isNotEmpty, switchCase } from "@/lib/utils";
 import CardAction from "./component/card-actions";
 import { useAppForm } from "@/hooks/form";
 import { resetServerErrors } from "@/hooks/reset-server-errors";
 import { useSubmitData } from "@/hooks/use-submit-data";
+import { segarkanKrs } from "./component/pengisian-kartu-rencana-studi/krs-tersimpan";
 
 const Overview = lazy(() => import("./component/overview"));
 const Biodata = lazy(() => import("./component/biodata"));
@@ -106,13 +107,9 @@ export default function Index() {
             setOpenForms(false);
             setIDEdit("");
 
-            switchCase(
-               currentTab,
-               {
-                  "pengisian-kartu-rencana-studi": refetchByMatcher(`${endpoint}/${currentTab}/krs-tersimpan`),
-               },
-               null,
-            );
+            if (currentTab === "pengisian-kartu-rencana-studi") {
+               segarkanKrs();
+            }
          }
       },
    });

@@ -1014,6 +1014,7 @@ export const getDaftarKelasRepository = async (prisma: PrismaClient, filter: Fil
          id_program_studi: filter.id_program_studi,
          kelas_kuliah: {
             id_tahun_kurikulum: filter.id_tahun_kurikulum,
+            id_sistem_kuliah: filter.id_sistem_kuliah,
             id_periode: filter.id_periode,
             matakuliah_kurikulum: {
                ...(genap_ganjil && { genap_ganjil }),
@@ -1212,30 +1213,28 @@ const getDetailSKSSemesterRepository = async (prisma: PrismaClient, id_riwayat_p
    });
 };
 
-export const getExistingKRSDetailByKelasIds = async (
-   prisma: PrismaClient,
-   id_riwayat_pendidikan: string,
-   id_periode: number,
-   id_kelas_kuliah: string[],
-) => {
-   const krs = await prisma.krs.findUnique({
+/** KRS mahasiswa pada satu periode beserta mata kuliah yang sudah diambil. */
+export const getKRSPeriodeRepository = async (prisma: PrismaClient, id_riwayat_pendidikan: string, id_periode: number) => {
+   return await prisma.krs.findUnique({
       where: {
          id_riwayat_pendidikan_id_periode: {
             id_riwayat_pendidikan,
             id_periode,
          },
       },
-      select: { id: true },
-   });
-
-   if (!krs) return [];
-
-   return prisma.krs_detail.findMany({
-      where: {
-         id_krs: krs.id,
-         id_kelas_kuliah: { in: id_kelas_kuliah },
+      select: {
+         status: true,
+         krs_detail: {
+            select: {
+               id_kelas_kuliah: true,
+               kelas_kuliah: {
+                  select: {
+                     matakuliah: { select: { id: true, sks: true } },
+                  },
+               },
+            },
+         },
       },
-      select: { id_kelas_kuliah: true },
    });
 };
 
@@ -1263,6 +1262,7 @@ export const getProdiMahasiswa = async (prisma: PrismaClient, id_riwayat_pendidi
    const rp = await prisma.riwayat_pendidikan.findUnique({
       where: { id: id_riwayat_pendidikan },
       select: {
+         nim: true,
          id_prodi: true,
          id_tahun_kurikulum: true,
          id_sistem_kuliah: true,
@@ -1283,6 +1283,7 @@ export const syncKRSRepository = async (prisma: PrismaClient, payload: KrsPayloa
       update: { ...payload, update_at: DateHelper.now() },
       select: {
          id: true,
+         status: true,
       },
    });
 };
@@ -1344,11 +1345,49 @@ export const submitAjukanKRSRepository = async (prisma: PrismaClient, payload: {
    });
 };
 
-export const deleteKRSDetailRepository = async (prisma: PrismaClient, id_krs_detail: string) => {
-   return await prisma.krs_detail.delete({
-      where: {
-         id: id_krs_detail,
+export const getKRSDetailUntukDihapusRepository = async (prisma: PrismaClient, id_krs_detail: string) => {
+   return await prisma.krs_detail.findUnique({
+      where: { id: id_krs_detail },
+      select: {
+         id_krs: true,
+         id_kelas_kuliah: true,
+         krs: {
+            select: {
+               status: true,
+               periode: { select: { status: true } },
+               riwayat_pendidikan: { select: { nim: true } },
+            },
+         },
       },
+   });
+};
+
+/** Status KRS berubah (misalnya diajukan mahasiswa) setelah diperiksa, sehingga kelasnya tidak boleh lagi diubah. */
+export class KRSTidakDapatDiubahError extends Error {}
+
+/** Menghapus kelas dari KRS draft dan mengembalikan satu kursi ke kelasnya. */
+export const deleteKRSDetailRepository = async (
+   prisma: PrismaClient,
+   payload: { id_krs_detail: string; id_krs: string; id_kelas_kuliah: string; username?: string },
+) => {
+   await prisma.$transaction(async (tx) => {
+      // Kelas dikunci lebih dulu, lalu KRS: urutan yang sama seperti saat menambah kelas agar tidak deadlock.
+      // Raw SQL: decrement Prisma tidak bisa menahan nilai di batas 0 (GREATEST) maupun memperlakukan NULL sebagai 0.
+      await tx.$executeRaw`
+         UPDATE "kelas_kuliah"
+         SET "terisi" = GREATEST(COALESCE("terisi", 0) - 1, 0)
+         WHERE "id" = ${payload.id_kelas_kuliah}::uuid
+      `;
+
+      const krs = await tx.krs.updateMany({
+         where: { id: payload.id_krs, status: "DRAFT" },
+         data: { user_modified: payload.username, update_at: DateHelper.now() },
+      });
+      const detail = await tx.krs_detail.deleteMany({ where: { id: payload.id_krs_detail } });
+
+      if (krs.count === 0 || detail.count === 0) {
+         throw new KRSTidakDapatDiubahError();
+      }
    });
 };
 
@@ -2718,6 +2757,7 @@ export const getPengisianKRSDaftarKRSTersimpanRepository = async (
             id: true,
             id_periode: true,
             status: true,
+            catatan: true,
             krs_detail: {
                select: {
                   id: true,

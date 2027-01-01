@@ -8,6 +8,15 @@ export type RingkasanPengajuanKrs = {
    jumlah_kelas: number;
 };
 
+/** Alasan kelas pada KRS tidak bisa ditambah atau dihapus, atau null bila bisa. */
+export const alasanKelasTidakBisaDiubah = (krs: Pick<RingkasanPengajuanKrs, "status" | "periode_aktif">): string | null => {
+   if (!krs.periode_aktif) return "Hanya KRS pada periode aktif yang dapat diubah.";
+   if (krs.status === "DISETUJUI") return "KRS sudah disetujui. Buka kembali lewat menu Persetujuan KRS sebelum mengubah kelasnya.";
+   if (krs.status !== "DRAFT") return "KRS sedang menunggu persetujuan. Kembalikan lewat menu Persetujuan KRS sebelum mengubah kelasnya.";
+
+   return null;
+};
+
 /** Alasan KRS tidak bisa diajukan, atau null bila bisa. Sama dengan aturan pengajuan di service mahasiswa. */
 export const alasanTidakBisaDiajukan = (krs: RingkasanPengajuanKrs): string | null => {
    if (!krs.periode_aktif) return "KRS ini bukan untuk periode yang sedang aktif.";

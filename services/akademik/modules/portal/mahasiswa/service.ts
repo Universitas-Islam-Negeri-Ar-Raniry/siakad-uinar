@@ -19,7 +19,9 @@ import {
    getDetailKelasKuliahRepository,
    getDetailRepository,
    getEnrolledKelasKuliahJadwalRepository,
-   getExistingKRSDetailByKelasIds,
+   getKRSPeriodeRepository,
+   getKRSDetailUntukDihapusRepository,
+   KRSTidakDapatDiubahError,
    getKurikulumMahasiswaRepository,
    getKurikulumProdiRepository,
    getMahasiswaStatusSemester,
@@ -102,7 +104,7 @@ import { buildCacheKey } from "../../../helpers/redis/cache-key";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { PayloadSuntingKRS } from "./schema";
-import { alasanTidakBisaDiajukan } from "./aturan-krs";
+import { alasanKelasTidakBisaDiubah, alasanTidakBisaDiajukan } from "./aturan-krs";
 import { LulusMatkul } from "../../../../types/lulus_matkul";
 import { ID_SISTEM_KULIAH_REGULER } from "../../data-pelengkap/perguruan-tinggi/sistem-kuliah/constants";
 
@@ -883,6 +885,17 @@ function isJadwalBentrok(
 
 class KapasitasKelasTerpenuhiError extends Error {}
 
+const PESAN_STATUS_KRS_BERUBAH = "Status KRS baru saja berubah. Muat ulang halaman lalu coba lagi.";
+
+/** Kelas di KRS berubah: portal, daftar kelas kuliah (jumlah peserta), dan halaman KRS mahasiswa ikut disegarkan. */
+const segarkanCachePengisianKRS = async (nim: string) => {
+   await Promise.all([
+      forgetByPattern("GET:/portal/mahasiswa*"),
+      forgetByPattern("GET:/perkuliahan/kelas/kelas-kuliah*"),
+      segarkanCacheKrsMahasiswa(nim),
+   ]);
+};
+
 export const getDaftarPengisianKRSService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const query = request.query as {
       id_riwayat_pendidikan: string;
@@ -954,6 +967,18 @@ export const submitPengisianKRSService = async (prisma: PrismaClient, request: F
       });
    }
 
+   const krsTersimpan = await getKRSPeriodeRepository(prisma, body.id_riwayat_pendidikan, Number(periodeAktif.id_periode));
+   const alasan = krsTersimpan ? alasanKelasTidakBisaDiubah({ status: krsTersimpan.status, periode_aktif: true }) : null;
+
+   if (alasan) {
+      return reply.status(409).send({
+         success: false,
+         message: alasan,
+      });
+   }
+
+   const kelasTersimpan = krsTersimpan?.krs_detail ?? [];
+
    // 3. Validasi kelas kuliah
    const kelasKuliah = await getDetailKelasKuliahRepository(prisma, IDKelasKuliah);
 
@@ -996,27 +1021,24 @@ export const submitPengisianKRSService = async (prisma: PrismaClient, request: F
       });
    }
 
-   // 6. Validasi mata kuliah ganda (dalam satu semester)
-   const matakuliahIds = kelasKuliah.map((k) => k.matakuliah.id);
-   const duplicateMatakuliah = matakuliahIds.filter((id, index) => matakuliahIds.indexOf(id) !== index);
-   if (duplicateMatakuliah.length > 0) {
-      return reply.status(400).send({
-         success: false,
-         message: "Terdapat mata kuliah yang sama dalam pilihan KRS.",
-      });
-   }
-
-   // 7. Validasi duplikasi kelas (sudah terdaftar)
-   const existingKelasDuplikat = await getExistingKRSDetailByKelasIds(
-      prisma,
-      body.id_riwayat_pendidikan,
-      Number(periodeAktif?.id_periode),
-      IDKelasKuliah,
-   );
-   if (existingKelasDuplikat.length > 0) {
+   // 6. Validasi kelas yang sudah terdaftar
+   if (kelasTersimpan.some((item) => IDKelasKuliah.includes(item.id_kelas_kuliah))) {
       return reply.status(400).send({
          success: false,
          message: "Beberapa kelas sudah terdaftar pada KRS sebelumnya.",
+      });
+   }
+
+   // 7. Validasi mata kuliah ganda, antar pilihan maupun dengan KRS tersimpan
+   const matakuliahTersimpan = kelasTersimpan.map((item) => item.kelas_kuliah.matakuliah.id);
+   const matakuliahIds = kelasKuliah.map((k) => k.matakuliah.id);
+   const matakuliahGanda = kelasKuliah.filter(
+      (k, index) => matakuliahTersimpan.includes(k.matakuliah.id) || matakuliahIds.indexOf(k.matakuliah.id) !== index,
+   );
+   if (matakuliahGanda.length > 0) {
+      return reply.status(400).send({
+         success: false,
+         message: `Mata kuliah ${matakuliahGanda.map((k) => k.matakuliah.nama).join(", ")} diambil lebih dari sekali.`,
       });
    }
 
@@ -1062,14 +1084,16 @@ export const submitPengisianKRSService = async (prisma: PrismaClient, request: F
       }
    }
 
-   // 9. Validasi SKS
-   const sksSemester = Number(statusSemester.sks_semester) ?? 0;
-   const sksYangDipilih = kelasKuliah.reduce((total, item) => Number(total) + Number(item.matakuliah_kurikulum.matakuliah.sks), 0);
+   // 9. Validasi SKS: yang sudah tersimpan ikut dihitung
+   const sksSemester = Number(statusSemester.sks_semester ?? 0);
+   const sksTersimpan = kelasTersimpan.reduce((total, item) => total + Number(item.kelas_kuliah.matakuliah.sks), 0);
+   const sksYangDipilih = kelasKuliah.reduce((total, item) => total + Number(item.matakuliah.sks), 0);
+   const totalSKS = sksTersimpan + sksYangDipilih;
 
-   if (sksYangDipilih > sksSemester) {
+   if (totalSKS > sksSemester) {
       return reply.status(400).send({
          success: false,
-         message: `SKS yang dipilih (${sksYangDipilih}) melebihi batas (${sksSemester}).`,
+         message: `Total SKS (${sksTersimpan} tersimpan + ${sksYangDipilih} baru = ${totalSKS}) melebihi batas ${sksSemester} SKS.`,
       });
    }
 
@@ -1098,10 +1122,16 @@ export const submitPengisianKRSService = async (prisma: PrismaClient, request: F
             user_modified: username,
          });
 
+         // Cegah KRS yang diajukan mahasiswa pada saat bersamaan ikut berubah.
+         if (krs.status !== "DRAFT") {
+            throw new KRSTidakDapatDiubahError();
+         }
+
          const payloadKRSDetail = IDKelasKuliah.map((id_kelas_kuliah) => ({
             id_krs: krs.id,
             id_kelas_kuliah,
             status: status_krs.DRAFT,
+            user_modified: username,
          }));
 
          await syncKRSDetailRepository(tx as PrismaClient, payloadKRSDetail);
@@ -1114,10 +1144,17 @@ export const submitPengisianKRSService = async (prisma: PrismaClient, request: F
          });
       }
 
+      if (error instanceof KRSTidakDapatDiubahError) {
+         return reply.status(409).send({
+            success: false,
+            message: PESAN_STATUS_KRS_BERUBAH,
+         });
+      }
+
       throw error;
    }
 
-   await forgetByPattern("GET:/portal/mahasiswa/pengisian-kartu-rencana-studi*");
+   await segarkanCachePengisianKRS(prodiMahasiswa.nim);
 
    return reply.send({
       success: true,
@@ -1160,7 +1197,7 @@ export const submitAjukanKRSService = async (prisma: PrismaClient, request: Fast
    if (updated === 0) {
       return reply.status(409).send({
          success: false,
-         message: "Status KRS baru saja berubah. Muat ulang halaman lalu coba lagi.",
+         message: PESAN_STATUS_KRS_BERUBAH,
       });
    }
 
@@ -1175,8 +1212,46 @@ export const submitAjukanKRSService = async (prisma: PrismaClient, request: Fast
 export const deleteKRSDetailService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const params = request.params as { id_krs_detail: string };
 
-   await deleteKRSDetailRepository(prisma, params.id_krs_detail);
-   await forgetByPattern("GET:/portal/mahasiswa/pengisian-kartu-rencana-studi*");
+   const krsDetail = await getKRSDetailUntukDihapusRepository(prisma, params.id_krs_detail);
+
+   if (!krsDetail) {
+      return reply.status(404).send({
+         success: false,
+         message: "Data tidak ditemukan",
+      });
+   }
+
+   const alasan = alasanKelasTidakBisaDiubah({
+      status: krsDetail.krs.status,
+      periode_aktif: krsDetail.krs.periode.status === "AKTIF",
+   });
+
+   if (alasan) {
+      return reply.status(409).send({
+         success: false,
+         message: alasan,
+      });
+   }
+
+   try {
+      await deleteKRSDetailRepository(prisma, {
+         id_krs_detail: params.id_krs_detail,
+         id_krs: krsDetail.id_krs,
+         id_kelas_kuliah: krsDetail.id_kelas_kuliah,
+         username: request.user?.preferred_username,
+      });
+   } catch (error) {
+      if (error instanceof KRSTidakDapatDiubahError) {
+         return reply.status(409).send({
+            success: false,
+            message: PESAN_STATUS_KRS_BERUBAH,
+         });
+      }
+
+      throw error;
+   }
+
+   await segarkanCachePengisianKRS(krsDetail.krs.riwayat_pendidikan.nim);
 
    return reply.send({
       success: true,
