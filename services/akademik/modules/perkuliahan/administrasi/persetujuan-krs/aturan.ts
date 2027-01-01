@@ -1,7 +1,7 @@
 import type { StatusKrs } from "../../../../../types/status_krs";
 
 /** Status mahasiswa yang boleh mengisi KRS; sama dengan aturan di pengisian KRS mahasiswa. */
-const STATUS_BOLEH_KRS = ["A", "M"];
+export const STATUS_BOLEH_KRS = ["A", "M"];
 
 export type RingkasanKrs = {
    status: StatusKrs | null;
