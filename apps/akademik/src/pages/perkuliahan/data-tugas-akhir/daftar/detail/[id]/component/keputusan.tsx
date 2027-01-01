@@ -12,7 +12,7 @@ import { resetServerErrors } from "@/hooks/reset-server-errors";
 import { usePutMutation } from "@/hooks/use-put-mutation";
 import type { IyaTidak } from "@/lib/types/iya_tidak";
 import { Check, Undo2, X } from "lucide-react";
-import { statusPeriksa } from "../../../syarat";
+import { statusPeriksa, type KeputusanDilihat } from "../../../syarat";
 
 const daftarKeputusan = {
    SETUJU: {
@@ -42,6 +42,8 @@ export type TujuanKeputusan = {
    /** Nama syarat atau topik bimbingan yang diputuskan. */
    nama: string;
    url: string;
+   /** Keputusan yang sedang tampil; server menolak bila pemeriksa lain sudah mengubahnya. */
+   sebelumnya: KeputusanDilihat;
    payload?: Record<string, string>;
    /** Kunci query yang dimuat ulang; daftar dan detail punya kunci berbeda. */
    refetch: string[];
@@ -80,7 +82,7 @@ type KesalahanServer = { success?: boolean; message?: string; errors?: Record<st
 
 /** Dipasang di luar tabel: isi sel dibuat ulang setiap data dimuat, sehingga catatan yang sedang diketik akan hilang. */
 export function DialogKeputusan({ tujuan, onClose }: Readonly<DialogProps>) {
-   const { mutate, isPending } = usePutMutation<Record<string, string>>(tujuan.url);
+   const { mutate, isPending } = usePutMutation<Record<string, unknown>>(tujuan.url);
 
    const selesai = () => {
       tujuan.refetch.forEach((item) => void queryClient.invalidateQueries({ queryKey: [item] }));
@@ -91,7 +93,7 @@ export function DialogKeputusan({ tujuan, onClose }: Readonly<DialogProps>) {
       defaultValues: { catatan: "" },
       onSubmit: ({ value }) => {
          mutate(
-            { ...tujuan.payload, keputusan: tujuan.keputusan, catatan: value.catatan },
+            { ...tujuan.payload, sebelumnya: tujuan.sebelumnya, keputusan: tujuan.keputusan, catatan: value.catatan },
             {
                onSuccess: () => {
                   gooeyToast.success("Hasil pemeriksaan berhasil disimpan.");

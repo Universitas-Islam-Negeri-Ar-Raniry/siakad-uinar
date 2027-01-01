@@ -120,6 +120,23 @@ export const payloadBimbingan = {
    additionalProperties: false,
 };
 
+/** Keputusan yang tampil di layar pemeriksa saat ia memutuskan. */
+const sebelumnya = {
+   type: "object",
+   required: ["nilai", "catatan"],
+   properties: {
+      nilai: { type: ["string", "null"], enum: ["IYA", "TIDAK", null] },
+      catatan: { type: ["string", "null"] },
+   },
+   additionalProperties: false,
+};
+
+export const payloadUbahBimbingan = {
+   ...payloadBimbingan,
+   required: [...payloadBimbingan.required, "sebelumnya"],
+   properties: { ...payloadBimbingan.properties, sebelumnya },
+};
+
 export const id_konsultasi_bimbingan_ta = {
    type: "object",
    required: ["id_konsultasi_bimbingan_ta"],
@@ -163,18 +180,19 @@ export const id_jenis_aktivitas_mahasiswa = {
 const keputusan = {
    keputusan: { type: "string", enum: ["SETUJU", "TOLAK", "BATAL"] },
    catatan: { type: ["string", "null"], maxLength: 2000 },
+   sebelumnya,
 };
 
 export const payloadKeputusanBimbingan = {
    type: "object",
-   required: ["keputusan"],
+   required: ["keputusan", "sebelumnya"],
    properties: keputusan,
    additionalProperties: false,
 };
 
 export const payloadLampiranSyaratUjian = {
    type: "object",
-   required: ["id_tugas_akhir", "id_syarat_tugas_akhir", "file_name", "keputusan"],
+   required: ["id_tugas_akhir", "id_syarat_tugas_akhir", "file_name", "keputusan", "sebelumnya"],
    properties: {
       id_tugas_akhir: { type: "string", format: "uuid" },
       id_syarat_tugas_akhir: { type: "string", format: "uuid" },

@@ -1,5 +1,6 @@
 import { withForm } from "@/hooks/form";
 import { appFormsValues, endpoint, type ContentOptions } from "../../../../utils";
+import { keputusanDilihat } from "../../../../syarat";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { getFieldError } from "@/hooks/get-field-error";
 import { composeValidators, notInList, required } from "@/hooks/validation-schema";
@@ -45,6 +46,7 @@ export const FormsEditBimbingan = withForm({
             {
                ...appFormsValues,
                ...mapKonsultasiBimbinganTaToFormValues(contentDetail),
+               sebelumnya: keputusanDilihat(contentDetail.disetujui, contentDetail.catatan),
             },
             { keepDefaultValues: true },
          );
