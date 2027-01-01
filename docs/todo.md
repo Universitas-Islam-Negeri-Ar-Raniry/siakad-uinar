@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (17)
 
-- [Menu Jadwal di portal dosen](#todo-jadwal-dosen) (2 terbuka, 12 selesai)
+- [Menu Jadwal di portal dosen](#todo-jadwal-dosen) (1 terbuka, 13 selesai)
 - [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
@@ -3171,7 +3171,7 @@ Branch: `feat/jadwal-dosen`. Hanya untuk dilihat, tanpa perubahan database. Data
 - [x] Lint dan build frontend; typecheck, tes, dan knip di root.
 - [x] Uji di browser: desktop, HP, data kosong, dan layanan gagal.
 - [x] Tinjau diff.
-- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [x] Commit, push, buka PR #75, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Jadwal Kepaniteraan belum dikerjakan: database dan kode belum memiliki datanya. Menunya tetap menampilkan "Halaman belum tersedia".
