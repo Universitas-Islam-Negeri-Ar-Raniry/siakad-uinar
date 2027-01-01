@@ -1,6 +1,6 @@
 # SIAKAD UIN Ar-Raniry
 
-Monorepo aplikasi akademik, portal mahasiswa, administrasi, MBKM, PMB, dashboard dan pelaporan, serta layanan backend.
+Monorepo aplikasi akademik, portal mahasiswa, administrasi, MBKM, PMB, dashboard dan pelaporan, portal dosen, serta layanan backend.
 
 ## Struktur
 
@@ -35,12 +35,13 @@ bun run akademik
 bun run administrasi
 bun run mahasiswa
 bun run dashboard-dan-pelaporan
+bun run dosen
 bun run pmb      # portal staf, portal pendaftar, dan API PMB
 bun run landing  # landing page dan API Akademik
 bun run --parallel dev:mbkm dev:mbkm:service
 ```
 
-Frontend development memakai port `11000`–`11007` agar bisa dijalankan tanpa hak akses root di macOS; port Compose `1000`–`1007` tetap untuk layanan Docker. Port API development mengikuti port host di Compose.
+Frontend development memakai port `11000`–`11008` agar bisa dijalankan tanpa hak akses root di macOS; port Compose `1000`–`1008` tetap untuk layanan Docker. Port API development mengikuti port host di Compose.
 
 | Aplikasi | Port development | Port Compose | API |
 | --- | ---: | ---: | ---: |
@@ -52,6 +53,7 @@ Frontend development memakai port `11000`–`11007` agar bisa dijalankan tanpa h
 | PMB | 11005 | 1005 | 3005 |
 | PMB frontend | 11006 | 1006 | — |
 | Dashboard & Pelaporan | 11007 | 1007 | 3008 |
+| Dosen | 11008 | 1008 | 3009 |
 | API aplikasi internal | — | — | 3007 |
 
 Worker dijalankan terpisah karena memproses antrean dan membutuhkan Redis, RabbitMQ, serta database:

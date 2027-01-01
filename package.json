@@ -47,6 +47,7 @@
       "akademik": "bun run --parallel dev:akademik dev:akademik:service",
       "administrasi": "bun run --parallel dev:administrasi dev:administrasi:service",
       "dashboard-dan-pelaporan": "bun run --parallel dev:dashboard-dan-pelaporan dev:dashboard-dan-pelaporan:service",
+      "dosen": "bun run --parallel dev:dosen dev:dosen:service",
       "mahasiswa": "bun run --parallel dev:mahasiswa dev:mahasiswa:service",
       "dev:landing": "cd apps/landing-page && bun dev --open",
       "dev:akademik": "cd apps/akademik && bun dev --open",
@@ -56,6 +57,7 @@
       "dev:pmb-frontend": "cd apps/pmb-frontend && bun dev --open",
       "dev:pmb": "cd apps/pmb && bun dev --open",
       "dev:dashboard-dan-pelaporan": "cd apps/dashboard-dan-pelaporan && bun dev --open",
+      "dev:dosen": "cd apps/dosen && bun dev --open",
       "dev:akademik:service": "API_PORT_AKADEMIK=3000 bun --watch run services/akademik/app.ts",
       "dev:administrasi:service": "API_PORT_AKADEMIK=3001 bun --watch run services/administrasi/app.ts",
       "dev:mbkm:service": "API_PORT_AKADEMIK=3003 bun --watch run services/mbkm/app.ts",
@@ -63,6 +65,7 @@
       "dev:pmb:service": "API_PORT_AKADEMIK=3005 bun --watch run services/pmb/app.ts",
       "dev:integrasi:service": "API_PORT_AKADEMIK=3007 bun --watch run services/integrasi/app.ts",
       "dev:dashboard-dan-pelaporan:service": "API_PORT_AKADEMIK=3008 bun --watch run services/dashboard-dan-pelaporan/app.ts",
+      "dev:dosen:service": "API_PORT_AKADEMIK=3009 bun --watch run services/dosen/app.ts",
       "dev:worker": "WORKER_PORT=3006 bun --watch run services/akademik/worker.ts",
       "dev:worker:administrasi": "WORKER_ADMINISTRASI_PORT=3002 bun --watch run services/administrasi/worker.ts",
       "start:akademik:service": "bun run services/dist/services/akademik/app.js",
@@ -72,6 +75,7 @@
       "start:pmb:service": "bun run services/dist/services/pmb/app.js",
       "start:integrasi:service": "bun run services/dist/services/integrasi/app.js",
       "start:dashboard-dan-pelaporan:service": "bun run services/dist/services/dashboard-dan-pelaporan/app.js",
+      "start:dosen:service": "bun run services/dist/services/dosen/app.js",
       "start:worker": "bun run services/dist/services/akademik/worker.js",
       "start:worker:administrasi": "bun run services/dist/services/administrasi/worker.js",
       "prisma:generate": "bunx --bun prisma generate",
@@ -82,7 +86,7 @@
       "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
       "build": "NODE_OPTIONS=--max-old-space-size=8192 tsc",
       "prisma:pull": "bunx --bun prisma db pull && bun run prisma:generate && bun run prisma:types",
-      "prisma:types": "bun run prisma:types:service && bun run prisma:types:akademik && bun run prisma:types:administrasi && bun run prisma:types:mbkm && bun run prisma:types:mahasiswa && bun run prisma:types:pmb && bun run prisma:types:dashboard-dan-pelaporan",
+      "prisma:types": "bun run prisma:types:service && bun run prisma:types:akademik && bun run prisma:types:administrasi && bun run prisma:types:mbkm && bun run prisma:types:mahasiswa && bun run prisma:types:pmb && bun run prisma:types:dashboard-dan-pelaporan && bun run prisma:types:dosen",
       "prisma:types:service": "bun run prisma:type:service && bun run prisma:enum:service",
       "prisma:type:service": "bun scripts/prisma-type-service.ts --out services/types",
       "prisma:enum:service": "bun scripts/prisma-enum.ts --out services/types",
@@ -103,6 +107,9 @@
       "prisma:enum:pmb": "bun scripts/prisma-enum.ts --out apps/pmb/src/lib/types",
       "prisma:types:dashboard-dan-pelaporan": "bun run prisma:type:dashboard-dan-pelaporan && bun run prisma:enum:dashboard-dan-pelaporan",
       "prisma:type:dashboard-dan-pelaporan": "bun scripts/prisma-type.ts --out apps/dashboard-dan-pelaporan/src/lib/types",
-      "prisma:enum:dashboard-dan-pelaporan": "bun scripts/prisma-enum.ts --out apps/dashboard-dan-pelaporan/src/lib/types"
+      "prisma:enum:dashboard-dan-pelaporan": "bun scripts/prisma-enum.ts --out apps/dashboard-dan-pelaporan/src/lib/types",
+      "prisma:types:dosen": "bun run prisma:type:dosen && bun run prisma:enum:dosen",
+      "prisma:type:dosen": "bun scripts/prisma-type.ts --out apps/dosen/src/lib/types",
+      "prisma:enum:dosen": "bun scripts/prisma-enum.ts --out apps/dosen/src/lib/types"
    }
 }

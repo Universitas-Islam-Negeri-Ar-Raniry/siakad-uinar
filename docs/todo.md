@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (16)
 
-- [Filter pencarian di halaman Sinkron Data](#todo-filter-sinkron-data) (1 terbuka, 6 selesai)
+- [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (6 terbuka, 14 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
 - [Todo: Detail Keuangan (baris 3 card 1)](#todo-dashboard-detail-keuangan) (1 terbuka, 7 selesai)
@@ -21,8 +21,9 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 - [TODO Sinkron Kurikulum Mahasiswa dari Sevima](#todo-sinkron-kurikulum-mahasiswa) (1 terbuka, 10 selesai)
 - [Unggah syarat ujian dan konsultasi bimbingan di portal mahasiswa](#todo-syarat-ujian-dan-bimbingan-mahasiswa) (5 terbuka, 81 selesai)
 
-## Daftar isi: Selesai (117)
+## Daftar isi: Selesai (118)
 
+- [Filter pencarian di halaman Sinkron Data](#todo-filter-sinkron-data)
 - [Hapus dialog pintasan daftar modul di aplikasi mahasiswa](#todo-hapus-pintasan-modul-mahasiswa)
 - [Aturan centang item pasca-merge di `CLAUDE.md`](#todo-aturan-checklist-pasca-merge)
 - [Hapus submenu Daftar Module di aplikasi mahasiswa](#todo-hapus-daftar-module-mahasiswa)
@@ -3115,4 +3116,36 @@ Branch: `feat/filter-sinkron-data`. Kartu berasal dari `sync-config.ts`, jadi di
 - [x] Lint dan build (termasuk typecheck).
 - [x] Cek di browser: cari, tanpa hasil, hapus pencarian, dan layar HP.
 - [x] Commit, push, buka PR #73, dan jalankan `bun run commit:pdf`.
+- [x] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+
+---
+
+<a id="todo-modul-dosen"></a>
+
+## Modul Dosen: kerangka aplikasi dan layanan
+
+Branch: `feat/modul-dosen`. Akses lewat peran `dosen`, tanpa perubahan database. Port: 11008 (development), 1008 (Compose), 3009 (API). Fitur dikerjakan terpisah.
+
+- [x] Analisis struktur aplikasi, layanan, port, dan pendaftaran modul yang ada.
+- [x] Layanan: tes akses ditulis dan terbukti gagal.
+- [x] Layanan `services/dosen`: login, pembatasan peran `dosen`, dan rute; tes lulus.
+- [x] Frontend: tes `statusAkses` ditulis dan terbukti gagal.
+- [x] Frontend `apps/dosen`: kerangka, beranda, dan pesan akses ditolak; tes lulus.
+- [x] Buat tipe Prisma untuk aplikasi baru.
+- [x] Daftarkan di `package.json`, knip, Compose, CI, deploy, firewall, `.env.example`, dan README.
+- [x] Lint dan build frontend; typecheck, tes, dan knip di root.
+- [x] Uji di browser: beranda, layar HP, akses ditolak, dan layanan mati.
+- [x] Tinjau diff.
+- [x] Daftar menu sidebar: beranda, bimbingan, jadwal, perkuliahan, dan laporan beserta submenunya.
+- [x] Menu yang halamannya belum dibuat menampilkan keterangan, bukan layar kosong.
+- [x] Betulkan sidebar yang tidak terbuka di HP: hook `UseSidebar` diganti `useSidebar` agar dikenali React Compiler (hanya di `apps/dosen`).
+- [x] Cek setiap menu di browser (desktop dan HP); lint dan build.
+- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+
+Sebelum dipakai di produksi:
+
+- [ ] Buat `apps/dosen/.env.production` berisi alamat API dosen, dan jalankan ulang `siakad-firewall.sh` sebelum container dinyalakan.
+- [ ] Arahkan `/dosen/` dan alamat API dosen di reverse proxy.
+- [ ] Setelah proxy siap: landing page mengalihkan peran `dosen` ke `/dosen`. Kalau lebih dulu, login dosen berputar di landing page.
+- [ ] Pastikan username login dosen sama dengan NIP di data pengajar dan pembimbing.

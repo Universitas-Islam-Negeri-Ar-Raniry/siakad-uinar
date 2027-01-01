@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for app in akademik administrasi dashboard-dan-pelaporan landing-page mahasiswa mbkm pmb pmb-frontend; do
+          for app in akademik administrasi dashboard-dan-pelaporan dosen landing-page mahasiswa mbkm pmb pmb-frontend; do
             echo "::group::Install apps/$app"
             (cd "apps/$app" && bun install --frozen-lockfile)
             echo "::endgroup::"
@@ -97,6 +97,7 @@ jobs:
           - akademik
           - administrasi
           - dashboard-dan-pelaporan
+          - dosen
           - landing-page
           - mahasiswa
           - mbkm
