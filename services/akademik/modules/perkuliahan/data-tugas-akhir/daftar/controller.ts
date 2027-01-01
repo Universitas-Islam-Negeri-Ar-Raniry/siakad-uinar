@@ -19,6 +19,7 @@ import {
    getSyaratTugasAkhirService,
    updateBimbinganService,
    updateService,
+   putuskanBimbinganService,
    updateLampiranSyaratUjianService,
    uploadFileLampiranBimbinganService,
    uploadFileLampiranSyaratUjianService,
@@ -50,11 +51,13 @@ import {
    keyword,
    payloadBimbingan,
    payloadJadwalUjian,
+   payloadKeputusanBimbingan,
    payloadLampiranSyaratUjian,
    payloadNilaiAkhir,
    payloadSubmitPembimbing,
    payloadTugasAkhir,
 } from "./schema";
+import { milikProdi } from "../../../../middleware/akses-operator";
 
 export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = async (fastify) => {
    const { prisma } = fastify;
@@ -62,6 +65,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
    fastify.get(
       "",
       {
+         config: { aksesOperator: "disaring" },
          schema: {
             tags: ["Perkuliahan"],
             querystring: {
@@ -150,6 +154,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
    fastify.get(
       "/:id_tugas_akhir",
       {
+         config: milikProdi("tugas_akhir", "params"),
          schema: {
             tags: ["Perkuliahan"],
             params: id_tugas_akhir,
@@ -166,6 +171,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
          fastify.get(
             "",
             {
+               config: milikProdi("tugas_akhir", "query"),
                schema: {
                   tags: ["Perkuliahan"],
                   querystring: id_tugas_akhir,
@@ -242,6 +248,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
          fastify.get(
             "",
             {
+               config: milikProdi("tugas_akhir", "query"),
                schema: {
                   tags: ["Perkuliahan"],
                   querystring: id_tugas_akhir,
@@ -294,6 +301,22 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
             async (request: FastifyRequest, reply: FastifyReply) => await uploadFileLampiranBimbinganService(prisma, request, reply),
          );
 
+         fastify.put(
+            "/keputusan/:id_konsultasi_bimbingan_ta",
+            {
+               config: milikProdi("konsultasi_bimbingan_ta", "params"),
+               schema: {
+                  tags: ["Perkuliahan"],
+                  params: id_konsultasi_bimbingan_ta,
+                  body: payloadKeputusanBimbingan,
+                  response: {
+                     200: responseSubmitSuccess,
+                  },
+               },
+            },
+            async (request: FastifyRequest, reply: FastifyReply) => await putuskanBimbinganService(prisma, request, reply),
+         );
+
          fastify.delete(
             "/:id_konsultasi_bimbingan_ta",
             {
@@ -311,6 +334,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
          fastify.get(
             "/:id_konsultasi_bimbingan_ta",
             {
+               config: milikProdi("konsultasi_bimbingan_ta", "params"),
                schema: {
                   tags: ["Perkuliahan"],
                   params: id_konsultasi_bimbingan_ta,
@@ -345,11 +369,10 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
          fastify.get(
             "/syarat-tugas-akhir",
             {
+               config: milikProdi("tugas_akhir", "query"),
                schema: {
                   tags: ["Perkuliahan"],
-                  querystring: {
-                     allOf: [id_jenis_aktivitas_mahasiswa, id_program_studi, id_fakultas, id_tugas_akhir],
-                  },
+                  querystring: id_tugas_akhir,
                   response: {
                      200: responseSuccess,
                   },
@@ -361,6 +384,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
          fastify.get(
             "/lampiran",
             {
+               config: milikProdi("tugas_akhir", "query"),
                schema: {
                   tags: ["Perkuliahan"],
                   querystring: {
@@ -387,6 +411,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
          fastify.put(
             "/lampiran",
             {
+               config: milikProdi("tugas_akhir", "body"),
                schema: {
                   tags: ["Perkuliahan"],
                   body: payloadLampiranSyaratUjian,

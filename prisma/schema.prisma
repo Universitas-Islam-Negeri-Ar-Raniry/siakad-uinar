@@ -2613,6 +2613,7 @@ model konsultasi_bimbingan_ta {
   disetujui              iya_tidak?              @default(TIDAK)
   deskripsi              String?
   link_pendukung         String?                 @db.VarChar
+  catatan                String?                 @db.VarChar
   create_at              DateTime?               @db.Timestamp(6)
   update_at              DateTime?               @db.Timestamp(6)
   user_modified          String?                 @db.VarChar
@@ -2641,6 +2642,7 @@ model lampiran_syarat_ujian_ta {
   file_name             String?            @db.VarChar
   view_link             String?            @db.VarChar
   download_link         String?            @db.VarChar
+  catatan               String?            @db.VarChar
   create_at             DateTime?          @db.Timestamp(6)
   update_at             DateTime?          @db.Timestamp(6)
   user_modified         String?            @db.VarChar

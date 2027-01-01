@@ -14,6 +14,7 @@ export interface KonsultasiBimbinganTa {
    disetujui?: IyaTidak;
    deskripsi?: string;
    link_pendukung?: string;
+   catatan?: string;
    create_at?: Date;
    update_at?: Date;
    user_modified?: string;
@@ -47,6 +48,7 @@ export interface KonsultasiBimbinganTaFormValues {
    disetujui: string;
    deskripsi: string;
    link_pendukung: string;
+   catatan: string;
    create_at: string;
    update_at: string;
    user_modified: string;
@@ -60,6 +62,7 @@ export const konsultasiBimbinganTaFormDefaults: KonsultasiBimbinganTaFormValues 
    disetujui: "TIDAK",
    deskripsi: "",
    link_pendukung: "",
+   catatan: "",
    create_at: "",
    update_at: "",
    user_modified: "",
@@ -75,6 +78,7 @@ export const mapKonsultasiBimbinganTaToFormValues = (
    disetujui: String(value?.disetujui ?? ""),
    deskripsi: String(value?.deskripsi ?? ""),
    link_pendukung: String(value?.link_pendukung ?? ""),
+   catatan: String(value?.catatan ?? ""),
    create_at: konsultasiBimbinganTaFormatDateValue(value?.create_at),
    update_at: konsultasiBimbinganTaFormatDateValue(value?.update_at),
    user_modified: String(value?.user_modified ?? ""),

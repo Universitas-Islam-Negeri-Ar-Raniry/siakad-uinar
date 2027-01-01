@@ -13,6 +13,7 @@ export interface LampiranSyaratUjianTa {
    file_name?: string;
    view_link?: string;
    download_link?: string;
+   catatan?: string;
    create_at?: Date;
    update_at?: Date;
    user_modified?: string;
@@ -42,6 +43,7 @@ export interface LampiranSyaratUjianTaFormValues {
    file_name: string;
    view_link: string;
    download_link: string;
+   catatan: string;
    create_at: string;
    update_at: string;
    user_modified: string;
@@ -55,6 +57,7 @@ export const lampiranSyaratUjianTaFormDefaults: LampiranSyaratUjianTaFormValues 
    file_name: "",
    view_link: "",
    download_link: "",
+   catatan: "",
    create_at: "",
    update_at: "",
    user_modified: "",
@@ -70,6 +73,7 @@ export const mapLampiranSyaratUjianTaToFormValues = (
    file_name: String(value?.file_name ?? ""),
    view_link: String(value?.view_link ?? ""),
    download_link: String(value?.download_link ?? ""),
+   catatan: String(value?.catatan ?? ""),
    create_at: lampiranSyaratUjianTaFormatDateValue(value?.create_at),
    update_at: lampiranSyaratUjianTaFormatDateValue(value?.update_at),
    user_modified: String(value?.user_modified ?? ""),

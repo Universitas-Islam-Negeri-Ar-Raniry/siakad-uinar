@@ -12,6 +12,7 @@ export interface LampiranSyaratUjianTa {
    file_name?: string | null;
    view_link?: string | null;
    download_link?: string | null;
+   catatan?: string | null;
    create_at?: Date | null;
    update_at?: Date | null;
    user_modified?: string | null;

@@ -109,7 +109,11 @@ export const DETAIL_TABS_MENU = [
    },
 ];
 
+/** Jadwal dan nilai hanya dikelola admin. */
+export const TAB_OPERATOR: string[] = ["detail", "pembimbing", "bimbingan", "syarat-ujian"];
+
 export interface CardActionsParams {
+   isOperator: boolean;
    tabActive: ParamsTabsActive;
    handleSubmit: () => void;
    isPending: boolean;

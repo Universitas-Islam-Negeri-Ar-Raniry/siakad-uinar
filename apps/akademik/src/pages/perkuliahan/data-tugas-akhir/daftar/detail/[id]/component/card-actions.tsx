@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 const FORM_TABS: CardActionsParams["tabActive"][] = ["pembimbing", "bimbingan", "jadwal-ujian", "nilai-akhir"];
 
 export default function CardActions({
+   isOperator,
    tabActive,
    setOpenForms,
    openForms,
@@ -33,6 +34,10 @@ export default function CardActions({
             </Button>
          </>
       );
+   }
+
+   if (isOperator && !(tabActive === "bimbingan" && openDetail)) {
+      return null;
    }
 
    switch (tabActive) {

@@ -19,15 +19,11 @@ import {
    getOptionsFormsBimbinganRepository,
    getOptionsFormsRepository,
    getOptionsFormsTahapRepository,
-   getSyaratTugasAkhirRepository,
-   getSyaratTugasAkhirByIdRepository,
    updateBimbinganRepository,
    updateRepository,
    uploadFileLampiranBimbinganRepository,
-   upsertLampiranSyaratUjianRepository,
    getLampiranUploadSyaratTugasAkhirRepository,
    getLampiranSyaratUjianRepository,
-   updateLampiranSyaratUjianRepository,
    deleteRepository,
    getOptionsFormsJadwalUjianRepository,
    cariRuanganJadwalUjianRepository,
@@ -51,7 +47,15 @@ import {
    updateKRSDetailMahasiswaRepository,
    getKRSNilaiAkhirFinalRepository,
 } from "./repository";
-import { GetAllFilter, GetOptionsFormsTahapFilter, GetSyaratTugasAkhir, PayloadNilaiAkhir } from "./schema";
+import { bacaKeputusan, Keputusan } from "./aturan";
+import {
+   getSyaratMilikTugasAkhirRepository,
+   getSyaratTugasAkhirRepository,
+   putuskanBimbinganRepository,
+   putuskanLampiranRepository,
+   simpanLampiranRepository,
+} from "./pemeriksaan";
+import { GetAllFilter, GetOptionsFormsTahapFilter, PayloadNilaiAkhir } from "./schema";
 import { TugasAkhirPayload } from "../../../../../types/tugas_akhir";
 import { encode } from "html-entities";
 import { sanitizeString } from "../../../../common/helper";
@@ -86,6 +90,7 @@ export const getAllService = async (prisma: PrismaClient, request: FastifyReques
       ...query,
       take,
       skip: take * Number(query.page),
+      cakupan: request.cakupanProdi,
    };
 
    const data = await remember({
@@ -99,22 +104,38 @@ export const getAllService = async (prisma: PrismaClient, request: FastifyReques
    });
 };
 
+const tolakTanpaCatatan = (reply: FastifyReply) =>
+   reply.code(400).send({
+      success: false,
+      message: "Validasi gagal",
+      errors: { catatan: "Catatan wajib diisi." },
+   });
+
 export const updateLampiranSyaratUjianService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
-   const username = request.user?.preferred_username;
-   const body = request.body as { id_tugas_akhir: string; id_syarat_tugas_akhir: string; is_valid: IyaTidak };
+   const body = request.body as {
+      id_tugas_akhir: string;
+      id_syarat_tugas_akhir: string;
+      file_name: string;
+      keputusan: Keputusan;
+      catatan?: string | null;
+   };
+   const hasil = bacaKeputusan(body.keputusan, body.catatan);
 
-   const update = await updateLampiranSyaratUjianRepository(
-      prisma,
-      body.id_tugas_akhir,
-      body.id_syarat_tugas_akhir,
-      body.is_valid,
-      username,
-   );
+   if (!hasil) return tolakTanpaCatatan(reply);
 
-   if (update.count === 0) {
-      return reply.code(404).send({
+   const jumlah = await putuskanLampiranRepository(prisma, body, hasil, body.keputusan === "BATAL", request.user?.preferred_username);
+
+   if (jumlah === 0) {
+      const lampiran = await getLampiranSyaratUjianRepository(prisma, body.id_tugas_akhir, body.id_syarat_tugas_akhir);
+
+      // Daftar yang tampil sudah usang; cache dihapus agar muat ulang menampilkan berkas terbaru.
+      await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
+
+      return reply.code(lampiran ? 409 : 404).send({
          success: false,
-         message: "Lampiran syarat ujian tidak ditemukan.",
+         message: lampiran
+            ? "Berkas baru saja diganti mahasiswa. Muat ulang lalu periksa kembali."
+            : "Lampiran syarat ujian tidak ditemukan.",
       });
    }
 
@@ -122,12 +143,37 @@ export const updateLampiranSyaratUjianService = async (prisma: PrismaClient, req
 
    return reply.send({
       success: true,
-      message: "Status validasi berhasil diperbarui.",
+      message: "Hasil pemeriksaan berhasil disimpan.",
       data: {
          id_tugas_akhir: body.id_tugas_akhir,
          id_syarat_tugas_akhir: body.id_syarat_tugas_akhir,
-         is_valid: body.is_valid,
+         is_valid: hasil.nilai,
+         catatan: hasil.catatan,
       },
+   });
+};
+
+export const putuskanBimbinganService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const params = request.params as { id_konsultasi_bimbingan_ta: string };
+   const body = request.body as { keputusan: Keputusan; catatan?: string | null };
+   const hasil = bacaKeputusan(body.keputusan, body.catatan);
+
+   if (!hasil) return tolakTanpaCatatan(reply);
+
+   const jumlah = await putuskanBimbinganRepository(prisma, params.id_konsultasi_bimbingan_ta, hasil, request.user?.preferred_username);
+
+   if (jumlah === 0) {
+      return reply.code(404).send({
+         success: false,
+         message: "Data konsultasi bimbingan tidak ditemukan.",
+      });
+   }
+
+   await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
+
+   return reply.send({
+      success: true,
+      message: "Hasil pemeriksaan berhasil disimpan.",
    });
 };
 
@@ -390,6 +436,8 @@ export const updateBimbinganService = async (prisma: PrismaClient, request: Fast
       topik: encode(sanitizeString(body.topik) ?? ""),
       tanggal_bimbingan: new Date(body.tanggal_bimbingan),
       disetujui: body.disetujui ?? "TIDAK",
+      // Catatan hanya menjelaskan penolakan.
+      ...(body.disetujui === "IYA" && { catatan: null }),
       deskripsi: encode(sanitizeString(body.deskripsi) ?? ""),
       link_pendukung: encode(sanitizeString(body.link_pendukung) ?? ""),
       user_modified: username,
@@ -540,7 +588,7 @@ export const uploadFileLampiranSyaratUjianService = async (prisma: PrismaClient,
          });
       }
 
-      const syaratTugasAkhir = await getSyaratTugasAkhirByIdRepository(prisma, idSyaratTugasAkhir);
+      const syaratTugasAkhir = await getSyaratMilikTugasAkhirRepository(prisma, idTugasAkhir, idSyaratTugasAkhir);
 
       if (!syaratTugasAkhir) {
          return reply.status(404).send({
@@ -560,7 +608,7 @@ export const uploadFileLampiranSyaratUjianService = async (prisma: PrismaClient,
       });
 
       try {
-         await upsertLampiranSyaratUjianRepository(prisma, {
+         await simpanLampiranRepository(prisma, {
             id_tugas_akhir: idTugasAkhir,
             id_syarat_tugas_akhir: idSyaratTugasAkhir,
             file_name: uploadedFile.name,
@@ -660,18 +708,11 @@ export const getDetailBimbinganService = async (prisma: PrismaClient, request: F
 };
 
 export const getSyaratTugasAkhirService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
-   const query = request.query as GetSyaratTugasAkhir;
-
-   const filter = {
-      id_jenis_aktivitas_mahasiswa: Number(query.id_jenis_aktivitas_mahasiswa),
-      id_fakultas: query.id_fakultas,
-      id_program_studi: sanitizeString(query.id_program_studi) ?? "",
-      id_tugas_akhir: query.id_tugas_akhir,
-   };
+   const query = request.query as { id_tugas_akhir: string };
 
    const data = await remember({
       key: buildCacheKey(request),
-      callback: async () => await getSyaratTugasAkhirRepository(prisma, filter),
+      callback: async () => await getSyaratTugasAkhirRepository(prisma, query.id_tugas_akhir),
    });
 
    return reply.send({

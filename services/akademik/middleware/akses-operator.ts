@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Prisma } from "../../../generated/prisma/client";
 import { pasangPemeriksaanAwal } from "../../../prisma/keycloak-auth";
 
-type PemilikData = "riwayat_pendidikan" | "krs" | "krs_detail" | "proposal_tugas_akhir";
+type PemilikData = "riwayat_pendidikan" | "krs" | "krs_detail" | "proposal_tugas_akhir" | "tugas_akhir" | "konsultasi_bimbingan_ta";
 type SumberId = "params" | "query" | "body";
 
 /**
@@ -74,6 +74,10 @@ export function pasangAksesAkademik(fastify: FastifyInstance) {
             return await prisma.krs_detail.count({ where: { id: { in: id }, krs: { riwayat_pendidikan } } });
          case "proposal_tugas_akhir":
             return await prisma.proposal_tugas_akhir.count({ where: { id: { in: id }, riwayat_pendidikan } });
+         case "tugas_akhir":
+            return await prisma.tugas_akhir.count({ where: { id: { in: id }, riwayat_pendidikan } });
+         case "konsultasi_bimbingan_ta":
+            return await prisma.konsultasi_bimbingan_ta.count({ where: { id: { in: id }, tugas_akhir: { riwayat_pendidikan } } });
       }
    };
 

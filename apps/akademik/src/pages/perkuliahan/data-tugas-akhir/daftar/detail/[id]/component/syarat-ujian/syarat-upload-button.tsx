@@ -16,21 +16,40 @@ export default function SyaratUploadButton({
    data?: LampiranSyaratUjianTa;
    uploading: boolean;
    disabled: boolean;
-   onUpload: (event: ChangeEvent<HTMLInputElement>) => void;
+   /** Kosong bila pengguna hanya boleh melihat berkas. */
+   onUpload?: (event: ChangeEvent<HTMLInputElement>) => void;
 }) {
    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
    return (
       <ButtonGroup className="border-0 h-6">
-         <Button className="h-6 border-0" variant="outline" disabled={disabled} onClick={() => fileInputRef.current?.click()}>
-            {uploading ? <Loader2 className="animate-spin" /> : <Upload />}
-         </Button>
-         <input type="file" data-id-syarat-tugas-akhir={idSyaratTugasAkhir} ref={fileInputRef} className="hidden" onChange={onUpload} />
-         <Button asChild variant="link" className="h-6">
-            <Link target="_blank" to={String(data?.view_link)}>
-               {data?.file_name}
-            </Link>
-         </Button>
+         {onUpload && (
+            <>
+               <Button
+                  className="h-6 border-0"
+                  variant="outline"
+                  aria-label="Unggah berkas"
+                  disabled={disabled}
+                  onClick={() => fileInputRef.current?.click()}
+               >
+                  {uploading ? <Loader2 className="animate-spin" /> : <Upload />}
+               </Button>
+               <input
+                  type="file"
+                  data-id-syarat-tugas-akhir={idSyaratTugasAkhir}
+                  ref={fileInputRef}
+                  className="hidden"
+                  onChange={onUpload}
+               />
+            </>
+         )}
+         {data?.view_link && (
+            <Button asChild variant="link" className="h-6">
+               <Link target="_blank" rel="noopener noreferrer" to={data.view_link}>
+                  Lihat berkas
+               </Link>
+            </Button>
+         )}
       </ButtonGroup>
    );
 }

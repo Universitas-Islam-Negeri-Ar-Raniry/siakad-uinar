@@ -1,9 +1,10 @@
 import CardDetail from "@/components/card-detail";
 import { useGetQueryDetail } from "@/hooks/use-get-query-detail";
 import { useParams } from "react-router-dom";
-import { appFormsValues, DETAIL_TABS_MENU, endpoint, transformPayloadSubmit, type ParamsTabsActive } from "../../utils";
+import { appFormsValues, DETAIL_TABS_MENU, endpoint, TAB_OPERATOR, transformPayloadSubmit, type ParamsTabsActive } from "../../utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { lazy, useCallback, useState } from "react";
+import { useIsOperator } from "@/lib/akses-operator";
 import type { TugasAkhir } from "@/lib/types/tugas_akhir";
 import { useAppForm } from "@/hooks/form";
 import { useSubmitData } from "@/hooks/use-submit-data";
@@ -42,6 +43,7 @@ const FormsEditBimbingan = lazy(() =>
 const DetailBimbingan = lazy(() => import("./component/bimbingan/detail"));
 const SyaratUjian = lazy(() => import("./component/syarat-ujian"));
 const JadwalUjian = lazy(() => import("./component/jadwal-ujian"));
+const PeringatanSyarat = lazy(() => import("./component/jadwal-ujian/peringatan-syarat"));
 const FormsAddJadwalUjian = lazy(() =>
    import("./component/jadwal-ujian/forms-add").then((module) => ({
       default: module.FormsAddJadwalUjian,
@@ -62,6 +64,8 @@ const FormsNilaiAkhir = lazy(() =>
 
 export default function Index() {
    const { id } = useParams();
+   const isOperator = useIsOperator();
+   const daftarTab = isOperator ? DETAIL_TABS_MENU.filter((item) => TAB_OPERATOR.includes(item.value)) : DETAIL_TABS_MENU;
 
    const [tabActive, setTabActive] = useState<ParamsTabsActive>("detail");
    const [openForms, setOpenForms] = useState<boolean>(false);
@@ -141,6 +145,7 @@ export default function Index() {
                fullRedirect={!openForms && !openDetail}
                cardAction={
                   <CardActions
+                     isOperator={isOperator}
                      tabActive={tabActive}
                      handleSubmit={handleSubmit}
                      isPending={isPending || isPendingUpload}
@@ -158,13 +163,13 @@ export default function Index() {
                   onValueChange={(key) => setTabActive(key as ParamsTabsActive)}
                >
                   <TabsList>
-                     {DETAIL_TABS_MENU.map((item) => (
+                     {daftarTab.map((item) => (
                         <TabsTrigger key={item.value} value={item.value}>
                            <item.icon /> {item.label}
                         </TabsTrigger>
                      ))}
                   </TabsList>
-                  {DETAIL_TABS_MENU.map((item) => {
+                  {daftarTab.map((item) => {
                      return (
                         <TabsContent key={item.value} value={item.value} className="p-2">
                            {tabActive !== "detail" && (
@@ -234,6 +239,7 @@ export default function Index() {
                                  case "jadwal-ujian":
                                     return openForms ? (
                                        <BoneSuspense name="perkuliahan_data_tugas_akhir_daftar_detail_component_jadwal_ujian_forms">
+                                          <PeringatanSyarat contentDetail={content} />
                                           {detailID ? (
                                              <FormsEditJadwalUjian form={form} detailID={detailID} />
                                           ) : (

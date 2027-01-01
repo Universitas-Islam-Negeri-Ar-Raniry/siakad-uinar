@@ -10,13 +10,13 @@ import { useGetQuery } from "@/hooks/use-get-query";
 import type { LampiranSyaratUjianTa } from "@/lib/types/lampiran_syarat_ujian_ta";
 import { useState, type ChangeEvent } from "react";
 import { usePostFileMutation } from "@/hooks/use-post-file-mutation";
-import { usePutMutation } from "@/hooks/use-put-mutation";
 import { createFormData } from "@/hooks/create-formdata";
 import { queryClient } from "@/hooks/queryClient";
 import { gooeyToast } from "@/components/ui/goey-toaster";
 import SyaratUploadButton from "./syarat-upload-button";
-import { Checkbox } from "@/components/ui/checkbox";
-import type { IyaTidak } from "@/lib/types/iya_tidak";
+import { useIsOperator } from "@/lib/akses-operator";
+import { DialogKeputusan, TombolKeputusan, type TujuanKeputusan } from "../keputusan";
+import StatusPeriksaBadge from "../status-periksa";
 import { formatTanggalID } from "@/lib/utils";
 import { Skeleton } from "boneyard-js/react";
 
@@ -24,9 +24,6 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
    const { content: aturanTugasAkhir, isLoading: isLoadingSyarat } = useGetQueryDetail<AturanTugasAkhir>({
       endpoint: `${endpoint}/syarat-ujian/syarat-tugas-akhir`,
       params: {
-         id_jenis_aktivitas_mahasiswa: String(contentDetail?.tahap_aturan_tugas_akhir?.aturan_tugas_akhir?.id_jenis_aktivitas_mahasiswa),
-         id_program_studi: String(contentDetail?.riwayat_pendidikan?.id_prodi),
-         id_fakultas: String(contentDetail?.riwayat_pendidikan?.program_studi?.id_fakultas),
          id_tugas_akhir: String(contentDetail?.id),
       },
    });
@@ -39,21 +36,22 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
       },
    });
 
+   const isOperator = useIsOperator();
    const [uploading, setUploading] = useState<string | null>(null);
+   const [tujuan, setTujuan] = useState<TujuanKeputusan>();
 
    const { mutateAsync: mutateUploadFileLampiranSyaratUjian } = usePostFileMutation(`${endpoint}/syarat-ujian/upload-file-lampiran`);
 
-   const { mutate: mutateUpdateLampiranSyaratUjian } = usePutMutation<{
-      id_tugas_akhir: string;
-      id_syarat_tugas_akhir: string;
-      is_valid: IyaTidak;
-   }>(`${endpoint}/syarat-ujian/lampiran`);
-
-   const handleToggleValid = (idSyaratTugasAkhir: string, is_valid: IyaTidak) => {
-      mutateUpdateLampiranSyaratUjian({
-         id_tugas_akhir: String(contentDetail?.id),
-         id_syarat_tugas_akhir: idSyaratTugasAkhir,
-         is_valid,
+   const handlePutuskan = (keputusan: TujuanKeputusan["keputusan"], syarat: SyaratTugasAkhir, lampiran: LampiranSyaratUjianTa) => {
+      setTujuan({
+         keputusan,
+         nama: syarat.referensi_tugas_akhir.nama,
+         url: `${endpoint}/syarat-ujian/lampiran`,
+         payload: {
+            id_tugas_akhir: String(contentDetail?.id),
+            id_syarat_tugas_akhir: lampiran.id_syarat_tugas_akhir,
+            file_name: String(lampiran.file_name),
+         },
       });
    };
 
@@ -93,31 +91,36 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
    };
 
    return (
-      <Skeleton loading={isLoadingSyarat || isLoadingLampiran} name="data_table">
-         {aturanTugasAkhir?.tahap_aturan_tugas_akhir?.map((item) => {
-            return (
-               <FieldSet className="mt-4" key={item.id}>
-                  <FieldLegend>{item?.tahap_tugas_akhir?.nama}</FieldLegend>
-                  <FieldGroup className="gap-3">
-                     <DataTable
-                        usePagination={false}
-                        total={item?.syarat_tugas_akhir?.length ?? 0}
-                        data={item?.syarat_tugas_akhir ?? []}
-                        columns={columns(daftarLampiran, uploading, handleUploadSyaratUjian, handleToggleValid)}
-                     />
-                  </FieldGroup>
-               </FieldSet>
-            );
-         })}
-      </Skeleton>
+      <>
+         <Skeleton loading={isLoadingSyarat || isLoadingLampiran} name="data_table">
+            {aturanTugasAkhir?.tahap_aturan_tugas_akhir?.map((item) => {
+               return (
+                  <FieldSet className="mt-4" key={item.id}>
+                     <FieldLegend>{item?.tahap_tugas_akhir?.nama}</FieldLegend>
+                     <FieldGroup className="gap-3">
+                        <DataTable
+                           usePagination={false}
+                           total={item?.syarat_tugas_akhir?.length ?? 0}
+                           data={item?.syarat_tugas_akhir ?? []}
+                           columns={columns(daftarLampiran, uploading, isOperator ? undefined : handleUploadSyaratUjian, handlePutuskan)}
+                        />
+                     </FieldGroup>
+                  </FieldSet>
+               );
+            })}
+         </Skeleton>
+         {tujuan && (
+            <DialogKeputusan tujuan={tujuan} refetch={[`${endpoint}/syarat-ujian/lampiran`]} onClose={() => setTujuan(undefined)} />
+         )}
+      </>
    );
 }
 
 const columns = (
    daftarLampiran: LampiranSyaratUjianTa[],
    uploading: string | null,
-   handleUploadSyaratUjian: (event: ChangeEvent<HTMLInputElement>) => void,
-   handleToggleValid: (idSyaratTugasAkhir: string, is_valid: IyaTidak) => void,
+   handleUploadSyaratUjian: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined,
+   onPutuskan: (keputusan: TujuanKeputusan["keputusan"], syarat: SyaratTugasAkhir, lampiran: LampiranSyaratUjianTa) => void,
 ) =>
    defineColumns<SyaratTugasAkhir>()([
       {
@@ -164,27 +167,30 @@ const columns = (
          },
       },
       {
-         header: "valid",
-         meta: { className: "text-center" },
+         header: "status",
+         cell: ({ row }) => {
+            const data = daftarLampiran.find((e) => e?.id_syarat_tugas_akhir === row.original.id);
+
+            if (!data) return row.original.upload_berkas === "IYA" ? "Belum diunggah" : "";
+
+            return <StatusPeriksaBadge nilai={data.is_valid} catatan={data.catatan} labelSetuju="Valid" labelTolak="Perlu Diperbaiki" />;
+         },
+      },
+      {
+         header: "pemeriksaan",
+         meta: { className: "text-center w-24" },
          cell: ({ row }) => {
             const { original } = row;
-
-            const data = daftarLampiran.find((e) => e?.id_syarat_tugas_akhir === original?.id);
+            const data = daftarLampiran.find((e) => e?.id_syarat_tugas_akhir === original.id);
 
             return (
-               <div className="flex items-center justify-center">
-                  <Checkbox
-                     checked={data?.is_valid === "IYA"}
-                     disabled={!data}
-                     onCheckedChange={(checked) => {
-                        if (!data || checked === "indeterminate") {
-                           return;
-                        }
-
-                        handleToggleValid(data.id_syarat_tugas_akhir, checked ? "IYA" : "TIDAK");
-                     }}
+               data && (
+                  <TombolKeputusan
+                     nilai={data.is_valid}
+                     catatan={data.catatan}
+                     onPilih={(keputusan) => onPutuskan(keputusan, original, data)}
                   />
-               </div>
+               )
             );
          },
       },

@@ -13,6 +13,7 @@ export interface KonsultasiBimbinganTa {
    disetujui?: IyaTidak | null;
    deskripsi?: string | null;
    link_pendukung?: string | null;
+   catatan?: string | null;
    create_at?: Date | null;
    update_at?: Date | null;
    user_modified?: string | null;

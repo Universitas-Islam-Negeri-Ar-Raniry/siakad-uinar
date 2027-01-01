@@ -1,4 +1,6 @@
 export interface GetAllFilter {
+   /** Prodi yang boleh dilihat operator. */
+   cakupan?: string[];
    take: number;
    skip: number;
    search: string;
@@ -146,20 +148,26 @@ export const id_jenis_aktivitas_mahasiswa = {
    },
 };
 
-export interface GetSyaratTugasAkhir {
-   id_jenis_aktivitas_mahasiswa: number;
-   id_program_studi?: string;
-   id_fakultas?: string;
-   id_tugas_akhir?: string;
-}
+const keputusan = {
+   keputusan: { type: "string", enum: ["SETUJU", "TOLAK", "BATAL"] },
+   catatan: { type: ["string", "null"], maxLength: 2000 },
+};
+
+export const payloadKeputusanBimbingan = {
+   type: "object",
+   required: ["keputusan"],
+   properties: keputusan,
+   additionalProperties: false,
+};
 
 export const payloadLampiranSyaratUjian = {
    type: "object",
-   required: ["id_tugas_akhir", "id_syarat_tugas_akhir", "is_valid"],
+   required: ["id_tugas_akhir", "id_syarat_tugas_akhir", "file_name", "keputusan"],
    properties: {
       id_tugas_akhir: { type: "string", format: "uuid" },
       id_syarat_tugas_akhir: { type: "string", format: "uuid" },
-      is_valid: { type: "string", enum: ["IYA", "TIDAK"] },
+      file_name: { type: "string", minLength: 1 },
+      ...keputusan,
    },
    additionalProperties: false,
 };
