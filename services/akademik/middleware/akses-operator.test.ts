@@ -5,7 +5,7 @@ import { redis } from "../helpers/redis/redis";
 import { perkuliahanAdministrasiPersetujuanKrsController } from "../modules/perkuliahan/administrasi/persetujuan-krs/controller";
 import { perkuliahanProposalTugasAkhirDaftarController } from "../modules/perkuliahan/proposal-tugas-akhir/daftar/controller";
 import { portalMahasiswaController } from "../modules/portal/mahasiswa/controller";
-import { routes } from "../routes";
+import type { routes as DaftarRute } from "../routes";
 import ajvCompilerPlugin from "./ajv-compiler";
 import { pasangAksesAkademik } from "./akses-operator";
 
@@ -61,7 +61,20 @@ const siapkan = async (controller: FastifyPluginAsync, prefix: string, model: ob
       app.inject({ method, url: prefix + url, payload, headers: { authorization: pengguna } });
 };
 
+/** Modul Google Drive menolak dimuat tanpa konfigurasi, sedangkan tes ini hanya membaca daftar rute (CI tidak punya kuncinya). */
+const muatRoutes = async () => {
+   const kosong = ["GOOGLE_DRIVE_KEY_FILE", "GOOGLE_DRIVE_FOLDER_ID"].filter((nama) => !process.env[nama]);
+
+   for (const nama of kosong) process.env[nama] = "tes";
+   try {
+      return (await import("../routes")).routes;
+   } finally {
+      for (const nama of kosong) delete process.env[nama];
+   }
+};
+
 const kumpulkanRute = async () => {
+   const routes = await muatRoutes();
    const app = Fastify();
    const terbuka: string[] = [];
    const tertutup: string[] = [];
@@ -73,7 +86,7 @@ const kumpulkanRute = async () => {
       (config?.aksesOperator ? terbuka : tertutup).push(`${method} ${url}`);
    });
 
-   const daftar = async (grup: typeof routes, awal = "") => {
+   const daftar = async (grup: typeof DaftarRute, awal = "") => {
       for (const rute of grup) {
          await daftar(rute.children ?? [], awal + rute.prefix);
          for (const controller of rute.controller ?? []) await app.register(controller, { prefix: awal + rute.prefix });
