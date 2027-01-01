@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (16)
 
-- [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (6 terbuka, 14 selesai)
+- [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (5 terbuka, 15 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
 - [Todo: Detail Keuangan (baris 3 card 1)](#todo-dashboard-detail-keuangan) (1 terbuka, 7 selesai)
@@ -3140,7 +3140,7 @@ Branch: `feat/modul-dosen`. Akses lewat peran `dosen`, tanpa perubahan database.
 - [x] Menu yang halamannya belum dibuat menampilkan keterangan, bukan layar kosong.
 - [x] Betulkan sidebar yang tidak terbuka di HP: hook `UseSidebar` diganti `useSidebar` agar dikenali React Compiler (hanya di `apps/dosen`).
 - [x] Cek setiap menu di browser (desktop dan HP); lint dan build.
-- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [x] Commit, push, buka PR #74, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Sebelum dipakai di produksi:
