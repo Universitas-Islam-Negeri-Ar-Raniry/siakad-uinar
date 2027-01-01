@@ -12,6 +12,7 @@ import type { StatusSemester } from "@/lib/types/status_semester";
 import type { KrsDetail } from "@/lib/types/krs_detail";
 import { StatusIyaTidakBadge } from "@/components/status-iya-tidak-badge";
 import { Skeleton } from "boneyard-js/react";
+import { segarkanKrs } from "../pengisian-kartu-rencana-studi/krs-tersimpan";
 
 export default function Index({ id_riwayat_pendidikan }: { id_riwayat_pendidikan: string }) {
    const [id_semester, setId_semester] = useState<string | null>(null);
@@ -38,7 +39,11 @@ export default function Index({ id_riwayat_pendidikan }: { id_riwayat_pendidikan
 
    const handleDelete = useDeleteMutation({
       url: `${endpoint}/sunting-krs`,
-      refetchQuery: [[`${endpoint}/sunting-krs`]],
+      onSuccessCallback: (res) => {
+         if (res.success) {
+            segarkanKrs();
+         }
+      },
    });
 
    const optionsStatusSemester = useSelectOptions(daftarStatusSemester, "id_semester", "periode.nama");

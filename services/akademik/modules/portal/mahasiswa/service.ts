@@ -84,7 +84,9 @@ import {
    updateRepository,
    getConfigAddMatakuliahSuntigKRSRepository,
    upsertKRSRepository,
-   upsertKRSDetailSuntingKRSRepository,
+   createKRSDetailSuntingKRSRepository,
+   isiKursiKelasRepository,
+   KapasitasKelasTerpenuhiError,
    deleteSuntigKRSRepository,
    getPengisianKRSDaftarKRSTersimpanRepository,
 } from "./repository";
@@ -883,8 +885,6 @@ function isJadwalBentrok(
    return startA < endB && endA > startB;
 }
 
-class KapasitasKelasTerpenuhiError extends Error {}
-
 const PESAN_STATUS_KRS_BERUBAH = "Status KRS baru saja berubah. Muat ulang halaman lalu coba lagi.";
 
 /** Kelas di KRS berubah: portal, daftar kelas kuliah (jumlah peserta), dan halaman KRS mahasiswa ikut disegarkan. */
@@ -1100,21 +1100,7 @@ export const submitPengisianKRSService = async (prisma: PrismaClient, request: F
    // 10. Simpan KRS
    try {
       await prisma.$transaction(async (tx) => {
-         // Dikunci dengan urutan ID yang sama seperti pengisian KRS di service mahasiswa agar tidak terjadi deadlock.
-         // Raw SQL: `terisi` bisa NULL, sedangkan increment Prisma membiarkan NULL tetap NULL. Satu UPDATE membuat
-         // pengecekan kapasitas dan penambahannya atomik. ID dikirim sebagai parameter.
-         for (const id of [...IDKelasKuliah].sort()) {
-            const updated = await tx.$executeRaw`
-               UPDATE "kelas_kuliah"
-               SET "terisi" = COALESCE("terisi", 0) + 1
-               WHERE "id" = ${id}::uuid
-                 AND COALESCE("terisi", 0) < "kapasitas"
-            `;
-
-            if (updated !== 1) {
-               throw new KapasitasKelasTerpenuhiError();
-            }
-         }
+         await isiKursiKelasRepository(tx, IDKelasKuliah);
 
          const krs = await syncKRSRepository(tx as PrismaClient, {
             id_riwayat_pendidikan: body.id_riwayat_pendidikan,
@@ -1954,57 +1940,107 @@ export const submitSuntigKRSService = async (prisma: PrismaClient, request: Fast
    const body = request.body as PayloadSuntingKRS;
    const username = request.user?.preferred_username;
 
-   // Validasi bentrok jadwal antar kelas yang dicentang (jadwal diambil dari DB, bukan payload)
+   const { id_riwayat_pendidikan, id_semester } = body.sunting_krs;
    const checkedIds = [...new Set(body.sunting_krs.kelas.filter((e) => e.checked === true).map((e) => e.id_kelas_kuliah))];
 
-   if (checkedIds.length > 1) {
-      const kelasKuliah = await getDetailKelasKuliahRepository(prisma, checkedIds);
+   // Tanpa pilihan, penyimpanan hanya akan mengubah KRS menjadi disetujui.
+   if (checkedIds.length === 0) {
+      return reply.status(400).send({
+         success: false,
+         message: "Pilih minimal satu kelas.",
+      });
+   }
 
-      for (let i = 0; i < kelasKuliah.length; i++) {
-         for (let j = i + 1; j < kelasKuliah.length; j++) {
-            for (const jadwalA of kelasKuliah[i].kelas_kuliah_jadwal) {
-               if (!jadwalA?.tanggal) continue;
-               for (const jadwalB of kelasKuliah[j].kelas_kuliah_jadwal) {
-                  if (!jadwalB?.tanggal) continue;
-                  if (isJadwalBentrok(jadwalA, jadwalB)) {
-                     return reply.status(400).send({
-                        success: false,
-                        message: `Jadwal ${kelasKuliah[i].matakuliah.nama} bentrok dengan ${kelasKuliah[j].matakuliah.nama}.`,
-                     });
-                  }
+   const [mahasiswa, krsTersimpan, kelasKuliah] = await Promise.all([
+      getProdiMahasiswa(prisma, id_riwayat_pendidikan),
+      getKRSPeriodeRepository(prisma, id_riwayat_pendidikan, id_semester),
+      getDetailKelasKuliahRepository(prisma, checkedIds),
+   ]);
+
+   if (!mahasiswa) {
+      return reply.status(404).send({
+         success: false,
+         message: "Data mahasiswa tidak ditemukan.",
+      });
+   }
+
+   if (kelasKuliah.length !== checkedIds.length || kelasKuliah.some((k) => Number(k.id_periode) !== id_semester)) {
+      return reply.status(400).send({
+         success: false,
+         message: "Beberapa kelas tidak ditemukan pada periode ini.",
+      });
+   }
+
+   if (krsTersimpan?.krs_detail.some((item) => checkedIds.includes(item.id_kelas_kuliah))) {
+      return reply.status(400).send({
+         success: false,
+         message: "Beberapa kelas sudah terdaftar pada KRS mahasiswa.",
+      });
+   }
+
+   const kelasPenuh = kelasKuliah.filter((k) => Number(k.terisi ?? 0) >= Number(k.kapasitas));
+   if (kelasPenuh.length > 0) {
+      return reply.status(400).send({
+         success: false,
+         message: `Kelas ${kelasPenuh.map((k) => k.matakuliah.nama).join(", ")} sudah penuh.`,
+      });
+   }
+
+   // Validasi bentrok jadwal antar kelas yang dicentang (jadwal diambil dari DB, bukan payload)
+   for (let i = 0; i < kelasKuliah.length; i++) {
+      for (let j = i + 1; j < kelasKuliah.length; j++) {
+         for (const jadwalA of kelasKuliah[i].kelas_kuliah_jadwal) {
+            if (!jadwalA?.tanggal) continue;
+            for (const jadwalB of kelasKuliah[j].kelas_kuliah_jadwal) {
+               if (!jadwalB?.tanggal) continue;
+               if (isJadwalBentrok(jadwalA, jadwalB)) {
+                  return reply.status(400).send({
+                     success: false,
+                     message: `Jadwal ${kelasKuliah[i].matakuliah.nama} bentrok dengan ${kelasKuliah[j].matakuliah.nama}.`,
+                  });
                }
             }
          }
       }
    }
 
-   await prisma.$transaction(async (tx) => {
-      const upsertKRS = await upsertKRSRepository(tx as PrismaClient, {
-         id_riwayat_pendidikan: body.sunting_krs.id_riwayat_pendidikan,
-         id_periode: body.sunting_krs.id_semester,
-         user_modified: username,
-         status: "DISETUJUI" as StatusKrs,
-      });
+   try {
+      await prisma.$transaction(async (tx) => {
+         await isiKursiKelasRepository(tx, checkedIds);
 
-      const payloadKRSDetail: KrsDetailPayload[] = body.sunting_krs.kelas
-         .filter((e) => e.checked === true)
-         .map((item) => ({
-            id_krs: upsertKRS.id,
-            id_kelas_kuliah: item.id_kelas_kuliah,
-            status: "DISETUJUI" as StatusKrs,
-            is_lulus: "TIDAK_LULUS" as LulusMatkul,
+         const krs = await upsertKRSRepository(tx as PrismaClient, {
+            id_riwayat_pendidikan,
+            id_periode: id_semester,
             user_modified: username,
-            transkrip: "IYA" as IyaTidak,
-            is_nilai_pemutihan: "TIDAK" as IyaTidak,
-            dipakai: "IYA" as IyaTidak,
-         }));
+            status: "DISETUJUI" as StatusKrs,
+         });
 
-      if (payloadKRSDetail.length > 0) {
-         await upsertKRSDetailSuntingKRSRepository(tx as PrismaClient, payloadKRSDetail);
+         await createKRSDetailSuntingKRSRepository(
+            tx as PrismaClient,
+            checkedIds.map((id_kelas_kuliah) => ({
+               id_krs: krs.id,
+               id_kelas_kuliah,
+               status: "DISETUJUI" as StatusKrs,
+               is_lulus: "TIDAK_LULUS" as LulusMatkul,
+               user_modified: username,
+               transkrip: "IYA" as IyaTidak,
+               is_nilai_pemutihan: "TIDAK" as IyaTidak,
+               dipakai: "IYA" as IyaTidak,
+            })),
+         );
+      });
+   } catch (error) {
+      if (error instanceof KapasitasKelasTerpenuhiError) {
+         return reply.status(400).send({
+            success: false,
+            message: "Kapasitas kelas sudah penuh. Silakan pilih kelas lain.",
+         });
       }
-   });
 
-   await forgetByPattern("GET:/portal/mahasiswa/sunting-krs*");
+      throw error;
+   }
+
+   await segarkanCachePengisianKRS(mahasiswa.nim);
 
    return reply.send({
       success: true,
@@ -2015,9 +2051,20 @@ export const submitSuntigKRSService = async (prisma: PrismaClient, request: Fast
 export const deleteSuntigKRSService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const params = request.params as { id_krs_detail: string };
 
-   await deleteSuntigKRSRepository(prisma, params.id_krs_detail);
+   const krsDetail = await getKRSDetailUntukDihapusRepository(prisma, params.id_krs_detail);
 
-   await forgetByPattern("GET:/portal/mahasiswa/sunting-krs*");
+   if (!krsDetail) {
+      return reply.status(404).send({
+         success: false,
+         message: "Data tidak ditemukan",
+      });
+   }
+
+   await deleteSuntigKRSRepository(prisma, {
+      id_krs_detail: params.id_krs_detail,
+      id_kelas_kuliah: krsDetail.id_kelas_kuliah,
+   });
+   await segarkanCachePengisianKRS(krsDetail.krs.riwayat_pendidikan.nim);
 
    return reply.send({
       success: true,

@@ -18,9 +18,14 @@ export const useKrsTersimpan = (id_riwayat_pendidikan: string) => {
 /** KRS yang belum ada diperlakukan sebagai draft karena kelas pertama yang membuatnya. */
 export const isKrsBisaDiubah = (krs: Partial<Krs>) => !krs.id || krs.status === "DRAFT";
 
+/** Menyegarkan semua tab yang menampilkan kelas di KRS, termasuk pilihan kelas yang bisa ditambahkan. */
 export const segarkanKrs = () =>
    Promise.all(
-      [`${endpointPengisian}/krs-tersimpan`, `${endpointPengisian}/daftar-kelas`, `${endpoint}/kartu-rencana-studi`].map((key) =>
-         queryClient.invalidateQueries({ queryKey: [key] }),
-      ),
+      [
+         `${endpointPengisian}/krs-tersimpan`,
+         `${endpointPengisian}/daftar-kelas`,
+         `${endpoint}/kartu-rencana-studi`,
+         `${endpoint}/sunting-krs`,
+         `${endpoint}/sunting-krs/init-config-sunting-krs`,
+      ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
    );
