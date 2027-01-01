@@ -2,9 +2,10 @@
 
 Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercantum di setiap bagian.
 
-## Daftar isi: Masih ada item terbuka (16)
+## Daftar isi: Masih ada item terbuka (17)
 
-- [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (5 terbuka, 15 selesai)
+- [Menu Jadwal di portal dosen](#todo-jadwal-dosen) (1 terbuka, 13 selesai)
+- [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
 - [Todo: Detail Keuangan (baris 3 card 1)](#todo-dashboard-detail-keuangan) (1 terbuka, 7 selesai)
@@ -3141,7 +3142,7 @@ Branch: `feat/modul-dosen`. Akses lewat peran `dosen`, tanpa perubahan database.
 - [x] Betulkan sidebar yang tidak terbuka di HP: hook `UseSidebar` diganti `useSidebar` agar dikenali React Compiler (hanya di `apps/dosen`).
 - [x] Cek setiap menu di browser (desktop dan HP); lint dan build.
 - [x] Commit, push, buka PR #74, dan jalankan `bun run commit:pdf`.
-- [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Sebelum dipakai di produksi:
 
@@ -3149,3 +3150,28 @@ Sebelum dipakai di produksi:
 - [ ] Arahkan `/dosen/` dan alamat API dosen di reverse proxy.
 - [ ] Setelah proxy siap: landing page mengalihkan peran `dosen` ke `/dosen`. Kalau lebih dulu, login dosen berputar di landing page.
 - [ ] Pastikan username login dosen sama dengan NIP di data pengajar dan pembimbing.
+
+---
+
+<a id="todo-jadwal-dosen"></a>
+
+## Menu Jadwal di portal dosen
+
+Branch: `feat/jadwal-dosen`. Hanya untuk dilihat, tanpa perubahan database. Data dibatasi ke NIP dosen yang login.
+
+- [x] Analisis halaman jadwal di aplikasi mahasiswa, skema database, dan sumber data kepaniteraan.
+- [x] Layanan: tes ketiga endpoint jadwal ditulis dan terbukti gagal.
+- [x] Layanan: endpoint kalender akademik beserta pilihan periode.
+- [x] Layanan: endpoint jadwal mingguan, hanya pertemuan yang diajar dosen tersebut.
+- [x] Layanan: endpoint jadwal semester beserta pilihan periode, hanya kelas yang diajar dosen tersebut; tes lulus.
+- [x] Halaman Kalender Akademik.
+- [x] Halaman Jadwal Mingguan.
+- [x] Halaman Jadwal Semester Ini.
+- [x] Skeleton Boneyard, keadaan kosong, dan keadaan gagal di ketiga halaman.
+- [x] Lint dan build frontend; typecheck, tes, dan knip di root.
+- [x] Uji di browser: desktop, HP, data kosong, dan layanan gagal.
+- [x] Tinjau diff.
+- [x] Commit, push, buka PR #75, dan jalankan `bun run commit:pdf`.
+- [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+
+Jadwal Kepaniteraan belum dikerjakan: database dan kode belum memiliki datanya. Menunya tetap menampilkan "Halaman belum tersedia".

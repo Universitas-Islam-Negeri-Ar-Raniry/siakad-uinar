@@ -4,15 +4,21 @@ import { registerBones } from 'boneyard-js'
 import { configureBoneyard } from 'boneyard-js/react'
 
 import _header from './header.bones.json'
+import _jadwal_kalender_akademik from './jadwal_kalender_akademik.bones.json'
 import _component_layout_app_sidebar_logo from './component_layout_app_sidebar_logo.bones.json'
 import _component_layout_app_sidebar_nav_main from './component_layout_app_sidebar_nav_main.bones.json'
 import _component_layout_app_sidebar_nav_user from './component_layout_app_sidebar_nav_user.bones.json'
+import _jadwal_mingguan from './jadwal_mingguan.bones.json'
+import _jadwal_semester from './jadwal_semester.bones.json'
 
 configureBoneyard({"color":"#e5e5e5","darkColor":"#2a2a2a","animate":"shimmer","shimmerColor":"#ebebeb","darkShimmerColor":"#333333","speed":"2s","shimmerAngle":110,"stagger":80,"transition":300})
 
 registerBones({
   "header": _header,
+  "jadwal_kalender_akademik": _jadwal_kalender_akademik,
   "component_layout_app_sidebar_logo": _component_layout_app_sidebar_logo,
   "component_layout_app_sidebar_nav_main": _component_layout_app_sidebar_nav_main,
   "component_layout_app_sidebar_nav_user": _component_layout_app_sidebar_nav_user,
+  "jadwal_mingguan": _jadwal_mingguan,
+  "jadwal_semester": _jadwal_semester,
 })

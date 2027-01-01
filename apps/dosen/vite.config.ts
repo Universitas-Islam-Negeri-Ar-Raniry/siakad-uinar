@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => {
          strictPort: true,
          proxy: {
             "/auth": apiEndpoint,
+            "/jadwal": apiEndpoint,
          },
       },
    };
