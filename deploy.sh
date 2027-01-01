@@ -105,7 +105,7 @@ echo ""
 echo -e "${YELLOW}Recreating container...${NC}"
 
 ssh "${SERVER_USER}@${SERVER_HOST}" \
-    "cd /home/debian && sudo docker compose up -d --force-recreate akademik-api administrasi-api kampus-merdeka-api mahasiswa-api pmb-api integrasi-api dashboard-dan-pelaporan-api akademik-worker administrasi-worker"
+    "cd /home/debian && sudo docker compose up -d --force-recreate akademik-api administrasi-api kampus-merdeka-api mahasiswa-api pmb-api integrasi-api dashboard-dan-pelaporan-api dosen-api akademik-worker administrasi-worker"
 
 # ==========================================
 # Verifikasi

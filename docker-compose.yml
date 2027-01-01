@@ -135,6 +135,20 @@ services:
       networks:
          - akademik-network
 
+   portal-dosen:
+      image: nginx:alpine
+      container_name: portal-dosen
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:1008:80"
+      environment:
+         NODE_ENV: production
+      restart: always
+      volumes:
+         - ./apps/dosen/dist:/usr/share/nginx/html:ro # Hanya hasil build React/Vite
+         - ./apps/dosen/default.conf:/etc/nginx/conf.d/default.conf:ro # Konfigurasi Nginx dari server
+      networks:
+         - akademik-network
+
    akademik-api:
       image: oven/bun:1-alpine
       container_name: akademik-api
@@ -455,6 +469,38 @@ services:
             test -f /app/bun.lock
             bun install --production --frozen-lockfile
             bun dist/services/dashboard-dan-pelaporan/app.js
+
+   dosen-api:
+      image: oven/bun:1-alpine
+      container_name: dosen-api
+      working_dir: /app
+      environment:
+         NODE_ENV: production
+         API_PORT_AKADEMIK: 3000
+
+         DATABASE_URL: ${DATABASE_URL}
+         DB_POOL_MAX: 5
+
+         ALLOWED_ORIGINS: https://silah.ar-raniry.ac.id
+         TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+      ports:
+         - "${SERVER_IP:?SERVER_IP is required}:3009:3000"
+      restart: unless-stopped
+      networks:
+         - akademik-network
+      volumes:
+         - ./services/dist:/app/dist:ro
+         - ./package.json:/app/package.json:ro
+         - ./bun.lock:/app/bun.lock:ro
+         - akademik_node_modules:/app/node_modules
+      command:
+         - sh
+         - -c
+         - |
+            set -e
+            test -f /app/bun.lock
+            bun install --production --frozen-lockfile
+            bun dist/services/dosen/app.js
 
    akademik-worker:
       image: oven/bun:1-alpine

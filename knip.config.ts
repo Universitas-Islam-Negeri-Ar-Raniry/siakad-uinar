@@ -1,6 +1,6 @@
 import type { KnipConfig } from "knip";
 
-const SERVICES = ["akademik", "administrasi", "mbkm", "mahasiswa", "pmb", "dashboard-dan-pelaporan"];
+const SERVICES = ["akademik", "administrasi", "mbkm", "mahasiswa", "pmb", "dashboard-dan-pelaporan", "dosen"];
 
 const config: KnipConfig = {
    entry: [
