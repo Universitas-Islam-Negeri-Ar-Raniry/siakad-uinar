@@ -44,3 +44,48 @@ export type TugasAkhir = Pick<
 export interface DaftarTugasAkhir {
    tugas_akhir?: TugasAkhir[];
 }
+
+export const status_syarat_ujian = {
+   BELUM: "BELUM",
+   MENUNGGU: "MENUNGGU",
+   TOLAK: "TOLAK",
+   SETUJU: "SETUJU",
+} as const;
+
+export type StatusSyaratUjian = (typeof status_syarat_ujian)[keyof typeof status_syarat_ujian];
+
+export type SyaratUjian = {
+   id: string;
+   nama: string;
+   keterangan: string | null;
+   status: StatusSyaratUjian;
+   /** Alasan pemeriksa; hanya terisi bila berkas perlu diperbaiki. */
+   catatan: string | null;
+   ada_berkas: boolean;
+   boleh_unggah: boolean;
+};
+
+export interface DaftarSyaratUjian {
+   aktif?: boolean;
+   tahap?: {
+      id: string;
+      nama: string;
+      /** Null bila tahapnya sudah terbuka. */
+      alasan_terkunci: string | null;
+      syarat: SyaratUjian[];
+   }[];
+}
+
+/** Sama dengan batas di server (lib/upload.ts dan limit multipart 10 MB). */
+const MAKS_UKURAN = 10 * 1024 * 1024;
+export const EKSTENSI_SYARAT = ["pdf", "docx", "xlsx", "jpg", "jpeg", "png"];
+
+/** Pemeriksaan cepat sebelum mengirim; server tetap memeriksa isi berkas. */
+export const masalahBerkas = ({ name, size }: File): string | null => {
+   const ekstensi = name.split(".").pop()?.toLowerCase() ?? "";
+
+   if (!EKSTENSI_SYARAT.includes(ekstensi)) return "Gunakan berkas PDF, DOCX, XLSX, JPG, atau PNG.";
+   if (size > MAKS_UKURAN) return "Ukuran berkas maksimal 10 MB.";
+
+   return null;
+};

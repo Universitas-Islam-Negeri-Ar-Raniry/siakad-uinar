@@ -9,6 +9,7 @@ import { RichText } from "../component/rich-text";
 import { StatusBadge } from "../component/status-badge";
 import { DaftarTahap } from "./component/daftar-tahap";
 import { JadwalSidang } from "./component/jadwal-sidang";
+import { SyaratUjian } from "./component/syarat-ujian";
 import { endpoint, type DaftarTugasAkhir } from "./utils";
 
 const formatTanggal = (value?: Date) => formatTanggalID(value, "dd MMMM yyyy");
@@ -77,6 +78,7 @@ export default function Index() {
                <DetailSection icon={ListChecks} title="Tahap" description={`Tahap saat ini: ${item.tahap}.`}>
                   {item.daftar_tahap.length > 0 && <DaftarTahap tahap={item.daftar_tahap} />}
                </DetailSection>
+               <SyaratUjian idTugasAkhir={item.id} />
                <DetailSection
                   icon={Users}
                   title="Dosen Pembimbing"

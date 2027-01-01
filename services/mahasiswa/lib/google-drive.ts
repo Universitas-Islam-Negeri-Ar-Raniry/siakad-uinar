@@ -84,13 +84,26 @@ export const uploadFileToGoogleDrive = async ({
    };
 };
 
-export const deleteGoogleDriveFile = async (viewLink?: string | null, downloadLink?: string | null): Promise<void> => {
-   const isDriveNotFoundError = (error: unknown): boolean =>
-      typeof error === "object" &&
-      error !== null &&
-      "response" in error &&
-      (error as { response?: { status?: unknown } }).response?.status === 404;
+const isDriveNotFoundError = (error: unknown): boolean =>
+   typeof error === "object" &&
+   error !== null &&
+   "response" in error &&
+   (error as { response?: { status?: unknown } }).response?.status === 404;
 
+/** Isi berkas sebagai stream; null bila berkasnya sudah tidak ada di Drive. */
+export const bacaGoogleDriveFile = async (fileId: string): Promise<Readable | null> => {
+   try {
+      const { data } = await getDrive().files.get({ fileId, alt: "media", supportsAllDrives: true }, { responseType: "stream" });
+
+      return data;
+   } catch (error) {
+      if (isDriveNotFoundError(error)) return null;
+
+      throw error;
+   }
+};
+
+export const deleteGoogleDriveFile = async (viewLink?: string | null, downloadLink?: string | null): Promise<void> => {
    const fileId = extractGoogleDriveFileId(viewLink) ?? extractGoogleDriveFileId(downloadLink);
 
    if (!fileId) {
