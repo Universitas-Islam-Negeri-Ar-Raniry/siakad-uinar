@@ -15,7 +15,7 @@ export default function SectionCard({
 
    return (
       <div className="row">
-         <div className="col-12 col-md-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
+         <div className="col-12 col-md-3 col-lg-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card gap-0">
                <CardHeader>
                   <CardDescription>Total CPL</CardDescription>
@@ -26,7 +26,7 @@ export default function SectionCard({
                </CardFooter>
             </Card>
          </div>
-         <div className="col-12 col-md-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
+         <div className="col-12 col-md-3 col-lg-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card gap-0">
                <CardHeader>
                   <CardDescription>CPL Tercapai</CardDescription>
@@ -37,7 +37,7 @@ export default function SectionCard({
                </CardFooter>
             </Card>
          </div>
-         <div className="col-12 col-md-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
+         <div className="col-12 col-md-3 col-lg-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card gap-0">
                <CardHeader>
                   <CardDescription>Rerata CPL</CardDescription>
@@ -48,7 +48,7 @@ export default function SectionCard({
                </CardFooter>
             </Card>
          </div>
-         <div className="col-12 col-md-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
+         <div className="col-12 col-md-3 col-lg-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card gap-0">
                <CardHeader>
                   <CardDescription>Mata Kuliah Diambil</CardDescription>

@@ -280,6 +280,47 @@
     }
   }
 
+  /*
+   * Sidebar memakan 256px di tablet, jadi kolom sempit dilebarkan sampai layarnya cukup.
+   * Kolom besar di baris yang sama ikut turun, karena itu dibuat selebar baris.
+   */
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .col-md-1,
+    .col-md-2,
+    .col-md-3,
+    .col-md-4,
+    .col-md-5 {
+      @apply w-6/12;
+    }
+    .col-md-7,
+    .col-md-8,
+    .col-md-9,
+    .col-md-10,
+    .col-md-11 {
+      @apply w-full;
+    }
+  }
+
+  @media (min-width: 992px) and (max-width: 1199.98px) {
+    .col-md-1,
+    .col-md-2,
+    .col-md-3 {
+      @apply w-4/12;
+    }
+    .col-md-9,
+    .col-md-10,
+    .col-md-11 {
+      @apply w-full;
+    }
+  }
+
+  /* Jarak antarbaris saat kolomnya turun; :where() agar gap-y-* di halaman tetap menang. */
+  @media (max-width: 1199.98px) {
+    :where(.row:has(> [class*="col-md-"])) {
+      @apply gap-y-3;
+    }
+  }
+
   @media (min-width: 992px) {
     .col-lg {
       @apply relative w-full px-2;
