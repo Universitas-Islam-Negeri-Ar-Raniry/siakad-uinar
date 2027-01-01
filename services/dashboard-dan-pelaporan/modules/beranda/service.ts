@@ -4,10 +4,8 @@ import { buatKlienFeeder } from "../../../lib/feeder";
 import { buatPenghitungAkmFeeder } from "./akm-feeder";
 import {
    hariIniWib,
-   rasio,
    ringkasAkreditasi,
    ringkasKehadiran,
-   ringkasLulusan,
    ringkasLulusanTahunan,
    ringkasPembelajaran,
    statusPeriode,
@@ -27,7 +25,6 @@ import {
    getPembelajaran,
    getPeminatProdi,
    getPenerimaan,
-   getPengajaran,
    getPeriode,
    getPeriodePenerimaanTerakhir,
    type Lingkup,
@@ -66,31 +63,19 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
 
    const hariIni = hariIniWib();
    const lingkupLalu = { ...lingkup, id_periode: lingkup.id_periode - SELISIH_SETAHUN };
-   const [
-      mahasiswa,
-      prodi,
-      akreditasi,
-      penerimaan,
-      pengajaran,
-      lulusan,
-      pembelajaran,
-      kehadiran,
-      peminatProdi,
-      periodeLalu,
-      penerimaanLalu,
-   ] = await Promise.all([
-      getMahasiswa(prisma, lingkup),
-      getProdiMahasiswa(prisma, lingkup),
-      getAkreditasi(prisma, lingkup),
-      getPenerimaan(prisma, lingkup),
-      getPengajaran(prisma, lingkup),
-      getLulusan(prisma, lingkup),
-      getPembelajaran(prisma, lingkup),
-      getKehadiran(prisma, lingkup, hariIni),
-      getPeminatProdi(prisma, lingkup),
-      getPeriode(prisma, lingkupLalu.id_periode),
-      getPenerimaan(prisma, lingkupLalu),
-   ]);
+   const [mahasiswa, prodi, akreditasi, penerimaan, lulusan, pembelajaran, kehadiran, peminatProdi, periodeLalu, penerimaanLalu] =
+      await Promise.all([
+         getMahasiswa(prisma, lingkup),
+         getProdiMahasiswa(prisma, lingkup),
+         getAkreditasi(prisma, lingkup),
+         getPenerimaan(prisma, lingkup),
+         getLulusan(prisma, lingkup),
+         getPembelajaran(prisma, lingkup),
+         getKehadiran(prisma, lingkup, hariIni),
+         getPeminatProdi(prisma, lingkup),
+         getPeriode(prisma, lingkupLalu.id_periode),
+         getPenerimaan(prisma, lingkupLalu),
+      ]);
    const penerimaanTerakhir = penerimaan.peminat + penerimaan.pendaftar === 0 ? await getPeriodePenerimaanTerakhir(prisma, lingkup) : null;
 
    const namaStatus = new Map(mahasiswa.namaStatus.map(({ id, nama }) => [id, nama]));
@@ -128,8 +113,6 @@ export async function getDashboardService(prisma: PrismaClient, lingkup: Lingkup
          per_prodi: urutkanPeminatProdi(peminatProdi.pilihanPertama, peminatProdi.prodi),
          periode_terakhir: penerimaanTerakhir && { id_periode: Number(penerimaanTerakhir.id_periode), nama: penerimaanTerakhir.nama },
       },
-      dosen: { ...pengajaran, rasio_mahasiswa: aktif > 0 ? rasio(aktif, pengajaran.dosen) : null },
-      lulusan: ringkasLulusan(lulusan.filter((item) => Number(item.id_periode_keluar) === lingkup.id_periode)),
       lulusan_tahunan: ringkasLulusanTahunan(lulusan, prodi, lingkup.id_periode),
       pembelajaran: ringkasPembelajaran(pembelajaran.jumlah, pembelajaran.kelas),
       kehadiran: ringkasKehadiran(kehadiran),

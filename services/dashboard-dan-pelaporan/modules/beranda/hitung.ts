@@ -20,8 +20,6 @@ const rerata = (nilai: number[]): number | null =>
 
 export const hariIniWib = (kini = new Date()): string => new Date(kini.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-export const rasio = (pembilang: number, penyebut: number): number | null => (penyebut > 0 ? bulatkan(pembilang / penyebut) : null);
-
 export type StatusPeriode = "belum_mulai" | "berjalan" | "selesai";
 
 export function statusPeriode(

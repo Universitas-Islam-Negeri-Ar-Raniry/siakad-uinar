@@ -182,19 +182,6 @@ export const getPeriodePenerimaanTerakhir = (prisma: PrismaClient, lingkup: Ling
       orderBy: { id_periode: "desc" },
    });
 
-export async function getPengajaran(prisma: PrismaClient, lingkup: Lingkup) {
-   const kelas: Prisma.kelas_kuliahWhereInput = { id_periode: lingkup.id_periode, program_studi: prodiWhere(lingkup) };
-
-   const [dosen, jumlahKelas] = await Promise.all([
-      prisma.kelas_kuliah_dosen_pengajar.groupBy({
-         by: ["nip_dosen_pengajar"],
-         where: { kelas_kuliah: kelas, AND: [{ nip_dosen_pengajar: { not: null } }, { nip_dosen_pengajar: { not: "" } }] },
-      }),
-      prisma.kelas_kuliah.count({ where: kelas }),
-   ]);
-   return { dosen: dosen.length, kelas: jumlahKelas };
-}
-
 /** Lulusan pada tahun akademik periode terpilih dan tahun sebelumnya. Kode periode berbentuk tahun + semester (20261). */
 export const getLulusan = (prisma: PrismaClient, lingkup: Lingkup) => {
    const awalTahun = Math.floor(lingkup.id_periode / 10) * 10;
