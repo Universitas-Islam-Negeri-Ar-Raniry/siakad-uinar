@@ -40,7 +40,6 @@ import {
 import {
    id_dosen_pembimbing_ta,
    id_dosen_penguji_ta,
-   id_fakultas,
    id_jadwal_ujian_ta,
    id_jenis_aktivitas_mahasiswa,
    id_konsultasi_bimbingan_ta,
@@ -56,6 +55,7 @@ import {
    payloadNilaiAkhir,
    payloadSubmitPembimbing,
    payloadTugasAkhir,
+   queryOptionsFormsTahap,
 } from "./schema";
 import { milikProdi } from "../../../../middleware/akses-operator";
 
@@ -97,9 +97,7 @@ export const perkuliahanDataTugasAkhirDaftarController: FastifyPluginAsync = asy
       {
          schema: {
             tags: ["Perkuliahan"],
-            querystring: {
-               allOf: [id_program_studi, id_fakultas],
-            },
+            querystring: queryOptionsFormsTahap,
             response: {
                200: responseLists,
             },

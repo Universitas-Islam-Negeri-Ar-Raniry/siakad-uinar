@@ -49,13 +49,6 @@ export interface ContentOptions {
    slot_waktu?: SlotWaktu[];
 }
 
-export const defaultParamsFilterTahap = {
-   id_fakultas: "",
-   id_program_studi: "",
-};
-
-export type ParamsFilterTahap = typeof defaultParamsFilterTahap;
-
 export type ParamsTabsActive =
    | "detail"
    | "bimbingan"

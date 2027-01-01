@@ -1,8 +1,8 @@
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { withForm } from "@/hooks/form";
-import { appFormValues, defaultParamsFilterTahap, endpoint, type ContentOptions, type ParamsFilterTahap } from "../../utils";
+import { appFormValues, endpoint, type ContentOptions } from "../../utils";
 import { getFieldError } from "@/hooks/get-field-error";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { enumToLabel, joinNullable, useCariMahasiswa, useSelectOptions } from "@/lib/utils";
 import { status_tugas_akhir } from "@/lib/types/status_tugas_akhir";
 import { useGetQuery } from "@/hooks/use-get-query";
@@ -20,7 +20,7 @@ export const DefaultForms = withForm({
       const { id } = useParams();
 
       const [searchMahasiswa, setSearchMahasiswa] = useState<string>("");
-      const [paramsFilterTahap, setParamsFilterTahap] = useState<ParamsFilterTahap>(defaultParamsFilterTahap);
+      const [idMahasiswa, setIdMahasiswa] = useState<string>("");
 
       const handleSearchMahasiswa = (value: string) => {
          setSearchMahasiswa(value);
@@ -50,25 +50,16 @@ export const DefaultForms = withForm({
       );
       const optionsPeriode = useSelectOptions(contentOptions?.periode ?? [], "id_periode", "nama");
 
-      const { results } = useGetQuery({
+      // Tugas akhir yang sudah ada tetap memakai aturannya sendiri, walaupun ada aturan yang lebih baru.
+      const { results, isSuccess: tahapTermuat } = useGetQuery({
          endpoint: `${endpoint}/options-form-tahap`,
          usePagination: false,
-         params: paramsFilterTahap,
-         enabled: paramsFilterTahap?.id_fakultas && paramsFilterTahap?.id_program_studi ? true : false,
+         params: id ? { id_tugas_akhir: id } : { id_riwayat_pendidikan: idMahasiswa },
+         enabled: Boolean(id ?? idMahasiswa),
       });
 
       const optionsTahap = useSelectOptions(results ?? [], "id", "nama");
-
-      useEffect(() => {
-         if (id && Object.keys(contentDetail).length > 0) {
-            setParamsFilterTahap({
-               id_fakultas: String(contentDetail?.riwayat_pendidikan?.program_studi?.id_fakultas ?? ""),
-               id_program_studi: String(contentDetail?.riwayat_pendidikan?.id_prodi ?? ""),
-            });
-         }
-
-         return () => {};
-      }, [contentDetail, id]);
+      const pesanTahapKosong = tahapTermuat && optionsTahap.length === 0 ? "Tahap tugas akhir untuk mahasiswa ini belum diatur." : "";
 
       return (
          <FieldSet>
@@ -78,21 +69,7 @@ export const DefaultForms = withForm({
                      name="id_riwayat_pendidikan"
                      validators={{
                         onChange: ({ value }) => {
-                           if (value) {
-                              const selected = optionsMahasiswa.find((e) => e.value === value);
-                              setParamsFilterTahap({
-                                 id_fakultas: String(
-                                    (selected as { program_studi?: { id_fakultas?: string } })?.program_studi?.id_fakultas ??
-                                       contentDetail?.riwayat_pendidikan?.program_studi?.id_fakultas ??
-                                       "",
-                                 ),
-                                 id_program_studi: String(
-                                    (selected as { id_prodi?: number | string })?.id_prodi ??
-                                       contentDetail?.riwayat_pendidikan?.id_prodi ??
-                                       "",
-                                 ),
-                              });
-                           }
+                           setIdMahasiswa(value);
 
                            return composeValidators(required, (val) => notInList(val, optionsMahasiswa))(String(value));
                         },
@@ -115,7 +92,9 @@ export const DefaultForms = withForm({
                         onChange: ({ value }) => composeValidators(required, (val) => notInList(val, optionsTahap))(String(value)),
                      }}
                   >
-                     {(field) => <field.Select col="2" label="Tahap" error={getFieldError(field)} options={optionsTahap} />}
+                     {(field) => (
+                        <field.Select col="2" label="Tahap" error={pesanTahapKosong || getFieldError(field)} options={optionsTahap} />
+                     )}
                   </form.AppField>
                   <form.AppField
                      name="id_periode_mulai"

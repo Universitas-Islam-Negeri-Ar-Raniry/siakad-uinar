@@ -18,7 +18,6 @@ import {
    getDetailRepository,
    getOptionsFormsBimbinganRepository,
    getOptionsFormsRepository,
-   getOptionsFormsTahapRepository,
    updateBimbinganRepository,
    updateRepository,
    uploadFileLampiranBimbinganRepository,
@@ -55,6 +54,7 @@ import {
    putuskanLampiranRepository,
    simpanLampiranRepository,
 } from "./pemeriksaan";
+import { getAturanMilikTugasAkhirRepository, getTahapAturanRepository, PESAN_TAHAP_ATURAN_LAIN, tahapMilikAturanRepository } from "./tahap";
 import { GetAllFilter, GetOptionsFormsTahapFilter, PayloadNilaiAkhir } from "./schema";
 import { TugasAkhirPayload } from "../../../../../types/tugas_akhir";
 import { encode } from "html-entities";
@@ -189,22 +189,26 @@ export const getOptionsFormsService = async (prisma: PrismaClient, request: Fast
    });
 };
 
-export const getOptionsFormsTahapService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
-   const query = request.query as GetOptionsFormsTahapFilter;
-
-   const filter = {
-      id_fakultas: query.id_fakultas || undefined,
-      id_program_studi: sanitizeString(query.id_program_studi) ?? "",
-   };
-
-   const data = await remember({
-      key: buildCacheKey(request),
-      callback: async () => await getOptionsFormsTahapRepository(prisma, filter),
+const tolakTahap = (reply: FastifyReply) =>
+   reply.status(400).send({
+      success: false,
+      message: PESAN_TAHAP_ATURAN_LAIN,
+      errors: { id_tahap_aturan_tugas_akhir: PESAN_TAHAP_ATURAN_LAIN },
    });
+
+const tugasAkhirTidakAda = (reply: FastifyReply) => reply.status(404).send({ success: false, message: "Tugas akhir tidak ditemukan." });
+
+/** Tidak di-cache: pilihan yang basi setelah aturan berubah akan ditolak saat disimpan. */
+export const getOptionsFormsTahapService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const { id_tugas_akhir, id_riwayat_pendidikan } = request.query as GetOptionsFormsTahapFilter;
+
+   const id_aturan_tugas_akhir = id_tugas_akhir
+      ? await getAturanMilikTugasAkhirRepository(prisma, id_tugas_akhir)
+      : await getAturanTugasAkhirRepository(prisma, id_riwayat_pendidikan ?? "");
 
    return reply.send({
       success: true,
-      data,
+      data: id_aturan_tugas_akhir ? await getTahapAturanRepository(prisma, id_aturan_tugas_akhir) : [],
    });
 };
 
@@ -221,6 +225,8 @@ export const createService = async (prisma: PrismaClient, request: FastifyReques
          errors: { id_riwayat_pendidikan: "Aturan tugas akhir untuk mahasiswa ini belum diatur." },
       });
    }
+
+   if (!(await tahapMilikAturanRepository(prisma, body.id_tahap_aturan_tugas_akhir, id_aturan_tugas_akhir))) return tolakTahap(reply);
 
    const createRepo = await createRepository(prisma, {
       id_riwayat_pendidikan: body.id_riwayat_pendidikan,
@@ -258,6 +264,11 @@ export const updateService = async (prisma: PrismaClient, request: FastifyReques
    const username = request.user?.preferred_username;
    const body = request.body as TugasAkhirPayload;
 
+   const id_aturan_tugas_akhir = await getAturanMilikTugasAkhirRepository(prisma, params.id_tugas_akhir);
+
+   if (!id_aturan_tugas_akhir) return tugasAkhirTidakAda(reply);
+   if (!(await tahapMilikAturanRepository(prisma, body.id_tahap_aturan_tugas_akhir, id_aturan_tugas_akhir))) return tolakTahap(reply);
+
    await updateRepository(prisma, params.id_tugas_akhir, {
       id_riwayat_pendidikan: body.id_riwayat_pendidikan,
       judul: encode(sanitizeString(body.judul) ?? ""),
@@ -277,7 +288,7 @@ export const updateService = async (prisma: PrismaClient, request: FastifyReques
       link_berkas_tugas_akhir: "",
       user_modified: username,
       nilai_akhir: body.nilai_akhir,
-      id_aturan_tugas_akhir: body.id_aturan_tugas_akhir,
+      id_aturan_tugas_akhir,
    });
    await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
 
@@ -763,6 +774,11 @@ export const createJadwalUjianService = async (prisma: PrismaClient, request: Fa
    const body = request.body as JadwalUjianTaPayload & {
       dosen_penguji: DosenPengujiTaPayload[];
    };
+
+   const id_aturan_tugas_akhir = await getAturanMilikTugasAkhirRepository(prisma, body.id_tugas_akhir);
+
+   if (!id_aturan_tugas_akhir) return tugasAkhirTidakAda(reply);
+   if (!(await tahapMilikAturanRepository(prisma, body.id_tahap_aturan_tugas_akhir, id_aturan_tugas_akhir))) return tolakTahap(reply);
 
    const tanggalUjian = body.tanggal_ujian ? new Date(body.tanggal_ujian) : undefined;
    const waktuMulai = body.waktu_mulai || undefined;
