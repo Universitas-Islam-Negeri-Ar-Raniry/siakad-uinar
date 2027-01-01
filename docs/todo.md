@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (16)
 
-- [Filter pencarian di halaman Sinkron Data](#todo-filter-sinkron-data) (2 terbuka, 5 selesai)
+- [Filter pencarian di halaman Sinkron Data](#todo-filter-sinkron-data) (1 terbuka, 6 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
 - [Todo: Detail Keuangan (baris 3 card 1)](#todo-dashboard-detail-keuangan) (1 terbuka, 7 selesai)
@@ -3114,5 +3114,5 @@ Branch: `feat/filter-sinkron-data`. Kartu berasal dari `sync-config.ts`, jadi di
 - [x] Judul sumber tanpa kartu yang cocok disembunyikan; tampil pesan bila tidak ada hasil.
 - [x] Lint dan build (termasuk typecheck).
 - [x] Cek di browser: cari, tanpa hasil, hapus pencarian, dan layar HP.
-- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [x] Commit, push, buka PR #73, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
