@@ -24,6 +24,16 @@ export const keputusanDilihat = (nilai?: IyaTidak | null, catatan?: string | nul
    catatan: catatan ?? null,
 });
 
+export type BimbinganDilihat = KeputusanDilihat & { diperbarui: string | null };
+
+type Bimbingan = { disetujui?: IyaTidak | null; catatan?: string | null; update_at?: Date | string | null };
+
+/** Waktu perubahan ikut dikirim karena mahasiswa bisa mengubah isi catatan tanpa mengubah statusnya. */
+export const bimbinganDilihat = ({ disetujui, catatan, update_at }: Bimbingan): BimbinganDilihat => ({
+   ...keputusanDilihat(disetujui, catatan),
+   diperbarui: update_at ? new Date(update_at).toISOString() : null,
+});
+
 /** Nama syarat unggahan yang belum valid dari tahap pertama sampai tahap dengan urutan tersebut. */
 export const syaratBelumValid = (tahap: Tahap[], lampiran: Lampiran[], sampaiUrutan: number): string[] => {
    const valid = new Set(lampiran.filter((item) => item.is_valid === "IYA").map((item) => item.id_syarat_tugas_akhir));

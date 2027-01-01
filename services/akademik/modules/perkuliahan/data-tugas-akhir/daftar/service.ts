@@ -46,9 +46,9 @@ import {
    updateKRSDetailMahasiswaRepository,
    getKRSNilaiAkhirFinalRepository,
 } from "./repository";
-import { bacaKeputusan, Keputusan, KeputusanDilihat } from "./aturan";
+import { bacaKeputusan, BimbinganDilihat, Keputusan, KeputusanDilihat } from "./aturan";
 import {
-   adaBimbinganRepository,
+   getKeputusanBimbinganRepository,
    getSyaratMilikTugasAkhirRepository,
    getSyaratTugasAkhirRepository,
    putuskanLampiranRepository,
@@ -114,15 +114,21 @@ const tolakTanpaCatatan = (reply: FastifyReply) =>
 
 const PESAN_KEPUTUSAN_LAIN = "Hasil pemeriksaan sudah diubah pemeriksa lain. Muat ulang halaman lalu periksa kembali.";
 
-/** Cache dihapus agar muat ulang menampilkan keputusan terbaru. */
-const tolakBimbinganUsang = async (prisma: PrismaClient, reply: FastifyReply, id: string) => {
-   const ada = await adaBimbinganRepository(prisma, id);
+const PESAN_BIMBINGAN_BERUBAH = "Isi catatan bimbingan ini baru saja diubah. Muat ulang halaman lalu periksa kembali.";
+
+/** Cache dihapus agar muat ulang menampilkan data terbaru. */
+const tolakBimbinganUsang = async (prisma: PrismaClient, reply: FastifyReply, id: string, dilihat: BimbinganDilihat) => {
+   const terbaru = await getKeputusanBimbinganRepository(prisma, id);
 
    await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
 
-   return reply.code(ada ? 409 : 404).send({
+   if (!terbaru) return reply.code(404).send({ success: false, message: "Data konsultasi bimbingan tidak ditemukan." });
+
+   const keputusanSama = terbaru.disetujui === dilihat.nilai && terbaru.catatan === dilihat.catatan;
+
+   return reply.code(409).send({
       success: false,
-      message: ada ? PESAN_KEPUTUSAN_LAIN : "Data konsultasi bimbingan tidak ditemukan.",
+      message: keputusanSama ? PESAN_BIMBINGAN_BERUBAH : PESAN_KEPUTUSAN_LAIN,
    });
 };
 
@@ -181,7 +187,7 @@ export const updateLampiranSyaratUjianService = async (prisma: PrismaClient, req
 
 export const putuskanBimbinganService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const params = request.params as { id_konsultasi_bimbingan_ta: string };
-   const body = request.body as { keputusan: Keputusan; catatan?: string | null; sebelumnya: KeputusanDilihat };
+   const body = request.body as { keputusan: Keputusan; catatan?: string | null; sebelumnya: BimbinganDilihat };
    const hasil = bacaKeputusan(body.keputusan, body.catatan);
 
    if (!hasil) return tolakTanpaCatatan(reply);
@@ -192,7 +198,7 @@ export const putuskanBimbinganService = async (prisma: PrismaClient, request: Fa
       user_modified: request.user?.preferred_username,
    });
 
-   if (jumlah === 0) return await tolakBimbinganUsang(prisma, reply, params.id_konsultasi_bimbingan_ta);
+   if (jumlah === 0) return await tolakBimbinganUsang(prisma, reply, params.id_konsultasi_bimbingan_ta, body.sebelumnya);
 
    await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
 
@@ -505,7 +511,7 @@ export const createBimbinganService = async (prisma: PrismaClient, request: Fast
 export const updateBimbinganService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const params = request.params as { id_konsultasi_bimbingan_ta: string };
    const username = request.user?.preferred_username;
-   const body = request.body as KonsultasiBimbinganTaPayload & { sebelumnya: KeputusanDilihat };
+   const body = request.body as KonsultasiBimbinganTaPayload & { sebelumnya: BimbinganDilihat };
 
    const jumlah = await ubahBimbinganRepository(prisma, params.id_konsultasi_bimbingan_ta, body.sebelumnya, {
       id_tugas_akhir: body.id_tugas_akhir,
@@ -520,7 +526,7 @@ export const updateBimbinganService = async (prisma: PrismaClient, request: Fast
       user_modified: username,
    });
 
-   if (jumlah === 0) return await tolakBimbinganUsang(prisma, reply, params.id_konsultasi_bimbingan_ta);
+   if (jumlah === 0) return await tolakBimbinganUsang(prisma, reply, params.id_konsultasi_bimbingan_ta, body.sebelumnya);
 
    await forgetByPattern("GET:/perkuliahan/data-tugas-akhir/daftar*");
 

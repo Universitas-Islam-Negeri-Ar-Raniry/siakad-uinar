@@ -1,57 +1,15 @@
-import type { MultipartFile } from "@fastify/multipart";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { Readable } from "node:stream";
 import type { PrismaClient } from "../../../../../../generated/prisma/client";
 import { forgetByPatternDebounced } from "../../../../helpers/redis/cache";
-import {
-   bacaGoogleDriveFile,
-   deleteGoogleDriveFile,
-   extractGoogleDriveFileId,
-   getDrive,
-   uploadFileToGoogleDrive,
-} from "../../../../lib/google-drive";
+import { getDrive, uploadFileToGoogleDrive } from "../../../../lib/google-drive";
 import { silahStorage } from "../../../../lib/google-folder";
-import { readAndValidateUpload, UploadValidationError } from "../../../../lib/upload";
+import { UploadValidationError } from "../../../../lib/upload";
+import { bacaBerkas, buangBerkas, kirimBerkas, sendError } from "../berkas";
 import { cariSyarat, susunSyaratUjian } from "./aturan";
 import { getSyaratUjianRepository, simpanUnggahanRepository } from "./repository";
 
 type ParamsSyarat = { id_tugas_akhir: string; id_syarat_tugas_akhir: string };
-
-const TIPE_BERKAS: Record<string, string> = {
-   pdf: "application/pdf",
-   jpg: "image/jpeg",
-   png: "image/png",
-   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-};
-
-const sendError = (reply: FastifyReply, status: 400 | 401 | 404 | 409, message: string) =>
-   reply.status(status).send({
-      success: false,
-      message,
-   });
-
-/** Melempar UploadValidationError dengan pesan untuk mahasiswa bila berkas tidak bisa diterima. */
-const bacaBerkas = async (data: MultipartFile) => {
-   try {
-      return await readAndValidateUpload(data);
-   } catch (error) {
-      if ((error as { code?: string }).code === "FST_REQ_FILE_TOO_LARGE") {
-         throw new UploadValidationError("Ukuran berkas maksimal 10 MB.");
-      }
-
-      throw error;
-   }
-};
-
-/** Berkas yatim di Drive cukup dicatat; data yang tersimpan sudah benar. */
-const buangBerkas = async (request: FastifyRequest, viewLink?: string | null, downloadLink?: string | null) => {
-   try {
-      await deleteGoogleDriveFile(viewLink, downloadLink);
-   } catch (err) {
-      request.log.error({ err }, "Gagal menghapus berkas syarat ujian di Google Drive");
-   }
-};
 
 // Tanpa cache: hasil pemeriksaan dan tahap diubah dari aplikasi Akademik.
 export const getSyaratUjianService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
@@ -139,7 +97,6 @@ export const unggahSyaratService = async (prisma: PrismaClient, request: Fastify
    });
 };
 
-/** Folder Drive tidak dibagikan ke mahasiswa, jadi berkas dialirkan lewat server setelah kepemilikannya diperiksa. */
 export const bukaBerkasSyaratService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
    const nim = request.user?.preferred_username;
    const { id_tugas_akhir, id_syarat_tugas_akhir } = request.params as ParamsSyarat;
@@ -147,20 +104,9 @@ export const bukaBerkasSyaratService = async (prisma: PrismaClient, request: Fas
    if (!nim) return sendError(reply, 401, "Sesi login tidak valid");
 
    const tugasAkhir = await getSyaratUjianRepository(prisma, nim, id_tugas_akhir);
-   const lampiran = tugasAkhir?.lampiran_syarat_ujian_ta.find((item) => item.id_syarat_tugas_akhir === id_syarat_tugas_akhir);
-   const fileId = extractGoogleDriveFileId(lampiran?.view_link) ?? extractGoogleDriveFileId(lampiran?.download_link);
 
-   if (!fileId) return sendError(reply, 404, "Berkas tidak ditemukan.");
-
-   const isi = await bacaGoogleDriveFile(fileId);
-
-   if (!isi) return sendError(reply, 404, "Berkas tidak ditemukan.");
-
-   const ekstensi = lampiran?.file_name?.split(".").pop()?.toLowerCase() ?? "";
-
-   return reply
-      .header("Cache-Control", "private, no-store")
-      .header("X-Content-Type-Options", "nosniff")
-      .type(TIPE_BERKAS[ekstensi] ?? "application/octet-stream")
-      .send(isi);
+   return await kirimBerkas(
+      reply,
+      tugasAkhir?.lampiran_syarat_ujian_ta.find((item) => item.id_syarat_tugas_akhir === id_syarat_tugas_akhir),
+   );
 };

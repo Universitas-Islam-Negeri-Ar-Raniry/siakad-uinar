@@ -353,7 +353,7 @@ test("keputusan bimbingan prodi lain dijawab 404 tanpa mengubah data", async () 
       },
    });
    const url = `/bimbingan/keputusan/${ID}`;
-   const sebelumnya = { nilai: "TIDAK", catatan: null };
+   const sebelumnya = { nilai: "TIDAK", catatan: null, diperbarui: null };
 
    expect((await minta("operatorB", url, "PUT", { keputusan: "SETUJU", sebelumnya })).statusCode).toBe(404);
    expect(diubah).toBe(0);
@@ -372,7 +372,7 @@ test("menyunting bimbingan menjadi disetujui menghapus catatan penolakan", async
       id_dosen_pembimbing_ta: ID,
       topik: "Bab 1",
       tanggal_bimbingan: "2026-12-01",
-      sebelumnya: { nilai: "TIDAK", catatan: "buram" },
+      sebelumnya: { nilai: "TIDAK", catatan: "buram", diperbarui: null },
    };
 
    await minta("admin", `/bimbingan/${ID}`, "PUT", { ...isi, disetujui: "IYA" });
@@ -416,10 +416,11 @@ for (const { nama, url, kolom, model, isi } of [
                return { count: cocok ? 1 : 0 };
             },
             findFirst: async () => baris,
-            count: async () => (baris ? 1 : 0),
+            findUnique: async () => baris,
          },
       });
-      const putuskan = (sebelumnya?: object) => minta("admin", url, "PUT", { ...isi, sebelumnya });
+      const putuskan = (sebelumnya?: object) =>
+         minta("admin", url, "PUT", { ...isi, sebelumnya: sebelumnya && { diperbarui: null, ...sebelumnya } });
 
       const usang = await putuskan({ nilai: "TIDAK", catatan: null });
       expect(usang.statusCode).toBe(409);
@@ -437,6 +438,33 @@ for (const { nama, url, kolom, model, isi } of [
       expect((await putuskan({ nilai: "TIDAK", catatan: null })).statusCode).toBe(404);
    });
 }
+
+test("keputusan atas catatan bimbingan yang baru diubah mahasiswa ditolak 409", async () => {
+   const DILIHAT = "2027-01-01T01:00:00.000Z";
+   const where: { update_at: Date | null }[] = [];
+   const minta = await siapkanTugasAkhir({
+      konsultasi_bimbingan_ta: {
+         updateMany: async (opsi: { where: { update_at: Date | null } }) => {
+            where.push(opsi.where);
+            return { count: opsi.where.update_at?.toISOString() === "2027-01-01T02:00:00.000Z" ? 1 : 0 };
+         },
+         findUnique: async () => ({ disetujui: "TIDAK", catatan: null }),
+      },
+   });
+   const putuskan = (diperbarui: string | null) =>
+      minta("admin", `/bimbingan/keputusan/${ID}`, "PUT", {
+         keputusan: "SETUJU",
+         sebelumnya: { nilai: "TIDAK", catatan: null, diperbarui },
+      });
+
+   const usang = await putuskan(DILIHAT);
+   expect(usang.statusCode).toBe(409);
+   expect(usang.json().message).toContain("baru saja diubah");
+   expect(where[0].update_at).toEqual(new Date(DILIHAT));
+   expect((await putuskan("2027-01-01T02:00:00.000Z")).statusCode).toBe(200);
+   expect((await putuskan(null)).statusCode).toBe(409);
+   expect(where[2].update_at).toBeNull();
+});
 
 const TAUTAN = "https://drive.google.com/file/d/berkas-contoh-1/view";
 
