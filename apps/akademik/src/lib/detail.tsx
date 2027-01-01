@@ -7,7 +7,7 @@ type DetailListProps = {
 
 export const DetailList = ({ children, col = "12" }: DetailListProps) => {
    return (
-      <div className={cn("col-12", `col-md-${col}`)}>
+      <div className={cn("col-12", `col-lg-${col}`)}>
          <div className="grid grid-cols-[max-content_auto_minmax(0,1fr)] gap-x-2 gap-y-1">{children}</div>
       </div>
    );

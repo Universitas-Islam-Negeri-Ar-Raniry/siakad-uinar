@@ -117,7 +117,7 @@ export default function FormMatkul({ content }: { content: KurikulumProdi }) {
                      }}
                   >
                      {(field) => {
-                        return <field.Combobox label="Mata Kuliah" col="7" options={optionsMatakuliah} error={getFieldError(field)} />;
+                        return <field.Combobox label="Mata Kuliah" col="12" options={optionsMatakuliah} error={getFieldError(field)} />;
                      }}
                   </form.AppField>
                   <form.AppField
@@ -127,7 +127,7 @@ export default function FormMatkul({ content }: { content: KurikulumProdi }) {
                      }}
                   >
                      {(field) => {
-                        return <field.Select label="Semester" col="1" options={optionsSemester} error={getFieldError(field)} />;
+                        return <field.Select label="Semester" col="3" options={optionsSemester} error={getFieldError(field)} />;
                      }}
                   </form.AppField>
                   <form.AppField
@@ -137,7 +137,7 @@ export default function FormMatkul({ content }: { content: KurikulumProdi }) {
                      }}
                   >
                      {(field) => {
-                        return <field.Select label="Nilai Min." col="1" options={optionsSkalaNilai} error={getFieldError(field)} />;
+                        return <field.Select label="Nilai Min." col="3" options={optionsSkalaNilai} error={getFieldError(field)} />;
                      }}
                   </form.AppField>
                   <form.AppField
@@ -147,7 +147,7 @@ export default function FormMatkul({ content }: { content: KurikulumProdi }) {
                      }}
                   >
                      {(field) => {
-                        return <field.Select label="Status MK." col="1" options={optionStatusMK} error={getFieldError(field)} />;
+                        return <field.Select label="Status MK." col="3" options={optionStatusMK} error={getFieldError(field)} />;
                      }}
                   </form.AppField>
                   <form.AppField
@@ -157,11 +157,11 @@ export default function FormMatkul({ content }: { content: KurikulumProdi }) {
                      }}
                   >
                      {(field) => {
-                        return <field.Select label="MK Paket" col="1" options={optionsMKPaket} error={getFieldError(field)} />;
+                        return <field.Select label="MK Paket" col="3" options={optionsMKPaket} error={getFieldError(field)} />;
                      }}
                   </form.AppField>
-                  <div className="col-md-1 col-12">
-                     <Button className="mt-6" onClick={handleSubmit} disabled={isPending}>
+                  <div className="col-12">
+                     <Button className="mt-3" onClick={handleSubmit} disabled={isPending}>
                         {isPending ? <Spinner /> : <Plus />} Tambah
                      </Button>
                   </div>

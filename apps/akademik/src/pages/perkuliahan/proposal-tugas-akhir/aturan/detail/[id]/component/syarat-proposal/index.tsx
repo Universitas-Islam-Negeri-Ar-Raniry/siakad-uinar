@@ -134,6 +134,8 @@ export const SyaratProposalIndex = withForm({
          },
       });
 
+      // Isi tetap dirender saat data masih dimuat, ketika hasil query belum berupa larik.
+      const daftarSyarat = Array.isArray(contentDetail) ? contentDetail : [];
       const defaultTab = String(contentOptions?.tahap_aturan_proposal?.[0]?.id);
       const currentTab = tabActive || defaultTab;
 
@@ -171,7 +173,7 @@ export const SyaratProposalIndex = withForm({
                               <DataTable
                                  usePagination={false}
                                  columns={columns((id: string) => handleDelete.mutate(id), setOpenForms, setIDEdit)}
-                                 data={contentDetail.filter((e) => String(e.id_tahap_aturan_proposal) === currentTab) ?? []}
+                                 data={daftarSyarat.filter((e) => String(e.id_tahap_aturan_proposal) === currentTab)}
                               />
                            )}
                         </TabsContent>
