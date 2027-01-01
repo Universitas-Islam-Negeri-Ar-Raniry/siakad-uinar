@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (16)
 
-- [Hapus submenu Daftar Module di aplikasi mahasiswa](#todo-hapus-daftar-module-mahasiswa) (1 terbuka, 7 selesai)
+- [Aturan centang item pasca-merge di `CLAUDE.md`](#todo-aturan-checklist-pasca-merge) (2 terbuka, 3 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
 - [Todo: Detail Keuangan (baris 3 card 1)](#todo-dashboard-detail-keuangan) (1 terbuka, 7 selesai)
@@ -21,8 +21,9 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 - [TODO Sinkron Kurikulum Mahasiswa dari Sevima](#todo-sinkron-kurikulum-mahasiswa) (1 terbuka, 10 selesai)
 - [Unggah syarat ujian dan konsultasi bimbingan di portal mahasiswa](#todo-syarat-ujian-dan-bimbingan-mahasiswa) (5 terbuka, 81 selesai)
 
-## Daftar isi: Selesai (114)
+## Daftar isi: Selesai (115)
 
+- [Hapus submenu Daftar Module di aplikasi mahasiswa](#todo-hapus-daftar-module-mahasiswa)
 - [Todo: Desain ulang Dashboard Pimpinan](#todo-desain-ulang-dashboard-pimpinan)
 - [Tampilan HP halaman detail Akademik lain (branch fix/halaman-detail-hp)](#todo-halaman-detail-hp)
 - [Publikasi ke repo organisasi (public, tanpa riwayat lama)](#todo-publikasi-repo-organisasi)
@@ -3066,4 +3067,18 @@ Branch: `fix/hapus-daftar-module-mahasiswa`.
 - [x] Lacak `docs/todo.md` di git (`.gitignore`); isi `docs` lainnya tetap diabaikan.
 - [x] Samarkan IP internal dan detail server di `docs/todo.md` karena repo publik.
 - [x] Commit, push, buka PR #70, dan jalankan `bun run commit:pdf`.
+- [x] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+
+---
+
+<a id="todo-aturan-checklist-pasca-merge"></a>
+
+## Aturan centang item pasca-merge di `CLAUDE.md`
+
+Branch: `docs/aturan-checklist-pasca-merge`.
+
+- [x] Tambahkan aturan item pasca-merge di Task Checklist Standards bagian 3.
+- [x] Centang item pasca-merge PR #70 dan pindahkan tautannya ke daftar isi "Selesai".
+- [x] Cocokkan daftar isi dengan isi setiap bagian dan tinjau diff.
+- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.

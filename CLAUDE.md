@@ -291,6 +291,10 @@ Sesuaikan item checklist dengan kebutuhan pekerjaan. Jangan menggunakan daftar g
 - Jangan mencentang item yang belum benar-benar selesai.
 - Jika suatu item gagal atau belum dapat diselesaikan, biarkan tetap `[ ]` dan dokumentasikan kendalanya jika diperlukan.
 - Jika ditemukan pekerjaan tambahan selama implementasi, tambahkan item baru ke checklist sebelum mengerjakannya.
+- Pengecualian untuk item pasca-merge (sinkronkan `main`, hapus branch, `bun run commit:pdf`):
+   - `docs/todo.md` dilacak git, jadi jangan mencentang item ini langsung di `main` dan jangan membuat PR khusus untuk itu.
+   - Centang item tersebut di branch pekerjaan berikutnya, sebelum menambahkan checklist pekerjaan baru, lalu perbarui daftar isinya.
+   - Selama menunggu, pekerjaan tetap boleh dinyatakan selesai. Sebutkan item yang belum dicentang dalam laporan akhir.
 
 ### 4. Sinkronisasi Checklist dengan Pekerjaan
 
