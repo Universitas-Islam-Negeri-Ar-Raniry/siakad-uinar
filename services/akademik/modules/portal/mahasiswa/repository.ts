@@ -2833,3 +2833,67 @@ export const getPengisianKRSDaftarKRSTersimpanRepository = async (
          };
       });
 };
+
+export const getPengambilanMatakuliahRepository = async (prisma: PrismaClient, id_riwayat_pendidikan: string) => {
+   return await prisma.krs_detail.findMany({
+      where: { status: "DISETUJUI", krs: { id_riwayat_pendidikan } },
+      select: {
+         nilai_huruf: true,
+         is_lulus: true,
+         krs: { select: { id_periode: true, periode: { select: { nama: true } } } },
+         kelas_kuliah: { select: { matakuliah: { select: { id: true, kode: true, nama: true, sks: true } } } },
+      },
+   });
+};
+
+export const getBerhentiStudiRepository = async (prisma: PrismaClient, id_riwayat_pendidikan: string) => {
+   return await prisma.lulus_do.findUnique({
+      where: { id_riwayat_pendidikan },
+      select: {
+         id_jenis_keluar: true,
+         tanggal_keluar: true,
+         keterangan: true,
+         nomor_sk_yudisium: true,
+         tanggal_sk_yudisium: true,
+         ipk: true,
+         nomor_ijazah: true,
+         judul_skripsi: true,
+         jenis_keluar: { select: { nama: true } },
+         periode: { select: { nama: true } },
+      },
+   });
+};
+
+export const getWisudaRepository = async (prisma: PrismaClient, id_riwayat_pendidikan: string) => {
+   const [peserta_yudisium, peserta_wisuda] = await Promise.all([
+      prisma.peserta_yudisium.findUnique({
+         where: { id_riwayat_pendidikan },
+         select: {
+            tanggal_sk_yudisium: true,
+            nomor_sk_yudisium: true,
+            tanggal_ijazah: true,
+            nomor_ijazah_nasional: true,
+            tanggal_transkrip: true,
+            nomor_transkrip: true,
+            tanggal_pengambilan_ijazah: true,
+            ipk: true,
+            predikat_kelulusan: { select: { nama_id: true } },
+            periode_yudisium: { select: { nama: true, periode: { select: { nama: true } } } },
+         },
+      }),
+      prisma.peserta_wisuda.findMany({
+         where: { id_riwayat_pendidikan },
+         orderBy: { periode_wisuda: { id_periode: "desc" } },
+         select: {
+            id: true,
+            setuju_ikut_wisuda: true,
+            validasi_mengikuti_wisuda: true,
+            hadir_dalam_wisuda: true,
+            jumlah_undangan: true,
+            periode_wisuda: { select: { nama: true, periode: { select: { nama: true } } } },
+         },
+      }),
+   ]);
+
+   return { peserta_yudisium, peserta_wisuda };
+};
