@@ -9,7 +9,8 @@ reports/*.pdf
 report
 insert.sql
 data.json
-docs
+docs/*
+!docs/todo.md
 .env
 .env.*
 !.env.example
