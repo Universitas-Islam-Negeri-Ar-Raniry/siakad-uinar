@@ -20,6 +20,7 @@ import {
    getDetailRepository,
    getEnrolledKelasKuliahJadwalRepository,
    getKRSPeriodeRepository,
+   isPeriodeAktifRepository,
    getKRSDetailUntukDihapusRepository,
    KRSTidakDapatDiubahError,
    getKurikulumMahasiswaRepository,
@@ -106,7 +107,7 @@ import { buildCacheKey } from "../../../helpers/redis/cache-key";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { PayloadSuntingKRS } from "./schema";
-import { alasanKelasTidakBisaDiubah, alasanTidakBisaDiajukan } from "./aturan-krs";
+import { alasanKelasTidakBisaDiubah, alasanTidakBisaDiajukan, alasanTidakBisaDisunting } from "./aturan-krs";
 import { LulusMatkul } from "../../../../types/lulus_matkul";
 import { ID_SISTEM_KULIAH_REGULER } from "../../data-pelengkap/perguruan-tinggi/sistem-kuliah/constants";
 
@@ -1951,8 +1952,9 @@ export const submitSuntigKRSService = async (prisma: PrismaClient, request: Fast
       });
    }
 
-   const [mahasiswa, krsTersimpan, kelasKuliah] = await Promise.all([
+   const [mahasiswa, periodeAktif, krsTersimpan, kelasKuliah] = await Promise.all([
       getProdiMahasiswa(prisma, id_riwayat_pendidikan),
+      isPeriodeAktifRepository(prisma, id_semester),
       getKRSPeriodeRepository(prisma, id_riwayat_pendidikan, id_semester),
       getDetailKelasKuliahRepository(prisma, checkedIds),
    ]);
@@ -1961,6 +1963,14 @@ export const submitSuntigKRSService = async (prisma: PrismaClient, request: Fast
       return reply.status(404).send({
          success: false,
          message: "Data mahasiswa tidak ditemukan.",
+      });
+   }
+
+   const alasan = alasanTidakBisaDisunting({ status: krsTersimpan?.status ?? null, periode_aktif: periodeAktif });
+   if (alasan) {
+      return reply.status(409).send({
+         success: false,
+         message: alasan,
       });
    }
 
@@ -2057,6 +2067,13 @@ export const deleteSuntigKRSService = async (prisma: PrismaClient, request: Fast
       return reply.status(404).send({
          success: false,
          message: "Data tidak ditemukan",
+      });
+   }
+
+   if (krsDetail.kelas_kuliah.kunci_nilai === "IYA") {
+      return reply.status(409).send({
+         success: false,
+         message: "Nilai kelas ini sudah dikunci, jadi kelasnya tidak bisa dihapus dari KRS.",
       });
    }
 

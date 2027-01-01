@@ -1213,6 +1213,10 @@ const getDetailSKSSemesterRepository = async (prisma: PrismaClient, id_riwayat_p
    });
 };
 
+export const isPeriodeAktifRepository = async (prisma: PrismaClient, id_periode: number) => {
+   return (await prisma.periode.count({ where: { id_periode, status: "AKTIF" } })) > 0;
+};
+
 /** KRS mahasiswa pada satu periode beserta mata kuliah yang sudah diambil. */
 export const getKRSPeriodeRepository = async (prisma: PrismaClient, id_riwayat_pendidikan: string, id_periode: number) => {
    return await prisma.krs.findUnique({
@@ -1351,6 +1355,7 @@ export const getKRSDetailUntukDihapusRepository = async (prisma: PrismaClient, i
       select: {
          id_krs: true,
          id_kelas_kuliah: true,
+         kelas_kuliah: { select: { kunci_nilai: true } },
          krs: {
             select: {
                status: true,

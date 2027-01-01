@@ -17,6 +17,17 @@ export const alasanKelasTidakBisaDiubah = (krs: Pick<RingkasanPengajuanKrs, "sta
    return null;
 };
 
+/**
+ * Alasan kelas tidak bisa ditambahkan lewat Sunting KRS, atau null bila bisa. Sunting KRS menjadikan KRS disetujui,
+ * jadi pada periode aktif KRS yang belum disetujui harus lewat pengisian dan persetujuan. Status null berarti KRS belum ada.
+ */
+export const alasanTidakBisaDisunting = (krs: Pick<RingkasanPengajuanKrs, "status" | "periode_aktif">): string | null => {
+   if (!krs.periode_aktif || krs.status === "DISETUJUI") return null;
+   if (krs.status === "PENGAJUAN") return "KRS sedang menunggu persetujuan. Setujui atau kembalikan lewat menu Persetujuan KRS.";
+
+   return "KRS periode aktif belum disetujui. Tambahkan kelas lewat tab Pengisian Kartu Rencana Studi.";
+};
+
 /** Alasan KRS tidak bisa diajukan, atau null bila bisa. Sama dengan aturan pengajuan di service mahasiswa. */
 export const alasanTidakBisaDiajukan = (krs: RingkasanPengajuanKrs): string | null => {
    if (!krs.periode_aktif) return "KRS ini bukan untuk periode yang sedang aktif.";
