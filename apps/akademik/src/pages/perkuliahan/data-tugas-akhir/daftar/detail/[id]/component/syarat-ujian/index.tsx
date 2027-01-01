@@ -47,6 +47,7 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
          keputusan,
          nama: syarat.referensi_tugas_akhir.nama,
          url: `${endpoint}/syarat-ujian/lampiran`,
+         refetch: [`${endpoint}/syarat-ujian/lampiran`],
          payload: {
             id_tugas_akhir: String(contentDetail?.id),
             id_syarat_tugas_akhir: lampiran.id_syarat_tugas_akhir,
@@ -109,9 +110,7 @@ export default function Index({ contentDetail }: { contentDetail: TugasAkhir }) 
                );
             })}
          </Skeleton>
-         {tujuan && (
-            <DialogKeputusan tujuan={tujuan} refetch={[`${endpoint}/syarat-ujian/lampiran`]} onClose={() => setTujuan(undefined)} />
-         )}
+         {tujuan && <DialogKeputusan tujuan={tujuan} onClose={() => setTujuan(undefined)} />}
       </>
    );
 }

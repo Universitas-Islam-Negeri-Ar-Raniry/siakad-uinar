@@ -51,7 +51,7 @@ export default function Bimbingan({
                data={results}
             />
          </Skeleton>
-         {tujuan && <DialogKeputusan tujuan={tujuan} refetch={[`${endpoint}/bimbingan`]} onClose={() => setTujuan(undefined)} />}
+         {tujuan && <DialogKeputusan tujuan={tujuan} onClose={() => setTujuan(undefined)} />}
       </>
    );
 }
@@ -143,7 +143,14 @@ const columns = (
                <TombolKeputusan
                   nilai={disetujui}
                   catatan={catatan}
-                  onPilih={(keputusan) => onPutuskan({ keputusan, nama: decode(topik), url: `${endpoint}/bimbingan/keputusan/${id}` })}
+                  onPilih={(keputusan) =>
+                     onPutuskan({
+                        keputusan,
+                        nama: decode(topik),
+                        url: `${endpoint}/bimbingan/keputusan/${id}`,
+                        refetch: [`${endpoint}/bimbingan`, `${endpoint}/bimbingan/${id}`],
+                     })
+                  }
                />
             );
          },
