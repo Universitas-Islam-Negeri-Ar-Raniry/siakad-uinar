@@ -55,7 +55,7 @@ export default function Index({ content }: { content: DetailProps }) {
             onValueChange={(key) => setCurrentTab(key as TabMenuBiodataValue)}
             orientation="horizontal"
          >
-            <TabsList>
+            <TabsList className="max-w-full justify-start overflow-x-auto">
                {tabMenusBiodata?.map((item) => (
                   <TabsTrigger value={item.value} key={item.value}>
                      <item.icon /> {item.label}

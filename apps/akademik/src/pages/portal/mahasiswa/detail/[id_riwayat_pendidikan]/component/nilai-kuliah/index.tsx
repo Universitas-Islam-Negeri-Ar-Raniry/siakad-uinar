@@ -198,7 +198,7 @@ export default function Index({ content }: { content: DetailProps }) {
          <FieldSet className="mt-4">
             <FieldGroup className="gap-3">
                <div className="row">
-                  <div className="col-12 col-md-2">
+                  <div className="col-12 md:max-w-60">
                      <Select
                         placeholder="Periode"
                         options={optionsPeriode}

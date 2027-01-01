@@ -39,7 +39,7 @@ export const StatusSemesterForms = withForm({
                            onChange: ({ value }) => composeValidators(required, (val) => notInList(val, optionsPeriode))(String(value)),
                         }}
                      >
-                        {(field) => <field.Combobox col="2" label="Periode" error={getFieldError(field)} options={optionsPeriode} />}
+                        {(field) => <field.Combobox col="4" label="Periode" error={getFieldError(field)} options={optionsPeriode} />}
                      </form.AppField>
                      <form.AppField
                         name="id_status_mahasiswa"
@@ -49,7 +49,7 @@ export const StatusSemesterForms = withForm({
                         }}
                      >
                         {(field) => (
-                           <field.Select col="2" label="Status Semester" error={getFieldError(field)} options={optionsStatusMahasiswa} />
+                           <field.Select col="4" label="Status Semester" error={getFieldError(field)} options={optionsStatusMahasiswa} />
                         )}
                      </form.AppField>
                      <form.AppField
@@ -59,7 +59,7 @@ export const StatusSemesterForms = withForm({
                               composeValidators(required, (val) => (val === "A" ? greaterThan(val, 0) : undefined))(String(value)),
                         }}
                      >
-                        {(field) => <field.Input type="number" col="2" label="SKS Semester" error={getFieldError(field)} />}
+                        {(field) => <field.Input type="number" col="4" label="SKS Semester" error={getFieldError(field)} />}
                      </form.AppField>
                      <form.AppField
                         name="id_pembiayaan"
@@ -67,7 +67,7 @@ export const StatusSemesterForms = withForm({
                            onChange: ({ value }) => composeValidators(required, (val) => notInList(val, optionsPembiayaan))(String(value)),
                         }}
                      >
-                        {(field) => <field.Select col="2" label="Pembiayaan" error={getFieldError(field)} options={optionsPembiayaan} />}
+                        {(field) => <field.Select col="4" label="Pembiayaan" error={getFieldError(field)} options={optionsPembiayaan} />}
                      </form.AppField>
                      <form.AppField
                         name="biaya_kuliah_smt"
@@ -75,7 +75,7 @@ export const StatusSemesterForms = withForm({
                            onChange: ({ value }) => composeValidators(required)(String(value)),
                         }}
                      >
-                        {(field) => <field.Input type="number" col="2" label="Biaya Kuliah Semester" error={getFieldError(field)} />}
+                        {(field) => <field.Input type="number" col="4" label="Biaya Kuliah Semester" error={getFieldError(field)} />}
                      </form.AppField>
                   </div>
                </FieldGroup>
