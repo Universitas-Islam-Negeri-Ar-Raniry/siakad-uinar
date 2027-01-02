@@ -1,14 +1,7 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
-import {
-   paramsIDUuidSchema,
-   querystringPeriode,
-   querystringPeriodePerHalaman,
-   responseDataTable,
-   responseLists,
-   responseSuccess,
-} from "../../../common/schema";
-import { getPeriodeMengajarService } from "../../../helpers/pengajar";
-import { getAllService, getDetailService } from "./service";
+import { paramsIDUuidSchema, querystringPeriode, responseDataTable, responseSuccess } from "../../../common/schema";
+import { querystringDaftar, responseOptions } from "./schema";
+import { getAllService, getDetailService, getOptionsService } from "./service";
 
 export const perkuliahanMataKuliahController: FastifyPluginAsync = async (fastify) => {
    const { prisma } = fastify;
@@ -18,7 +11,7 @@ export const perkuliahanMataKuliahController: FastifyPluginAsync = async (fastif
       {
          schema: {
             tags: ["Perkuliahan"],
-            querystring: querystringPeriodePerHalaman,
+            querystring: querystringDaftar,
             response: {
                200: responseDataTable,
             },
@@ -33,11 +26,11 @@ export const perkuliahanMataKuliahController: FastifyPluginAsync = async (fastif
          schema: {
             tags: ["Perkuliahan"],
             response: {
-               200: responseLists,
+               200: responseOptions,
             },
          },
       },
-      async (request: FastifyRequest, reply: FastifyReply) => await getPeriodeMengajarService(prisma, request, reply),
+      async (request: FastifyRequest, reply: FastifyReply) => await getOptionsService(prisma, request, reply),
    );
 
    fastify.get(

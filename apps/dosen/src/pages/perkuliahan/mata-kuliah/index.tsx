@@ -1,12 +1,16 @@
 import type { ColumnDef } from "@tanstack/react-table";
+import { BoneSuspense } from "boneyard-js/react";
 import { Eye } from "lucide-react";
+import { lazy, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { DataPerPeriode } from "@/components/data-per-periode";
 import { DataTable } from "@/components/data-table";
 import DataTableAction from "@/components/data-table-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
+import { defaultParams, ENDPOINT, type Params } from "./utils";
 
 interface MataKuliah {
    id: string;
@@ -21,7 +25,8 @@ interface MataKuliah {
    cpmk: boolean;
 }
 
-const ENDPOINT = "/perkuliahan/mata-kuliah";
+const Filter = lazy(() => import("./component/filter"));
+
 /** Sama dengan jumlah baris per halaman di `DataTable`. */
 const BARIS_PER_HALAMAN = 25;
 
@@ -88,19 +93,33 @@ const columns: ColumnDef<MataKuliah>[] = [
 ];
 
 export default function Index() {
-   // Halaman disimpan di alamat, bersama periode, agar tidak hilang setelah membuka detail.
+   // Halaman dan filter disimpan di alamat, bersama periode, agar tidak hilang setelah membuka detail.
    const [searchParams, setSearchParams] = useSearchParams();
    const halaman = Math.max(Math.trunc(Number(searchParams.get("halaman"))) || 1, 1);
+   const params = Object.fromEntries(Object.keys(defaultParams).map((kunci) => [kunci, searchParams.get(kunci) ?? ""])) as Params;
+   const terisi = Object.fromEntries(Object.entries(params).filter(([, nilai]) => nilai));
+   const [search, setSearch] = useState(params.search);
 
-   const pindahHalaman = (page: number) =>
+   const ubahAlamat = (ubah: (alamat: URLSearchParams) => void) =>
       setSearchParams(
          (lama) => {
             const baru = new URLSearchParams(lama);
-            baru.set("halaman", String(page + 1));
+            ubah(baru);
             return baru;
          },
          { replace: true },
       );
+
+   const setParams = (baru: Partial<Params>) =>
+      ubahAlamat((alamat) => {
+         alamat.delete("halaman");
+         Object.entries(baru).forEach(([kunci, nilai]) => (nilai ? alamat.set(kunci, nilai) : alamat.delete(kunci)));
+      });
+
+   const hapusFilter = () => {
+      setSearch("");
+      setParams(defaultParams);
+   };
 
    return (
       <DataPerPeriode<MataKuliah>
@@ -112,12 +131,43 @@ export default function Index() {
             title: "Belum ada mata kuliah",
             description: "Mata kuliah akan muncul setelah Anda ditetapkan sebagai pengajar kelas.",
          }}
-         params={{ limit: BARIS_PER_HALAMAN, page: halaman - 1 }}
+         params={{ ...terisi, limit: BARIS_PER_HALAMAN, page: halaman - 1 }}
+         filter={
+            <BoneSuspense name="perkuliahan_mata_kuliah_filter" select="viewport">
+               <Filter
+                  params={params}
+                  search={search}
+                  setSearch={setSearch}
+                  handleSearch={() => setParams({ search: search.trim() })}
+                  setParams={setParams}
+               />
+            </BoneSuspense>
+         }
          boneClass="border-4 border-card"
       >
-         {(matakuliah, { total = 0, meta }) => (
-            <DataTable columns={columns} data={matakuliah} total={total} page={meta?.page} onPageChange={pindahHalaman} />
-         )}
+         {(matakuliah, { total = 0, meta }) =>
+            total === 0 && Object.keys(terisi).length > 0 ? (
+               <Empty className="border border-dashed">
+                  <EmptyHeader>
+                     <EmptyTitle>Tidak ada mata kuliah yang cocok</EmptyTitle>
+                     <EmptyDescription>Ubah kata kunci atau filternya, atau pilih periode lain.</EmptyDescription>
+                  </EmptyHeader>
+                  <EmptyContent>
+                     <Button variant="outline" onClick={hapusFilter}>
+                        Hapus filter
+                     </Button>
+                  </EmptyContent>
+               </Empty>
+            ) : (
+               <DataTable
+                  columns={columns}
+                  data={matakuliah}
+                  total={total}
+                  page={meta?.page}
+                  onPageChange={(page) => ubahAlamat((alamat) => alamat.set("halaman", String(page + 1)))}
+               />
+            )
+         }
       </DataPerPeriode>
    );
 }

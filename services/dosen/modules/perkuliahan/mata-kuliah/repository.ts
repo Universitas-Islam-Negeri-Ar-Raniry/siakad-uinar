@@ -5,6 +5,10 @@ import { selectProgramStudi } from "../../../helpers/program-studi";
 type FilterDaftar = {
    nip: string;
    id_periode: number;
+   search?: string;
+   tahun_kurikulum?: number;
+   id_program_studi?: string;
+   id_kelompok_matakuliah?: string;
 };
 
 const whereDaftar = (filter: FilterDaftar) =>
@@ -15,7 +19,61 @@ const whereDaftar = (filter: FilterDaftar) =>
             ...diajarOleh(filter.nip),
          },
       },
+      // Tahun yang sama dapat tersimpan lebih dari sekali, jadi disaring per tahun dan bukan per id.
+      ...(filter.tahun_kurikulum && { tahun_kurikulum: { tahun: filter.tahun_kurikulum } }),
+      ...(filter.id_program_studi && { id_program_studi: filter.id_program_studi }),
+      ...(filter.id_kelompok_matakuliah && { id_kelompok_matakuliah: filter.id_kelompok_matakuliah }),
+      ...(filter.search && {
+         OR: [{ kode: { contains: filter.search, mode: "insensitive" } }, { nama: { contains: filter.search, mode: "insensitive" } }],
+      }),
    }) satisfies Prisma.matakuliahWhereInput;
+
+/** Pilihan filter dari mata kuliah yang pernah diajar. Kelompok memakai seluruh referensi karena jarang diisi. */
+export const getFilterRepository = async (prisma: PrismaClient, nip: string) => {
+   const where = {
+      matakuliah: {
+         some: {
+            kelas_kuliah: {
+               some: diajarOleh(nip),
+            },
+         },
+      },
+   };
+
+   const [tahunKurikulum, programStudi, kelompok] = await Promise.all([
+      prisma.tahun_kurikulum.findMany({
+         where,
+         distinct: ["tahun"],
+         orderBy: {
+            tahun: "desc",
+         },
+         select: {
+            tahun: true,
+         },
+      }),
+      prisma.program_studi.findMany({
+         where,
+         orderBy: {
+            nama: "asc",
+         },
+         select: {
+            id: true,
+            ...selectProgramStudi,
+         },
+      }),
+      prisma.kelompok_matakuliah.findMany({
+         orderBy: {
+            id: "asc",
+         },
+         select: {
+            id: true,
+            nama: true,
+         },
+      }),
+   ]);
+
+   return { tahunKurikulum, programStudi, kelompok };
+};
 
 export const countAllRepository = async (prisma: PrismaClient, filter: FilterDaftar) =>
    await prisma.matakuliah.count({

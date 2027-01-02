@@ -12,15 +12,9 @@ export const diajarOleh = (nip: string) =>
       },
    }) satisfies Prisma.kelas_kuliahWhereInput;
 
-/** Pilihan periode: hanya periode yang memiliki kelas dosen tersebut. */
-export const getPeriodeMengajarService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
-   const nip = request.user?.preferred_username;
-
-   if (!nip) {
-      return sendUnauthorized(reply);
-   }
-
-   const data = await prisma.periode.findMany({
+/** Hanya periode yang memiliki kelas dosen tersebut. */
+export const getPeriodeMengajar = async (prisma: PrismaClient, nip: string) =>
+   await prisma.periode.findMany({
       where: {
          kelas_kuliah: {
             some: diajarOleh(nip),
@@ -36,8 +30,16 @@ export const getPeriodeMengajarService = async (prisma: PrismaClient, request: F
       },
    });
 
+/** Pilihan periode pada daftar yang hanya disaring per periode. */
+export const getPeriodeMengajarService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const nip = request.user?.preferred_username;
+
+   if (!nip) {
+      return sendUnauthorized(reply);
+   }
+
    return reply.send({
       success: true,
-      data,
+      data: await getPeriodeMengajar(prisma, nip),
    });
 };
