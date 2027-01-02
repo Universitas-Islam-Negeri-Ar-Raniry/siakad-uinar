@@ -28,6 +28,9 @@ const siapkan = async (hasil: Record<string, unknown> = {}, nip: string | null =
          count: tiruan("jumlahMatakuliah", 0),
          findFirst: tiruan("matakuliah", null),
       },
+      tahun_kurikulum: { findMany: tiruan("tahunKurikulum", []) },
+      program_studi: { findMany: tiruan("programStudi", []) },
+      kelompok_matakuliah: { findMany: tiruan("kelompok", []) },
       kelas_kuliah_dosen_pengajar: { findMany: tiruan("pengajar", []) },
       pemetaan_cpl_mk: { findMany: tiruan("cpl", []) },
       pemetaan_cpmk: { findMany: tiruan("cpmk", []) },
@@ -114,6 +117,41 @@ test("daftar mata kuliah dibatasi ke yang diajar dan dikirim per halaman", async
          cpmk: false,
       },
    ]);
+});
+
+test("daftar mata kuliah disaring tanpa melepas batas pengajar", async () => {
+   const { app, query } = await siapkan({ periodeAktif: PERIODE });
+   await app.inject(`/mata-kuliah?search=%20fikih%20&tahun_kurikulum=2024&id_program_studi=${ID}&id_kelompok_matakuliah=F`);
+   const where = {
+      kelas_kuliah: { some: { id_periode: 20261, ...DIAJAR } },
+      tahun_kurikulum: { tahun: 2024 },
+      id_program_studi: ID,
+      id_kelompok_matakuliah: "F",
+      OR: [{ kode: { contains: "fikih", mode: "insensitive" } }, { nama: { contains: "fikih", mode: "insensitive" } }],
+   };
+
+   expect(query.daftarMatakuliah.where).toEqual(where);
+   expect(query.jumlahMatakuliah.where).toEqual(where);
+   expect((await app.inject("/mata-kuliah?id_program_studi=salah")).statusCode).toBe(400);
+});
+
+test("pilihan filter mata kuliah hanya dari yang diajar, kecuali kelompok", async () => {
+   const { app, query } = await siapkan({
+      periode: [PERIODE],
+      tahunKurikulum: [{ tahun: "2024" }, { tahun: "2020" }],
+      programStudi: [{ id: ID, ...PRODI }],
+      kelompok: [{ id: "F", nama: "MKU" }],
+   });
+   const respons = (await app.inject("/mata-kuliah/options")).json();
+   const diajar = { matakuliah: { some: { kelas_kuliah: { some: DIAJAR } } } };
+
+   expect(query.tahunKurikulum).toMatchObject({ where: diajar, distinct: ["tahun"] });
+   expect(query.programStudi.where).toEqual(diajar);
+   expect(respons).toEqual({
+      success: true,
+      data: [PERIODE],
+      filter: { tahun_kurikulum: [2024, 2020], program_studi: [{ id: ID, nama: "S1 - Hukum" }], kelompok: [{ id: "F", nama: "MKU" }] },
+   });
 });
 
 test("halaman mata kuliah di luar jangkauan menjadi halaman terakhir", async () => {

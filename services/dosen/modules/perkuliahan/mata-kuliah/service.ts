@@ -1,13 +1,24 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { PrismaClient } from "../../../../../generated/prisma/client";
 import { formatTanggal } from "../../../helpers/date";
+import { getPeriodeMengajar } from "../../../helpers/pengajar";
 import { getIdPeriodeAktif } from "../../../helpers/periode";
 import { formatProgramStudi } from "../../../helpers/program-studi";
 import { sendNotFound, sendUnauthorized } from "../../../helpers/respons";
-import { countAllRepository, getAllRepository, getDetailRepository, getIsianRepository } from "./repository";
+import { countAllRepository, getAllRepository, getDetailRepository, getFilterRepository, getIsianRepository } from "./repository";
 
 type Daftar = Awaited<ReturnType<typeof getAllRepository>>[number];
 type Detail = NonNullable<Awaited<ReturnType<typeof getDetailRepository>>>;
+
+type QueryDaftar = {
+   limit: number;
+   page: number;
+   id_periode?: number;
+   search?: string;
+   tahun_kurikulum?: number;
+   id_program_studi?: string;
+   id_kelompok_matakuliah?: string;
+};
 
 type Isian = Awaited<ReturnType<typeof getIsianRepository>>;
 
@@ -104,9 +115,9 @@ export const getAllService = async (prisma: PrismaClient, request: FastifyReques
       return sendUnauthorized(reply);
    }
 
-   const { limit, page, ...query } = request.query as { id_periode?: number; limit: number; page: number };
+   const { limit, page, search, ...query } = request.query as QueryDaftar;
    const idPeriode = query.id_periode ?? (await getIdPeriodeAktif(prisma));
-   const filter = idPeriode ? { nip, id_periode: idPeriode } : null;
+   const filter = idPeriode ? { ...query, nip, id_periode: idPeriode, search: search?.trim() } : null;
    const total = filter ? await countAllRepository(prisma, filter) : 0;
    // Alamat halaman bisa menyimpan nomor yang sudah tidak ada, misalnya setelah datanya berkurang.
    const halaman = Math.min(page, Math.max(Math.ceil(total / limit) - 1, 0));
@@ -119,6 +130,30 @@ export const getAllService = async (prisma: PrismaClient, request: FastifyReques
       meta: {
          page: halaman,
          limit,
+      },
+   });
+};
+
+/** Pilihan periode beserta pilihan filter lainnya. */
+export const getOptionsService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
+   const nip = request.user?.preferred_username;
+
+   if (!nip) {
+      return sendUnauthorized(reply);
+   }
+
+   const [data, { tahunKurikulum, programStudi, kelompok }] = await Promise.all([
+      getPeriodeMengajar(prisma, nip),
+      getFilterRepository(prisma, nip),
+   ]);
+
+   return reply.send({
+      success: true,
+      data,
+      filter: {
+         tahun_kurikulum: tahunKurikulum.map(({ tahun }) => Number(tahun)),
+         program_studi: programStudi.map(({ id, ...item }) => ({ id, nama: formatProgramStudi(item) })),
+         kelompok: kelompok.map(({ id, nama }) => ({ id, nama: nama ?? id })),
       },
    });
 };
