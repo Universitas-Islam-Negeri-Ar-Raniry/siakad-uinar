@@ -30,13 +30,15 @@ type Props<T> = {
    kosong: { title: string; description: string };
    /** Parameter tambahan untuk endpoint, misalnya halaman. */
    params?: Record<string, unknown>;
+   /** Filter tambahan, sebaris dengan pilihan periode di layar lebar. */
+   filter?: ReactNode;
    /** Kelas tiap balok skeleton. */
    boneClass?: string;
    children: (data: T[], respons: Omit<Respons<T>, "data">) => ReactNode;
 };
 
 /** Halaman berisi data satu periode, dengan pilihan periode. Awalnya periode aktif, atau yang terbaru bila tidak ada. */
-export function DataPerPeriode<T>({ endpoint, name, title, description, kosong, params, boneClass, children }: Props<T>) {
+export function DataPerPeriode<T>({ endpoint, name, title, description, kosong, params, filter, boneClass, children }: Props<T>) {
    // Disimpan di alamat halaman agar pilihannya tidak hilang setelah membuka detail lalu kembali.
    const [searchParams, setSearchParams] = useSearchParams();
    const idPeriode = searchParams.get("periode");
@@ -75,18 +77,31 @@ export function DataPerPeriode<T>({ endpoint, name, title, description, kosong, 
                </Empty>
             ) : (
                <>
-                  <SelectControl
-                     className="sm:w-64"
-                     aria-label="Periode"
-                     placeholder="Pilih periode"
-                     disabled={!terpilih}
-                     value={terpilih ? String(terpilih.id_periode) : ""}
-                     onChange={(value) => setSearchParams({ periode: value }, { replace: true })}
-                     options={periode.map((item) => ({
-                        value: String(item.id_periode),
-                        label: item.status === "AKTIF" ? `${item.nama} (aktif)` : item.nama,
-                     }))}
-                  />
+                  <div className="flex flex-col gap-4 lg:flex-row">
+                     <SelectControl
+                        className={filter ? "lg:w-1/5" : "sm:w-64"}
+                        aria-label="Periode"
+                        placeholder="Pilih periode"
+                        disabled={!terpilih}
+                        value={terpilih ? String(terpilih.id_periode) : ""}
+                        onChange={(value) =>
+                           setSearchParams(
+                              (lama) => {
+                                 const baru = new URLSearchParams(lama);
+                                 baru.set("periode", value);
+                                 baru.delete("halaman");
+                                 return baru;
+                              },
+                              { replace: true },
+                           )
+                        }
+                        options={periode.map((item) => ({
+                           value: String(item.id_periode),
+                           label: item.status === "AKTIF" ? `${item.nama} (aktif)` : item.nama,
+                        }))}
+                     />
+                     {!options.isError && filter && <div className="min-w-0 flex-1">{filter}</div>}
+                  </div>
                   {options.isError ? (
                      <MuatData query={options} name={name} title="Pilihan periode" boneClass={boneClass}>
                         {() => null}

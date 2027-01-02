@@ -11,6 +11,7 @@ import _component_layout_app_sidebar_nav_user from './component_layout_app_sideb
 import _perkuliahan_kelas_kuliah_detail from './perkuliahan_kelas_kuliah_detail.bones.json'
 import _perkuliahan_mata_kuliah from './perkuliahan_mata_kuliah.bones.json'
 import _perkuliahan_mata_kuliah_detail from './perkuliahan_mata_kuliah_detail.bones.json'
+import _perkuliahan_mata_kuliah_filter from './perkuliahan_mata_kuliah_filter.bones.json'
 import _jadwal_kalender_akademik from './jadwal_kalender_akademik.bones.json'
 import _jadwal_mingguan from './jadwal_mingguan.bones.json'
 import _jadwal_semester from './jadwal_semester.bones.json'
@@ -26,6 +27,7 @@ registerBones({
   "perkuliahan_kelas_kuliah_detail": _perkuliahan_kelas_kuliah_detail,
   "perkuliahan_mata_kuliah": _perkuliahan_mata_kuliah,
   "perkuliahan_mata_kuliah_detail": _perkuliahan_mata_kuliah_detail,
+  "perkuliahan_mata_kuliah_filter": _perkuliahan_mata_kuliah_filter,
   "jadwal_kalender_akademik": _jadwal_kalender_akademik,
   "jadwal_mingguan": _jadwal_mingguan,
   "jadwal_semester": _jadwal_semester,
