@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
-import { responseLists } from "../../../common/schema";
-import { getAllService, getOptionsService } from "./service";
+import { querystringPeriode, responseLists } from "../../../common/schema";
+import { getPeriodeMengajarService } from "../../../helpers/pengajar";
+import { getAllService } from "./service";
 
 export const jadwalJadwalSemesterController: FastifyPluginAsync = async (fastify) => {
    const { prisma } = fastify;
@@ -10,12 +11,7 @@ export const jadwalJadwalSemesterController: FastifyPluginAsync = async (fastify
       {
          schema: {
             tags: ["Jadwal"],
-            querystring: {
-               type: "object",
-               properties: {
-                  id_periode: { type: "integer", minimum: 1 },
-               },
-            },
+            querystring: querystringPeriode,
             response: {
                200: responseLists,
             },
@@ -34,6 +30,6 @@ export const jadwalJadwalSemesterController: FastifyPluginAsync = async (fastify
             },
          },
       },
-      async (request: FastifyRequest, reply: FastifyReply) => await getOptionsService(prisma, request, reply),
+      async (request: FastifyRequest, reply: FastifyReply) => await getPeriodeMengajarService(prisma, request, reply),
    );
 };
