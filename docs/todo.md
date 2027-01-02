@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (17)
 
-- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (2 terbuka, 51 selesai)
+- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (2 terbuka, 56 selesai)
 - [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
@@ -3237,6 +3237,11 @@ Branch: `feat/perkuliahan-dosen`. Hanya untuk dilihat, tanpa perubahan database.
 - [x] Filter daftar mata kuliah: skeleton filter, tes, typecheck, lint, build, knip, uji browser, dan uji ke database lokal.
 - [x] Filter daftar mata kuliah: pilihan periode dan seluruh filter sejajar dalam satu baris di layar lebar, diuji di browser.
 - [x] Filter daftar mata kuliah: commit, push, buka PR, dan jalankan `bun run commit:pdf`.
-- [ ] Filter daftar mata kuliah: setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Filter daftar mata kuliah: setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Tabel kelas kuliah: tes layanan untuk kurikulum, tag, jadwal mingguan, dan kunci nilai ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Tabel kelas kuliah: daftar diganti menjadi tabel 10 kolom (tanpa PJMK, atas permintaan) dengan header tegas, garis kisi, dan baris bergantian.
+- [x] Tabel kelas kuliah: skeleton, tes, typecheck, lint, build, knip, uji browser, dan uji ke database lokal.
+- [x] Tabel kelas kuliah: commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [ ] Tabel kelas kuliah: setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Belum termasuk: pengisian RPS, kontrak kuliah, presensi, dan nilai. Semuanya berkaitan dengan pengisian oleh dosen, jadi dikerjakan terpisah.

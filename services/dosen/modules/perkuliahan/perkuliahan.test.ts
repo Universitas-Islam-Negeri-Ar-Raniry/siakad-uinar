@@ -47,19 +47,25 @@ const siapkan = async (hasil: Record<string, unknown> = {}, nip: string | null =
    return { app, query };
 };
 
+const kelasDaftar = (lain: Record<string, unknown> = {}) => ({
+   id: ID,
+   nama: "A",
+   kapasitas: 40,
+   kunci_nilai: "IYA",
+   is_mbkm: "TIDAK",
+   mode_kelas: { nama: "Luring" },
+   tahun_kurikulum: { tahun: 2024 },
+   matakuliah: { kode: "MK1", nama: "Fikih", sks: 2 },
+   program_studi: PRODI,
+   matakuliah_kurikulum: { semester: 3, status: "WAJIB" },
+   kelas_kuliah_dosen_pengajar: [{ nama_dosen_pengajar: "Dosen A", status: "UTAMA" }],
+   kelas_kuliah_jadwal: [],
+   ...lain,
+});
+
 test("daftar kelas dibatasi ke kelas yang diajar pada periode terpilih", async () => {
    const { app, query } = await siapkan({
-      daftarKelas: [
-         {
-            id: ID,
-            nama: "A",
-            kapasitas: 40,
-            matakuliah: { kode: "MK1", nama: "Fikih", sks: 2 },
-            program_studi: PRODI,
-            matakuliah_kurikulum: { semester: 3 },
-            kelas_kuliah_dosen_pengajar: [{ nama_dosen_pengajar: "Dosen A", status: "UTAMA" }],
-         },
-      ],
+      daftarKelas: [kelasDaftar()],
       jumlahPeserta: [{ id_kelas_kuliah: ID, _count: 31 }],
    });
    const respons = await app.inject("/kelas-kuliah?id_periode=20261");
@@ -73,11 +79,42 @@ test("daftar kelas dibatasi ke kelas yang diajar pada periode terpilih", async (
          kapasitas: 40,
          peserta: 31,
          semester: 3,
+         status_matakuliah: "WAJIB",
+         mode_kelas: "Luring",
+         mbkm: false,
+         tahun_kurikulum: 2024,
          matakuliah: { kode: "MK1", nama: "Fikih", sks: 2 },
          program_studi: "S1 - Hukum",
          dosen: [{ nama_dosen_pengajar: "Dosen A", status: "UTAMA" }],
+         jadwal: null,
+         nilai_dikunci: true,
       },
    ]);
+});
+
+test("daftar kelas memuat jadwal rutin tanpa menghitung ujian", async () => {
+   const pertemuan = (sesi: number, tanggal: string, termasuk_ujian = "TIDAK") => ({
+      id: String(sesi),
+      sesi,
+      tanggal: `${tanggal}T00:00:00.000Z`,
+      status_jadwal: "TERJADWAL",
+      jenis_pertemuan: { nama: "Kuliah", termasuk_ujian },
+      jam_mulai: null,
+      jam_selesai: null,
+      ruang_kuliah: { kode: "R1", nama: null },
+      kelas_kuliah_dosen_pengajar: { nama_dosen_pengajar: "Dosen A" },
+   });
+   const { app } = await siapkan({
+      daftarKelas: [
+         kelasDaftar({
+            kunci_nilai: null,
+            kelas_kuliah_jadwal: [pertemuan(1, "2026-09-08", "IYA"), pertemuan(2, "2026-09-15", "IYA"), pertemuan(3, "2026-09-07")],
+         }),
+      ],
+   });
+   const { data } = (await app.inject("/kelas-kuliah?id_periode=20261")).json();
+
+   expect(data[0]).toMatchObject({ nilai_dikunci: false, jadwal: { nama_hari: "Senin", ruang: { kode: "R1" } } });
 });
 
 const matakuliahDaftar = (lain: Record<string, unknown> = {}) => ({

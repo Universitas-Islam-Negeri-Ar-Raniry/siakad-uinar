@@ -1,11 +1,10 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { BoneSuspense } from "boneyard-js/react";
-import { Eye } from "lucide-react";
 import { lazy, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { AksiDetail } from "@/components/aksi-detail";
 import { DataPerPeriode } from "@/components/data-per-periode";
 import { DataTable } from "@/components/data-table";
-import DataTableAction from "@/components/data-table-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -46,25 +45,6 @@ function Status({ terisi }: { terisi: boolean }) {
    );
 }
 
-function Aksi({ id, nama }: { id: string; nama: string }) {
-   const { search } = useLocation();
-
-   return (
-      <DataTableAction
-         useEdit={false}
-         useDelete={false}
-         // Tombol bawaan tidak membawa periode dan halaman yang sedang dibuka.
-         customDetailButton={
-            <Button className="h-6" variant="outline" asChild>
-               <Link to={`${ENDPOINT}/detail/${id}${search}`} title="Lihat detail" aria-label={`Lihat detail ${nama}`}>
-                  <Eye />
-               </Link>
-            </Button>
-         }
-      />
-   );
-}
-
 const kolomStatus = (kunci: "rps" | "cpl" | "cpmk"): ColumnDef<MataKuliah> => ({
    accessorKey: kunci,
    header: kunci,
@@ -76,7 +56,7 @@ const columns: ColumnDef<MataKuliah>[] = [
    {
       id: "aksi",
       header: "aksi",
-      cell: ({ row }) => <Aksi id={row.original.id} nama={row.original.nama} />,
+      cell: ({ row }) => <AksiDetail to={`${ENDPOINT}/detail/${row.original.id}`} nama={row.original.nama} />,
       meta: { className: "w-20 text-center" },
    },
    { accessorKey: "tahun_kurikulum", header: "kurikulum", meta: { className: "text-center" } },
