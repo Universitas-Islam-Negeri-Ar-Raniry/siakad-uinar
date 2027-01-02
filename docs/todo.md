@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (17)
 
-- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (3 terbuka, 44 selesai)
+- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (2 terbuka, 45 selesai)
 - [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
@@ -3230,7 +3230,7 @@ Branch: `feat/perkuliahan-dosen`. Hanya untuk dilihat, tanpa perubahan database.
 - [x] Tab Rencana Evaluasi: ringkasan, tabel Komponen Evaluasi (lima kolom), tabel Pelaporan Metode Evaluasi (enam kolom dengan baris gabungan), dan kotak keterangan di bawah tiap tabel.
 - [x] Tab Rencana Evaluasi: tes, typecheck, lint, build, knip, dan uji browser.
 - [ ] Tab Mapping Substansi: isi tab. Belum ada tabel, layanan, atau halaman substansi di SIAKAD; menunggu sumber datanya.
-- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [x] Commit, push, buka PR (#76), dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Belum termasuk: pengisian RPS, kontrak kuliah, presensi, dan nilai. Semuanya berkaitan dengan pengisian oleh dosen, jadi dikerjakan terpisah.
