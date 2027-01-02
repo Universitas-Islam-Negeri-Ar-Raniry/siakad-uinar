@@ -1,25 +1,11 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { PrismaClient } from "../../../../../generated/prisma/client";
-import { formatJam, formatTanggal, getHari } from "../../../helpers/date";
 import { getIdPeriodeAktif } from "../../../helpers/periode";
+import { toPertemuan } from "../../../helpers/pertemuan";
 import { sendUnauthorized } from "../../../helpers/respons";
-import { getJadwalSemesterRepository, getOptionsRepository } from "./repository";
+import { getJadwalSemesterRepository } from "./repository";
 
 type KelasKuliah = Awaited<ReturnType<typeof getJadwalSemesterRepository>>[number];
-
-const toPertemuan = (item: KelasKuliah["kelas_kuliah_jadwal"][number]) => ({
-   id: item.id,
-   sesi: Number(item.sesi),
-   tanggal: formatTanggal(item.tanggal),
-   ...getHari(item.tanggal),
-   jam_mulai: item.jam_mulai && formatJam(item.jam_mulai.waktu),
-   jam_selesai: item.jam_selesai && formatJam(item.jam_selesai.waktu),
-   ruang: item.ruang_kuliah,
-   jenis_pertemuan: item.jenis_pertemuan.nama,
-   termasuk_ujian: item.jenis_pertemuan.termasuk_ujian === "IYA",
-   status_jadwal: item.status_jadwal,
-   dosen: item.kelas_kuliah_dosen_pengajar.nama_dosen_pengajar,
-});
 
 type Pertemuan = ReturnType<typeof toPertemuan>;
 type JadwalRutin = Pick<Pertemuan, "hari" | "nama_hari" | "jam_mulai" | "jam_selesai" | "ruang"> & { jumlah_pertemuan: number };
@@ -84,18 +70,5 @@ export const getAllService = async (prisma: PrismaClient, request: FastifyReques
    return reply.send({
       success: true,
       data: results.map(toJadwalSemester).sort(urutkanJadwal),
-   });
-};
-
-export const getOptionsService = async (prisma: PrismaClient, request: FastifyRequest, reply: FastifyReply) => {
-   const nip = request.user?.preferred_username;
-
-   if (!nip) {
-      return sendUnauthorized(reply);
-   }
-
-   return reply.send({
-      success: true,
-      data: await getOptionsRepository(prisma, nip),
    });
 };

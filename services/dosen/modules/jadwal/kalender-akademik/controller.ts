@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
-import { responseLists } from "../../../common/schema";
+import { querystringPeriode, responseLists } from "../../../common/schema";
 import { getAllService, getOptionsService } from "./service";
 
 export const jadwalKalenderAkademikController: FastifyPluginAsync = async (fastify) => {
@@ -10,12 +10,7 @@ export const jadwalKalenderAkademikController: FastifyPluginAsync = async (fasti
       {
          schema: {
             tags: ["Jadwal"],
-            querystring: {
-               type: "object",
-               properties: {
-                  id_periode: { type: "integer", minimum: 1 },
-               },
-            },
+            querystring: querystringPeriode,
             response: {
                200: responseLists,
             },

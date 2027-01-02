@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (17)
 
-- [Menu Jadwal di portal dosen](#todo-jadwal-dosen) (1 terbuka, 13 selesai)
+- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (2 terbuka, 45 selesai)
 - [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
@@ -22,8 +22,9 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 - [TODO Sinkron Kurikulum Mahasiswa dari Sevima](#todo-sinkron-kurikulum-mahasiswa) (1 terbuka, 10 selesai)
 - [Unggah syarat ujian dan konsultasi bimbingan di portal mahasiswa](#todo-syarat-ujian-dan-bimbingan-mahasiswa) (5 terbuka, 81 selesai)
 
-## Daftar isi: Selesai (118)
+## Daftar isi: Selesai (119)
 
+- [Menu Jadwal di portal dosen](#todo-jadwal-dosen)
 - [Filter pencarian di halaman Sinkron Data](#todo-filter-sinkron-data)
 - [Hapus dialog pintasan daftar modul di aplikasi mahasiswa](#todo-hapus-pintasan-modul-mahasiswa)
 - [Aturan centang item pasca-merge di `CLAUDE.md`](#todo-aturan-checklist-pasca-merge)
@@ -3172,6 +3173,64 @@ Branch: `feat/jadwal-dosen`. Hanya untuk dilihat, tanpa perubahan database. Data
 - [x] Uji di browser: desktop, HP, data kosong, dan layanan gagal.
 - [x] Tinjau diff.
 - [x] Commit, push, buka PR #75, dan jalankan `bun run commit:pdf`.
-- [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Jadwal Kepaniteraan belum dikerjakan: database dan kode belum memiliki datanya. Menunya tetap menampilkan "Halaman belum tersedia".
+
+---
+
+<a id="todo-perkuliahan-dosen"></a>
+
+## Menu Mata Kuliah dan Kelas Kuliah di portal dosen
+
+Branch: `feat/perkuliahan-dosen`. Hanya untuk dilihat, tanpa perubahan database. Hanya mata kuliah dan kelas yang diajar dosen yang login.
+
+- [x] Analisis halaman mata kuliah dan kelas kuliah di aplikasi akademik, skema database, dan ketersediaan data.
+- [x] Layanan: tes kedua modul ditulis dan terbukti gagal.
+- [x] Layanan: daftar kelas per periode dan detail kelas (informasi, pengajar, peserta, pertemuan).
+- [x] Layanan: daftar mata kuliah per periode dan detail mata kuliah (informasi, kurikulum, prasyarat, riwayat kelas).
+- [x] Layanan: detail milik dosen lain ditolak; tes lulus.
+- [x] Percepat daftar kelas: jumlah peserta dihitung hanya untuk kelas yang tampil (2,8 detik menjadi 0,05 detik).
+- [x] Halaman Kelas Kuliah: daftar dan detail.
+- [x] Halaman Mata Kuliah: daftar dan detail.
+- [x] Skeleton Boneyard, keadaan kosong, gagal, dan tidak ditemukan.
+- [x] Lint dan build frontend; typecheck, tes, dan knip di root.
+- [x] Uji di browser: desktop, HP, skeleton, data kosong, layanan gagal, dan halaman Jadwal yang komponennya dipakai ulang.
+- [x] Tinjau diff.
+- [x] Tabel Mata Kuliah: tes paginasi dan status RPS/CPL/CPMK ditulis dan terbukti gagal.
+- [x] Tabel Mata Kuliah: layanan mengirim data per halaman, jumlah data, jenis, dan status pengisian; tes lulus.
+- [x] Tabel Mata Kuliah: komponen `DataTable` dari modul akademik dipasang di portal dosen (`@tanstack/react-table`).
+- [x] Tabel Mata Kuliah: kolom centang, status RPS/CPL/CPMK, dan aksi; tabel dan paginasi buatan sendiri dihapus.
+- [x] Tabel Mata Kuliah: skeleton baru, keadaan kosong dan gagal, serta uji browser desktop dan HP.
+- [x] Tabel Mata Kuliah: lint, build, typecheck, tes, knip, uji ke database lokal, dan tinjau diff.
+- [x] Tabel Mata Kuliah: kolom centang dihapus; aksi pindah ke kolom pertama dengan `DataTableAction` dari modul akademik.
+- [x] Tabel Mata Kuliah: skeleton ditangkap ulang, lalu lint, build, knip, dan uji browser.
+- [x] Tabel Mata Kuliah: tombol salin tautan dihapus; skeleton, lint, build, knip, dan uji browser diulang.
+- [x] Tab detail Mata Kuliah: tes isi CPL, CPMK, RPS, rencana pembelajaran, dan rencana evaluasi ditulis dan terbukti gagal.
+- [x] Tab detail Mata Kuliah: layanan mengirim isi tab untuk periode terpilih; tes lulus.
+- [x] Tab detail Mata Kuliah: tujuh tab vertikal; tab yang dibuka tersimpan di alamat; teks kaya dibersihkan sebelum ditampilkan.
+- [x] Tab detail Mata Kuliah: skeleton, keadaan kosong dan gagal, serta uji browser desktop dan HP.
+- [x] Tab detail Mata Kuliah: lint, build, typecheck, tes, knip, uji ke database lokal, dan tinjau diff.
+- [x] Tab Data Mata Kuliah: tes atribut kelengkapan, pengembang RPS, dan pengajar ditulis dan terbukti gagal; layanan dilengkapi dan tes lulus.
+- [x] Tab Data Mata Kuliah: baris label-nilai dua kolom dan bagian Dosen Penanggung Jawab, menggantikan kartu informasi, kurikulum, dan riwayat mengajar.
+- [x] Tab Data Mata Kuliah: skeleton, lint, build, typecheck, tes, knip, uji browser, dan uji ke database lokal.
+- [x] Tab Data Mata Kuliah: baris label-nilai memakai `DetailList` dari modul akademik; skeleton, lint, build, knip, dan uji browser diulang.
+- [x] Tab Data Mata Kuliah: judul Dosen Penanggung Jawab memakai `FieldLegend`; skeleton, lint, build, knip, dan uji browser diulang.
+- [x] Halaman detail Mata Kuliah dan Kelas Kuliah: kerangka memakai `CardDetail` dari modul akademik; lint, build, knip, dan uji browser diulang.
+- [x] Tab Data Mata Kuliah: status MKU, SAP, silabus, bahan ajar, dan diktat memakai `StatusBadge` seperti modul akademik; lint, build, knip, skeleton, dan uji browser diulang.
+- [x] Tab Pemetaan CPL: ringkasan mata kuliah dua kolom, kotak pemberitahuan memakai `Alert` dari modul akademik, dan tabel tiga kolom tanpa kategori.
+- [x] Tab Pemetaan CPL: kategori dihapus dari layanan dan tesnya; tes, typecheck, lint, build, knip, dan uji browser.
+- [x] Tab Data CPMK: ringkasan dan kotak pemberitahuan menjadi komponen bersama dengan tab Pemetaan CPL, dan tabel dua kolom (kode dan deskripsi).
+- [x] Tab Data CPMK: target, bobot, dan nilai per CPL dihapus dari layanan dan tesnya; tes, typecheck, lint, build, knip, dan uji browser.
+- [x] Tab Detail RPS: ringkasan mata kuliah dan sebelas baris rincian sesuai rancangan; subjudul di dalam teks tampil tebal. Versi dan dokumen RPS tampil "-" karena datanya belum ada.
+- [x] Tab Detail RPS: lint, build, knip, dan uji browser.
+- [x] Tab Rencana Pembelajaran: ringkasan mata kuliah dan tabel enam kolom; tombol aksi membuka rincian sesi (jenis pertemuan, deskripsi CPMK, materi Inggris, dan kriteria penilaian).
+- [x] Tab Rencana Pembelajaran: layanan mengirim kriteria penilaian; tes, typecheck, lint, build, knip, dan uji browser.
+- [x] Tab Rencana Evaluasi: tes layanan untuk jenis evaluasi dan pelaporan per basis ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Tab Rencana Evaluasi: ringkasan, tabel Komponen Evaluasi (lima kolom), tabel Pelaporan Metode Evaluasi (enam kolom dengan baris gabungan), dan kotak keterangan di bawah tiap tabel.
+- [x] Tab Rencana Evaluasi: tes, typecheck, lint, build, knip, dan uji browser.
+- [ ] Tab Mapping Substansi: isi tab. Belum ada tabel, layanan, atau halaman substansi di SIAKAD; menunggu sumber datanya.
+- [x] Commit, push, buka PR (#76), dan jalankan `bun run commit:pdf`.
+- [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+
+Belum termasuk: pengisian RPS, kontrak kuliah, presensi, dan nilai. Semuanya berkaitan dengan pengisian oleh dosen, jadi dikerjakan terpisah.

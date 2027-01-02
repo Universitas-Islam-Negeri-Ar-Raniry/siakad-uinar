@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => {
          proxy: {
             "/auth": apiEndpoint,
             "/jadwal": apiEndpoint,
+            "/perkuliahan": apiEndpoint,
          },
       },
    };
