@@ -1,8 +1,12 @@
-import { BarisTautan, DaftarTautan } from "@/components/daftar-tautan";
+import type { ColumnDef } from "@tanstack/react-table";
+import { AksiDetail } from "@/components/aksi-detail";
 import { DataPerPeriode } from "@/components/data-per-periode";
+import { DataTable } from "@/components/data-table";
+import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { formatPengajar, type Matakuliah, type Pengajar } from "@/lib/jadwal";
-import { User } from "lucide-react";
+import { formatJam, formatPengajar, formatRuang, type Matakuliah, type Pengajar, type Waktu } from "@/lib/jadwal";
+
+const ENDPOINT = "/perkuliahan/kelas-kuliah";
 
 interface Kelas {
    id: string;
@@ -10,48 +14,99 @@ interface Kelas {
    kapasitas: number;
    peserta: number;
    semester: number;
+   status_matakuliah: "WAJIB" | "PILIHAN";
+   mode_kelas: string | null;
+   mbkm: boolean;
+   tahun_kurikulum: number;
    matakuliah: Matakuliah;
    program_studi: string;
    dosen: Pengajar[];
+   jadwal: Waktu | null;
+   nilai_dikunci: boolean;
 }
+
+function MataKuliah({ kelas: { matakuliah, ...kelas } }: { kelas: Kelas }) {
+   return (
+      <>
+         {matakuliah.kode} - {matakuliah.nama} <span className="whitespace-nowrap">({matakuliah.sks} SKS)</span>
+         <div className="mt-1.5 flex flex-wrap gap-1">
+            <StatusBadge status={kelas.status_matakuliah} />
+            <Badge variant="outline">Semester {kelas.semester}</Badge>
+            {kelas.mode_kelas && <Badge variant="outline">{kelas.mode_kelas}</Badge>}
+            {kelas.mbkm && <Badge variant="outline">MBKM</Badge>}
+         </div>
+      </>
+   );
+}
+
+function Jadwal({ jadwal }: { jadwal: Waktu | null }) {
+   if (!jadwal) return "Belum dijadwalkan";
+
+   return (
+      <>
+         {jadwal.nama_hari}, {formatJam(jadwal.jam_mulai, jadwal.jam_selesai)}
+         <div className="text-muted-foreground">{formatRuang(jadwal.ruang)}</div>
+      </>
+   );
+}
+
+const columns: ColumnDef<Kelas>[] = [
+   {
+      id: "aksi",
+      header: "aksi",
+      cell: ({ row: { original } }) => (
+         <AksiDetail to={`${ENDPOINT}/detail/${original.id}`} nama={`${original.matakuliah.nama} kelas ${original.nama}`} />
+      ),
+      meta: { className: "text-center" },
+   },
+   { accessorKey: "tahun_kurikulum", header: "kur.", meta: { className: "text-center", tooltip: "Tahun kurikulum" } },
+   {
+      id: "matakuliah",
+      header: "mata kuliah",
+      cell: ({ row }) => <MataKuliah kelas={row.original} />,
+      meta: { className: "min-w-64" },
+   },
+   { accessorKey: "program_studi", header: "prodi pengampu", meta: { className: "min-w-36" } },
+   { accessorKey: "nama", header: "nama kelas", meta: { className: "text-center" } },
+   { id: "pengajar", header: "pengajar", cell: ({ row }) => formatPengajar(row.original.dosen), meta: { className: "min-w-40" } },
+   {
+      id: "jadwal",
+      header: "jadwal mingguan",
+      cell: ({ row }) => <Jadwal jadwal={row.original.jadwal} />,
+      meta: { className: "min-w-48" },
+   },
+   { accessorKey: "kapasitas", header: "kap.", meta: { className: "text-center", tooltip: "Kapasitas kelas" } },
+   { accessorKey: "peserta", header: "pst.", meta: { className: "text-center", tooltip: "Jumlah peserta" } },
+   {
+      id: "nilai_dikunci",
+      header: "nilai dikunci",
+      cell: ({ row }) => <StatusBadge status={row.original.nilai_dikunci} />,
+      meta: { className: "text-center" },
+   },
+];
 
 export default function Index() {
    return (
       <DataPerPeriode<Kelas>
-         endpoint="/perkuliahan/kelas-kuliah"
+         endpoint={ENDPOINT}
          name="perkuliahan_kelas_kuliah"
          title="Kelas Kuliah"
-         description="Kelas yang Anda ajar pada periode terpilih. Pilih kelas untuk melihat peserta dan pertemuannya."
+         description="Kelas yang Anda ajar pada periode terpilih, beserta jadwal, jumlah peserta, dan status penguncian nilai."
          kosong={{
             title: "Belum ada kelas kuliah",
             description: "Kelas akan muncul setelah Anda ditetapkan sebagai pengajar.",
          }}
+         boneClass="border-4 border-card"
       >
          {(kelas) => (
-            <DaftarTautan>
-               {kelas.map((item) => (
-                  <BarisTautan key={item.id} to={`/perkuliahan/kelas-kuliah/detail/${item.id}`}>
-                     <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                           <div className="font-medium">{item.matakuliah.nama}</div>
-                           <div className="text-sm text-muted-foreground">
-                              {item.matakuliah.kode} · Kelas {item.nama} · {item.matakuliah.sks} SKS
-                           </div>
-                           <div className="text-sm text-muted-foreground">
-                              {item.program_studi} · Semester {item.semester}
-                           </div>
-                        </div>
-                        <Badge variant="outline">
-                           {item.peserta}/{item.kapasitas} peserta
-                        </Badge>
-                     </div>
-                     <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <User className="size-4 shrink-0" aria-hidden="true" />
-                        {formatPengajar(item.dosen)}
-                     </div>
-                  </BarisTautan>
-               ))}
-            </DaftarTautan>
+            <DataTable
+               columns={columns}
+               data={kelas}
+               total={kelas.length}
+               // Semua kelas satu periode dikirim sekaligus.
+               usePagination={false}
+               className="[&_tbody_tr:nth-child(even)]:bg-muted/60 [&_th]:border-b-2 [&_th]:bg-muted [&_th]:text-foreground"
+            />
          )}
       </DataPerPeriode>
    );
