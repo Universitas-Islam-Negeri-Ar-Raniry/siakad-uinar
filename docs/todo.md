@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (17)
 
-- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (2 terbuka, 45 selesai)
+- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (3 terbuka, 50 selesai)
 - [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
@@ -3231,6 +3231,12 @@ Branch: `feat/perkuliahan-dosen`. Hanya untuk dilihat, tanpa perubahan database.
 - [x] Tab Rencana Evaluasi: tes, typecheck, lint, build, knip, dan uji browser.
 - [ ] Tab Mapping Substansi: isi tab. Belum ada tabel, layanan, atau halaman substansi di SIAKAD; menunggu sumber datanya.
 - [x] Commit, push, buka PR (#76), dan jalankan `bun run commit:pdf`.
-- [ ] Setelah PR di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Setelah PR #76 di-merge: sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Filter daftar mata kuliah: tes layanan untuk pencarian, kurikulum, prodi pengampu, kelompok, dan pilihannya ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Filter daftar mata kuliah: komponen filter di samping pilihan periode, tersimpan di alamat halaman, dengan pesan dan tombol hapus filter bila tidak ada yang cocok.
+- [x] Filter daftar mata kuliah: skeleton filter, tes, typecheck, lint, build, knip, uji browser, dan uji ke database lokal.
+- [x] Filter daftar mata kuliah: pilihan periode dan seluruh filter sejajar dalam satu baris di layar lebar, diuji di browser.
+- [ ] Filter daftar mata kuliah: commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [ ] Filter daftar mata kuliah: setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Belum termasuk: pengisian RPS, kontrak kuliah, presensi, dan nilai. Semuanya berkaitan dengan pengisian oleh dosen, jadi dikerjakan terpisah.
