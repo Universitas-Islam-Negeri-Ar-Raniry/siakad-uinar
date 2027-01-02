@@ -4,7 +4,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 ## Daftar isi: Masih ada item terbuka (17)
 
-- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (2 terbuka, 56 selesai)
+- [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (5 terbuka, 82 selesai)
 - [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
@@ -3242,6 +3242,35 @@ Branch: `feat/perkuliahan-dosen`. Hanya untuk dilihat, tanpa perubahan database.
 - [x] Tabel kelas kuliah: daftar diganti menjadi tabel 10 kolom (tanpa PJMK, atas permintaan) dengan header tegas, garis kisi, dan baris bergantian.
 - [x] Tabel kelas kuliah: skeleton, tes, typecheck, lint, build, knip, uji browser, dan uji ke database lokal.
 - [x] Tabel kelas kuliah: commit, push, buka PR, dan jalankan `bun run commit:pdf`.
-- [ ] Tabel kelas kuliah: setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Tabel kelas kuliah: setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
+- [x] Detail kelas kuliah: 11 tab vertikal dengan komponen tab yang sama dengan detail mata kuliah; tab detail, pengajar, peserta, jadwal perkuliahan, dan jadwal ujian terisi dari data yang sudah ada.
+- [x] Detail kelas kuliah: skeleton, typecheck, lint, build, knip, dan uji browser.
+- [x] Detail kelas kuliah, tab Detail Kelas: tes layanan untuk jenis kelas, MBKM, metode pengajaran, jadwal mingguan, dan sebaran program studi ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab Detail Kelas: dua seksi informasi dan empat tab horizontal sesuai rancangan, skeleton, pemeriksaan kode, uji browser, dan uji ke database lokal.
+- [x] Detail kelas kuliah, tab Dosen Pengajar: tes layanan untuk jadwal dan cakupan sesi per dosen ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab Dosen Pengajar: ringkasan kelas dan tabel enam kolom sesuai rancangan, pemeriksaan kode, uji browser, dan uji ke database lokal.
+- [x] Detail kelas kuliah, tab Peserta Kelas: tes layanan untuk jumlah kehadiran tiap peserta ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab Peserta Kelas: rasio peserta di ringkasan dan tabel delapan kolom sesuai rancangan, pemeriksaan kode, uji browser, dan uji ke database lokal.
+- [x] Detail kelas kuliah, tab Kontrak Kuliah: tes layanan untuk isi dan dokumen kontrak ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab Kontrak Kuliah: ringkasan dan baris isi serta dokumen sesuai rancangan, tautan hanya untuk http/https, pemeriksaan kode, dan uji browser.
+- [x] Detail kelas kuliah, tab Detail Kelas: tombol "Selengkapnya" di Dosen Pengajar dihapus atas permintaan pengguna, skeleton diperbarui, pemeriksaan kode, dan uji browser.
+- [x] Detail kelas kuliah, tab Jadwal Perkuliahan: ringkasan kelas (ditambah SKS) dan tabel tujuh kolom sesuai rancangan, tanpa pertemuan ujian.
+- [x] Detail kelas kuliah, tab Jadwal Perkuliahan: typecheck, lint, build, knip, tes layanan, dan uji browser.
+- [x] Detail kelas kuliah, tab Jadwal Perkuliahan: kode ruang tampil langsung di kolom tanpa popover atas permintaan pengguna, pemeriksaan kode, dan uji browser.
+- [x] Detail kelas kuliah, tab Presensi Kelas: tes layanan untuk materi, jumlah hadir, dan status tiap peserta per sesi ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab Presensi Kelas: ringkasan, tabel delapan kolom, dan tombol Absen yang membuka daftar presensi peserta, pemeriksaan kode, uji browser, dan uji ke database lokal.
+- [x] Detail kelas kuliah, tab Jadwal Ujian: ringkasan dan tabel tujuh kolom sesuai rancangan, termasuk baris "Data kosong", pemeriksaan kode, dan uji browser.
+- [x] Detail kelas kuliah, tab Nilai Perkuliahan: tes layanan untuk komposisi nilai, rincian nilai tiap peserta, dan status kunci ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab Nilai Perkuliahan: ringkasan, notifikasi kunci nilai, tiga tombol, dan tabel nilai sesuai rancangan, pemeriksaan kode, uji browser, dan uji ke database lokal.
+- [ ] Tab Nilai Perkuliahan: aktifkan tombol Buka Kunci Nilai dan Riwayat Nilai, serta tanggal dan nama penutup nilai (menunggu keputusan pengguna dan tempat penyimpanan data).
+- [x] Detail kelas kuliah, tab Rekap Kuesioner: tes layanan untuk pertanyaan per kategori dan pilihan jawaban ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab Rekap Kuesioner: ringkasan, dosen pengajar, jumlah responden, dan tabel pertanyaan sesuai rancangan, pemeriksaan kode, uji browser, dan uji ke database lokal.
+- [ ] Tab Rekap Kuesioner: isi jumlah responden, jumlah jawaban, dan jenis kuesioner (menunggu jawaban mahasiswa disimpan di SIAKAD).
+- [x] Detail kelas kuliah, tab RPS: tes layanan untuk tujuan, bahan ajar, dan dokumen RPS ditulis dan terbukti gagal, lalu layanan dilengkapi sampai lulus.
+- [x] Detail kelas kuliah, tab RPS: ringkasan dan tiga baris isi sesuai rancangan, tautan hanya untuk http/https, pemeriksaan kode, uji browser, dan uji ke database lokal.
+- [x] Detail kelas kuliah, tab Tugas Kuliah: ringkasan dan tabel delapan kolom dengan baris "Data kosong" sesuai rancangan, pemeriksaan kode, dan uji browser.
+- [ ] Tab Tugas Kuliah: isi daftar tugas (menunggu tabel tugas kuliah di SIAKAD).
+- [x] Detail kelas kuliah: commit, push, buka PR #79, dan jalankan `bun run commit:pdf`.
+- [ ] Detail kelas kuliah: setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
 
 Belum termasuk: pengisian RPS, kontrak kuliah, presensi, dan nilai. Semuanya berkaitan dengan pengisian oleh dosen, jadi dikerjakan terpisah.

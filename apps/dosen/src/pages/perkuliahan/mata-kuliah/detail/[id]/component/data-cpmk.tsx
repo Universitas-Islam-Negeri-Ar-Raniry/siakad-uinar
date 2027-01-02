@@ -2,7 +2,7 @@ import { DataTable } from "@/components/data-table";
 import { RichTextDwibahasa } from "@/components/rich-text";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Cpmk, TabProps } from "../types";
-import { Kosong } from "./kosong";
+import { Kosong } from "@/components/kosong";
 import { Ringkasan } from "./ringkasan";
 
 const columns: ColumnDef<Cpmk>[] = [

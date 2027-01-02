@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Eye } from "lucide-react";
 import type { RencanaPembelajaran } from "../types";
-import { DaftarBaris } from "./daftar-baris";
+import { DaftarBaris } from "@/components/daftar-baris";
 
 /** Tombol aksi yang membuka isi lengkap satu sesi, termasuk yang tidak muat di tabel. */
 export function RincianSesi({ sesi }: { sesi: RencanaPembelajaran }) {
