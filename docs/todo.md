@@ -6,7 +6,7 @@ Gabungan 128 berkas `docs/todo-*.md` per 1 Januari 2027. Nama berkas asal tercan
 
 - [Menu Mata Kuliah dan Kelas Kuliah di portal dosen](#todo-perkuliahan-dosen) (4 terbuka, 83 selesai)
 - [Menu Berhenti Studi di portal dosen](#todo-berhenti-studi-dosen) (1 terbuka, 5 selesai)
-- [Menu Konsultasi di portal dosen](#todo-konsultasi-dosen) (3 terbuka, 3 selesai)
+- [Menu Konsultasi di portal dosen](#todo-konsultasi-dosen) (2 terbuka, 4 selesai)
 - [Modul Dosen: kerangka aplikasi dan layanan](#todo-modul-dosen) (4 terbuka, 16 selesai)
 - [Todo: Akses operator per prodi](#todo-akses-operator-prodi) (2 terbuka, 28 selesai)
 - [Todo: Cek hasil sinkronisasi Feeder di produksi](#todo-cek-sinkron-produksi) (2 terbuka, 5 selesai)
@@ -3304,5 +3304,5 @@ Cakupan: halaman daftar konsultasi mahasiswa dengan dosen pembimbing akademik, s
 - [x] Centang item pasca-merge PR #80.
 - [x] Halaman `/bimbingan/konsultasi`: tabel sembilan kolom dengan baris "Data kosong" dan keterangan bahwa konsultasi belum tersedia; typecheck, lint, build, knip, dan uji browser.
 - [ ] Isi daftar konsultasi serta tiga tombol aksi (menunggu keputusan alur, tabel konsultasi, dan halaman konsultasi di portal mahasiswa).
-- [ ] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
+- [x] Commit, push, buka PR, dan jalankan `bun run commit:pdf`.
 - [ ] Setelah PR di-merge, sinkronkan `main`, hapus branch, jalankan `bun run commit:pdf`.
