@@ -50,7 +50,9 @@ export const toPertemuan = (item: Prisma.kelas_kuliah_jadwalGetPayload<{ select:
 });
 
 type Pertemuan = ReturnType<typeof toPertemuan>;
-type JadwalRutin = Pick<Pertemuan, "hari" | "nama_hari" | "jam_mulai" | "jam_selesai" | "ruang"> & { jumlah_pertemuan: number };
+type JadwalRutin = Pick<Pertemuan, "hari" | "nama_hari" | "jam_mulai" | "jam_selesai" | "ruang" | "jenis_pertemuan"> & {
+   jumlah_pertemuan: number;
+};
 
 /**
  * Kelas kuliah tidak punya kolom hari dan jam tetap, jadi jadwal rutin diambil dari kombinasi
@@ -61,9 +63,9 @@ export const getJadwalRutin = (pertemuan: Pertemuan[]): JadwalRutin | null => {
    const reguler = pertemuan.filter((item) => !item.termasuk_ujian);
    const kelompok = new Map<string, JadwalRutin>();
 
-   for (const { hari, nama_hari, jam_mulai, jam_selesai, ruang } of reguler.length > 0 ? reguler : pertemuan) {
+   for (const { hari, nama_hari, jam_mulai, jam_selesai, ruang, jenis_pertemuan } of reguler.length > 0 ? reguler : pertemuan) {
       const key = [hari, jam_mulai, jam_selesai, ruang?.kode].join("|");
-      const rutin = kelompok.get(key) ?? { hari, nama_hari, jam_mulai, jam_selesai, ruang, jumlah_pertemuan: 0 };
+      const rutin = kelompok.get(key) ?? { hari, nama_hari, jam_mulai, jam_selesai, ruang, jenis_pertemuan, jumlah_pertemuan: 0 };
 
       rutin.jumlah_pertemuan += 1;
       kelompok.set(key, rutin);

@@ -37,6 +37,8 @@ const siapkan = async (hasil: Record<string, unknown> = {}, nip: string | null =
       matakuliah_rps: { findUnique: tiruan("rps", null) },
       rencana_pembelajaran: { findMany: tiruan("pembelajaran", []) },
       rencana_evaluasi: { findMany: tiruan("evaluasi", []) },
+      pertanyaan_kuesioner: { findMany: tiruan("pertanyaan", []) },
+      pilihan_jawaban_kuesioner: { findMany: tiruan("pilihan", []) },
    } as never);
    app.addHook("onRequest", async (request) => {
       if (nip) request.user = { preferred_username: nip } as KeycloakUser;
@@ -46,6 +48,18 @@ const siapkan = async (hasil: Record<string, unknown> = {}, nip: string | null =
 
    return { app, query };
 };
+
+const pertemuan = (sesi: number, tanggal: string, termasuk_ujian = "TIDAK") => ({
+   id: String(sesi),
+   sesi,
+   tanggal: `${tanggal}T00:00:00.000Z`,
+   status_jadwal: "TERJADWAL",
+   jenis_pertemuan: { nama: "Kuliah", termasuk_ujian },
+   jam_mulai: null,
+   jam_selesai: null,
+   ruang_kuliah: { kode: "R1", nama: null },
+   kelas_kuliah_dosen_pengajar: { nama_dosen_pengajar: "Dosen A" },
+});
 
 const kelasDaftar = (lain: Record<string, unknown> = {}) => ({
    id: ID,
@@ -93,17 +107,6 @@ test("daftar kelas dibatasi ke kelas yang diajar pada periode terpilih", async (
 });
 
 test("daftar kelas memuat jadwal rutin tanpa menghitung ujian", async () => {
-   const pertemuan = (sesi: number, tanggal: string, termasuk_ujian = "TIDAK") => ({
-      id: String(sesi),
-      sesi,
-      tanggal: `${tanggal}T00:00:00.000Z`,
-      status_jadwal: "TERJADWAL",
-      jenis_pertemuan: { nama: "Kuliah", termasuk_ujian },
-      jam_mulai: null,
-      jam_selesai: null,
-      ruang_kuliah: { kode: "R1", nama: null },
-      kelas_kuliah_dosen_pengajar: { nama_dosen_pengajar: "Dosen A" },
-   });
    const { app } = await siapkan({
       daftarKelas: [
          kelasDaftar({
@@ -114,7 +117,10 @@ test("daftar kelas memuat jadwal rutin tanpa menghitung ujian", async () => {
    });
    const { data } = (await app.inject("/kelas-kuliah?id_periode=20261")).json();
 
-   expect(data[0]).toMatchObject({ nilai_dikunci: false, jadwal: { nama_hari: "Senin", ruang: { kode: "R1" } } });
+   expect(data[0]).toMatchObject({
+      nilai_dikunci: false,
+      jadwal: { nama_hari: "Senin", jenis_pertemuan: "Kuliah", ruang: { kode: "R1" } },
+   });
 });
 
 const matakuliahDaftar = (lain: Record<string, unknown> = {}) => ({
@@ -229,28 +235,72 @@ test("detail kelas memuat peserta dan pertemuan", async () => {
          tanggal_selesai: null,
          periode: PERIODE,
          matakuliah: { id: ID, kode: "MK1", nama: "Fikih", sks: 2 },
-         program_studi: PRODI,
+         program_studi: { ...PRODI, id_jenjang_pend: "s1" },
          matakuliah_kurikulum: { semester: 3 },
          tahun_kurikulum: { tahun: 2024 },
          sistem_kuliah: { nama: "Reguler" },
          mode_kelas: { nama: "Luring" },
-         kelas_kuliah_dosen_pengajar: [],
-         kelas_kuliah_jadwal: [],
-         krs_detail: [
-            {
-               id: "k1",
-               krs: {
-                  status: "DISETUJUI",
-                  riwayat_pendidikan: {
-                     nim: "1",
-                     id_periode_masuk: 20241,
-                     mahasiswa: { nama_mahasiswa: "Mahasiswa" },
-                     program_studi: PRODI,
-                  },
+         lingkup_kelas: { nama: "Internal" },
+         is_mbkm: "IYA",
+         kunci_nilai: "IYA",
+         id_matakuliah: "mk",
+         id_tahun_kurikulum: "tk",
+         id_periode: 20261,
+         kontrak_kuliah: { isi_kontrak: "Isi", dokumen: "https://contoh.test/kontrak.pdf" },
+         kelas_kuliah_dosen_pengajar: ["1", "2"].map((id) => ({
+            id,
+            nip_dosen_pengajar: id,
+            nama_dosen_pengajar: `Dosen ${id}`,
+            status: "UTAMA",
+            metode_pembelajaran: { nama: "Team Teaching" },
+         })),
+         kelas_kuliah_jadwal: [1, 2, 3, 5, 7, 8].map((sesi) => ({
+            ...pertemuan(sesi, "2026-09-07"),
+            jenis_pertemuan: { nama: "Kuliah", termasuk_ujian: "TIDAK", masuk_persentase_presensi: sesi === 8 ? "TIDAK" : "IYA" },
+            id_kelas_kuliah_dosen_pengajar: "1",
+            rencana_materi: null,
+            realisasi_materi: "Akad",
+            presensi_mahasiswa: [
+               {
+                  id_riwayat_pendidikan: "r1",
+                  status_hadir: sesi === 7 ? { nama: "Sakit", terhitung_hadir: "TIDAK" } : { nama: "Hadir", terhitung_hadir: "IYA" },
+               },
+               { id_riwayat_pendidikan: "r2", status_hadir: null },
+               // Bukan peserta kelas lagi, jadi tidak boleh ikut dihitung.
+               { id_riwayat_pendidikan: "r9", status_hadir: { nama: "Hadir", terhitung_hadir: "IYA" } },
+            ],
+         })),
+         sebaran_kelas: [
+            { program_studi: { ...PRODI, fakultas: { nama: "Syariah" } } },
+            { program_studi: { ...PRODI, nama: "Kimia", fakultas: { nama: "Saintek" } } },
+            { program_studi: { ...PRODI, nama: "Ekonomi", fakultas: { nama: "Syariah" } } },
+         ],
+         krs_detail: ["1", "2"].map((nim) => ({
+            id: `k${nim}`,
+            nilai_detail: nim === "1" ? [{ id_rencana_evaluasi: "e1", nilai: "80.5" }] : null,
+            nilai_angka: nim === "1" ? 80.5 : null,
+            nilai_huruf: nim === "1" ? "A-" : null,
+            is_lulus: nim === "1" ? "LULUS" : null,
+            krs: {
+               status: "DISETUJUI",
+               riwayat_pendidikan: {
+                  id: `r${nim}`,
+                  nim,
+                  id_periode_masuk: 20241,
+                  mahasiswa: { nama_mahasiswa: "Mahasiswa" },
+                  program_studi: PRODI,
                },
             },
-         ],
+         })),
       },
+      evaluasi: [{ id: "e1", bobot: "30", unsur_nilai: { nama: "UTS" } }],
+      rps: { tujuan: "Tujuan", materi: "Materi", dokumen: null },
+      pertanyaan: [
+         { id: "q1", pertanyaan: "Tepat waktu", kategori_edom: { nama: "Pengelolaan Kelas" } },
+         { id: "q2", pertanyaan: "Disiplin", kategori_edom: { nama: "Pengelolaan Kelas" } },
+         { id: "q3", pertanyaan: "Jelas", kategori_edom: { nama: "Proses Pengajaran" } },
+      ],
+      pilihan: [{ id: "j1", jawaban: "Baik", nilai: "3" }],
    });
    const { data } = (await app.inject(`/kelas-kuliah/${ID}`)).json();
 
@@ -260,10 +310,72 @@ test("detail kelas memuat peserta dan pertemuan", async () => {
       tanggal_selesai: null,
       periode: "2026/2027 Ganjil",
       mode_kelas: "Luring",
-      pertemuan: [],
+      lingkup_kelas: "Internal",
+      mbkm: true,
+      kontrak_kuliah: { isi_kontrak: "Isi", dokumen: "https://contoh.test/kontrak.pdf" },
+      metode_pengajaran: ["Team Teaching"],
+      jadwal: { nama_hari: "Senin", jumlah_pertemuan: 6 },
+      sebaran_program_studi: [
+         { fakultas: "Syariah", program_studi: ["S1 - Hukum", "S1 - Ekonomi"] },
+         { fakultas: "Saintek", program_studi: ["S1 - Kimia"] },
+      ],
    });
+   expect(data).toMatchObject({ nilai_dikunci: true, komposisi_nilai: [{ id: "e1", nama: "UTS", bobot: 30 }] });
+   expect(data.rps).toEqual({ tujuan: "Tujuan", materi: "Materi", dokumen: null });
+   expect(query.rps.where).toEqual({
+      id_tahun_kurikulum_id_matakuliah_id_periode: { id_tahun_kurikulum: "tk", id_matakuliah: "mk", id_periode: 20261 },
+   });
+   expect(data.kuesioner).toEqual({
+      pilihan: [{ id: "j1", jawaban: "Baik", nilai: 3 }],
+      kategori: [
+         {
+            nama: "Pengelolaan Kelas",
+            pertanyaan: [
+               { id: "q1", pertanyaan: "Tepat waktu" },
+               { id: "q2", pertanyaan: "Disiplin" },
+            ],
+         },
+         { nama: "Proses Pengajaran", pertanyaan: [{ id: "q3", pertanyaan: "Jelas" }] },
+      ],
+   });
+   expect(query.pertanyaan.where).toEqual({ id_periode: 20261, id_tingkat_pend: "s1" });
+   expect(query.pilihan.where).toEqual({ id_periode: 20261, id_tingkat_pend: "s1" });
+   expect(query.evaluasi.where).toEqual({ id_matakuliah: "mk", id_tahun_kurikulum: "tk", id_periode: 20261 });
+   expect(data.pertemuan).toHaveLength(6);
+   expect(data.pertemuan[0]).toMatchObject({
+      rencana_materi: null,
+      realisasi_materi: "Akad",
+      hadir: 1,
+      presensi: { "1": "Hadir", "2": null },
+   });
+   expect(data.pertemuan[0].presensi).not.toHaveProperty("undefined");
+   expect(data.pertemuan[4]).toMatchObject({ sesi: 7, hadir: 0, presensi: { "1": "Sakit" } });
+   expect(data.dosen).toMatchObject([
+      {
+         id: "1",
+         nama_dosen_pengajar: "Dosen 1",
+         status: "UTAMA",
+         jadwal: { nama_hari: "Senin", jumlah_pertemuan: 6 },
+         sesi: "1-3, 5, 7-8",
+      },
+      { id: "2", jadwal: null, sesi: null },
+   ]);
    expect(data.peserta).toEqual([
-      { id: "k1", nim: "1", nama: "Mahasiswa", program_studi: "S1 - Hukum", angkatan: 2024, status_krs: "DISETUJUI" },
+      {
+         id: "k1",
+         nim: "1",
+         nama: "Mahasiswa",
+         program_studi: "S1 - Hukum",
+         angkatan: 2024,
+         status_krs: "DISETUJUI",
+         presensi: { hadir: 4, total: 5 },
+         nilai: { rincian: { e1: 80.5 }, angka: 80.5, huruf: "A-", lulus: true },
+      },
+      expect.objectContaining({
+         id: "k2",
+         presensi: { hadir: 0, total: 5 },
+         nilai: { rincian: {}, angka: null, huruf: null, lulus: null },
+      }),
    ]);
 });
 

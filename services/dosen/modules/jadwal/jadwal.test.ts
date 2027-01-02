@@ -169,6 +169,7 @@ test("jadwal rutin diambil dari hari tersering tanpa ujian, kelas tanpa jadwal d
       jam_mulai: "08:00",
       jam_selesai: "09:40",
       ruang: { kode: "A1", nama: null },
+      jenis_pertemuan: "Kuliah",
       jumlah_pertemuan: 1,
    });
    expect(data[0].progres).toEqual({ selesai: 1, total: 16 });
