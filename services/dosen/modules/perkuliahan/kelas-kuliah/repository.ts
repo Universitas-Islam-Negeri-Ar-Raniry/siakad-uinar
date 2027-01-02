@@ -20,6 +20,18 @@ export const getAllRepository = async (
          id: true,
          nama: true,
          kapasitas: true,
+         kunci_nilai: true,
+         is_mbkm: true,
+         mode_kelas: {
+            select: {
+               nama: true,
+            },
+         },
+         tahun_kurikulum: {
+            select: {
+               tahun: true,
+            },
+         },
          matakuliah: {
             select: {
                kode: true,
@@ -33,6 +45,7 @@ export const getAllRepository = async (
          matakuliah_kurikulum: {
             select: {
                semester: true,
+               status: true,
             },
          },
          kelas_kuliah_dosen_pengajar: {
@@ -43,6 +56,12 @@ export const getAllRepository = async (
                nama_dosen_pengajar: true,
                status: true,
             },
+         },
+         kelas_kuliah_jadwal: {
+            orderBy: {
+               sesi: "asc",
+            },
+            select: selectPertemuan,
          },
       },
    });

@@ -2,7 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type { PrismaClient } from "../../../../../generated/prisma/client";
 import { formatTanggal } from "../../../helpers/date";
 import { getIdPeriodeAktif } from "../../../helpers/periode";
-import { toPertemuan } from "../../../helpers/pertemuan";
+import { getJadwalRutin, toPertemuan } from "../../../helpers/pertemuan";
 import { formatProgramStudi } from "../../../helpers/program-studi";
 import { sendNotFound, sendUnauthorized } from "../../../helpers/respons";
 import { getAllRepository, getDetailRepository, getJumlahPesertaRepository } from "./repository";
@@ -16,9 +16,15 @@ const toDaftar = (kelas: Daftar, peserta: number) => ({
    kapasitas: Number(kelas.kapasitas),
    peserta,
    semester: Number(kelas.matakuliah_kurikulum.semester),
+   status_matakuliah: kelas.matakuliah_kurikulum.status,
+   mode_kelas: kelas.mode_kelas.nama,
+   mbkm: kelas.is_mbkm === "IYA",
+   tahun_kurikulum: Number(kelas.tahun_kurikulum.tahun),
    matakuliah: kelas.matakuliah,
    program_studi: formatProgramStudi(kelas.program_studi),
    dosen: kelas.kelas_kuliah_dosen_pengajar,
+   jadwal: getJadwalRutin(kelas.kelas_kuliah_jadwal.map(toPertemuan)),
+   nilai_dikunci: kelas.kunci_nilai === "IYA",
 });
 
 const toPeserta = ({ id, krs: { status, riwayat_pendidikan } }: Detail["krs_detail"][number]) => ({
