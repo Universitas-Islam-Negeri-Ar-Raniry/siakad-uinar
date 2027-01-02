@@ -1,80 +1,22 @@
 import { DataPerPeriode } from "@/components/data-per-periode";
+import { DaftarPertemuan } from "@/components/daftar-pertemuan";
 import { DetailSection } from "@/components/detail-section";
-import { StatusJadwalBadge } from "@/components/status-jadwal-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatJam, formatRuang, type Matakuliah, type Ruang, type StatusJadwal } from "@/lib/jadwal";
-import { formatTanggal } from "@/lib/tanggal";
+import { formatJam, formatPengajar, formatRuang, type Matakuliah, type Pengajar, type Pertemuan, type Waktu } from "@/lib/jadwal";
 import { cn } from "@/lib/utils";
 import { CalendarDays, ChevronDown, Clock, MapPin, User } from "lucide-react";
 import { useState } from "react";
-
-interface Waktu {
-   nama_hari: string;
-   jam_mulai: string | null;
-   jam_selesai: string | null;
-   ruang: Ruang | null;
-}
-
-interface Pertemuan extends Waktu {
-   id: string;
-   sesi: number;
-   tanggal: string;
-   jenis_pertemuan: string;
-   termasuk_ujian: boolean;
-   status_jadwal: StatusJadwal | null;
-   dosen: string | null;
-}
 
 interface Kelas {
    id: string;
    nama: string;
    matakuliah: Matakuliah;
-   dosen: Array<{ nama_dosen_pengajar: string | null; status: "UTAMA" | "PENGGANTI" | null }>;
+   dosen: Pengajar[];
    jadwal_rutin: (Waktu & { jumlah_pertemuan: number }) | null;
    progres: { selesai: number; total: number };
    pertemuan: Pertemuan[];
-}
-
-function DaftarPertemuan({ pertemuan }: { pertemuan: Pertemuan[] }) {
-   if (pertemuan.length === 0) {
-      return <div className="p-3 text-sm text-muted-foreground">Belum ada pertemuan yang dijadwalkan.</div>;
-   }
-
-   return (
-      <Table>
-         <TableHeader>
-            <TableRow>
-               <TableHead className="w-16 text-center">Sesi</TableHead>
-               <TableHead>Tanggal</TableHead>
-               <TableHead>Jam</TableHead>
-               <TableHead>Ruang</TableHead>
-               <TableHead>Pertemuan</TableHead>
-               <TableHead>Dosen</TableHead>
-               <TableHead className="text-center">Status</TableHead>
-            </TableRow>
-         </TableHeader>
-         <TableBody>
-            {pertemuan.map((item) => (
-               <TableRow key={item.id} className={cn(item.termasuk_ujian && "bg-primary/5")}>
-                  <TableCell className="text-center">{item.sesi}</TableCell>
-                  <TableCell>
-                     {item.nama_hari}, {formatTanggal(item.tanggal)}
-                  </TableCell>
-                  <TableCell>{formatJam(item.jam_mulai, item.jam_selesai)}</TableCell>
-                  <TableCell>{formatRuang(item.ruang)}</TableCell>
-                  <TableCell>{item.jenis_pertemuan}</TableCell>
-                  <TableCell>{item.dosen ?? "-"}</TableCell>
-                  <TableCell className="text-center">
-                     <StatusJadwalBadge status={item.status_jadwal} />
-                  </TableCell>
-               </TableRow>
-            ))}
-         </TableBody>
-      </Table>
-   );
 }
 
 function KartuKelas({ kelas }: { kelas: Kelas }) {
@@ -82,9 +24,6 @@ function KartuKelas({ kelas }: { kelas: Kelas }) {
 
    const { jadwal_rutin, matakuliah, pertemuan, progres } = kelas;
    const persen = progres.total > 0 ? Math.min(100, Math.round((progres.selesai / progres.total) * 100)) : 0;
-   const dosen = kelas.dosen
-      .filter((item) => item.nama_dosen_pengajar)
-      .map((item) => (item.status === "PENGGANTI" ? `${item.nama_dosen_pengajar} (pengganti)` : item.nama_dosen_pengajar));
 
    return (
       <Collapsible open={open} onOpenChange={setOpen} className="rounded-lg border">
@@ -113,7 +52,7 @@ function KartuKelas({ kelas }: { kelas: Kelas }) {
                </span>
                <span className="flex items-center gap-1.5">
                   <User className="size-4 shrink-0" aria-hidden="true" />
-                  {dosen.join(", ") || "-"}
+                  {formatPengajar(kelas.dosen)}
                </span>
             </div>
             <div className="space-y-1">
