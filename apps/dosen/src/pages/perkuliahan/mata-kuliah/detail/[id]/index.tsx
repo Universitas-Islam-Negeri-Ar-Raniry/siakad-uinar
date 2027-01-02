@@ -1,8 +1,8 @@
 import { HalamanDetail } from "@/components/halaman-detail";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabDetail } from "@/components/tab-detail";
 import { BookOpen, CalendarCheck, ClipboardCheck, FileText, ListChecks, Network, Shapes, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { DataCpmk } from "./component/data-cpmk";
 import { DataMataKuliah } from "./component/data-mata-kuliah";
 import { DetailRps } from "./component/detail-rps";
@@ -31,34 +31,6 @@ const TABS: Tab[] = [
    { value: "rencana-evaluasi", label: "Rencana Evaluasi", icon: ClipboardCheck, Isi: RencanaEvaluasi, perPeriode: true },
 ];
 
-function TabMataKuliah({ matakuliah }: TabProps) {
-   // Disimpan sebagai hash agar tetap terbuka setelah dimuat ulang, tetapi tidak ikut terbawa ke daftar.
-   const { hash, search } = useLocation();
-   const navigate = useNavigate();
-   const aktif = TABS.find((tab) => `#${tab.value}` === hash) ?? TABS[0];
-
-   return (
-      <Tabs orientation="vertical" value={aktif.value} onValueChange={(value) => navigate({ search, hash: value }, { replace: true })}>
-         <TabsList aria-label="Bagian detail mata kuliah">
-            {TABS.map(({ value, label, icon: Icon }) => (
-               <TabsTrigger key={value} value={value}>
-                  <Icon aria-hidden="true" /> {label}
-               </TabsTrigger>
-            ))}
-         </TabsList>
-         {TABS.map(({ value, label, Isi, perPeriode }) => (
-            <TabsContent key={value} value={value} className="space-y-3 lg:pl-3">
-               <div>
-                  <h3 className="text-base font-medium">{label}</h3>
-                  {perPeriode && <p className="text-muted-foreground">Periode {matakuliah.periode}</p>}
-               </div>
-               <Isi matakuliah={matakuliah} />
-            </TabsContent>
-         ))}
-      </Tabs>
-   );
-}
-
 export default function Index() {
    const [searchParams] = useSearchParams();
 
@@ -69,7 +41,16 @@ export default function Index() {
          title="Mata Kuliah"
          params={{ id_periode: Number(searchParams.get("periode")) || undefined }}
       >
-         {(matakuliah) => <TabMataKuliah matakuliah={matakuliah} />}
+         {(matakuliah) => (
+            <TabDetail
+               label="Bagian detail mata kuliah"
+               tabs={TABS.map(({ Isi, perPeriode, ...tab }) => ({
+                  ...tab,
+                  description: perPeriode ? `Periode ${matakuliah.periode}` : undefined,
+                  isi: <Isi matakuliah={matakuliah} />,
+               }))}
+            />
+         )}
       </HalamanDetail>
    );
 }

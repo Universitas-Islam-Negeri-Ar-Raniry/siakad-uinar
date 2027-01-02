@@ -21,8 +21,8 @@ export const getSenin = (tanggal: string): string => tambahHari(tanggal, -((toDa
 
 export const formatTanggal = (tanggal: string): string => format(tanggal, { day: "numeric", month: "long", year: "numeric" });
 
-export const formatHariTanggal = (tanggal: string): string =>
-   format(tanggal, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+export const formatHariTanggal = (tanggal: string, month: "long" | "short" = "long"): string =>
+   format(tanggal, { weekday: "long", day: "numeric", month, year: "numeric" });
 
 /** Bulan dan tahun yang sama hanya ditulis sekali: "1 - 5 September 2026". */
 export const formatRentang = (mulai: string, selesai: string): string => {

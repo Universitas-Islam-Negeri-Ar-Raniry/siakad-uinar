@@ -2,7 +2,7 @@ import { DataTable } from "@/components/data-table";
 import { RichText } from "@/components/rich-text";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { RencanaPembelajaran as Rencana, TabProps } from "../types";
-import { Kosong } from "./kosong";
+import { Kosong } from "@/components/kosong";
 import { RincianSesi } from "./rincian-sesi";
 import { Ringkasan } from "./ringkasan";
 

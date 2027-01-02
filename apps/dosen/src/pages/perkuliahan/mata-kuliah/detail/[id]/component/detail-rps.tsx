@@ -2,8 +2,8 @@ import { RichText } from "@/components/rich-text";
 import { formatTanggal } from "@/lib/tanggal";
 import type { ReactNode } from "react";
 import type { Rps, TabProps } from "../types";
-import { DaftarBaris } from "./daftar-baris";
-import { Kosong } from "./kosong";
+import { DaftarBaris } from "@/components/daftar-baris";
+import { Kosong } from "@/components/kosong";
 import { Ringkasan } from "./ringkasan";
 
 function RincianRps({ rps }: { rps: Rps }) {

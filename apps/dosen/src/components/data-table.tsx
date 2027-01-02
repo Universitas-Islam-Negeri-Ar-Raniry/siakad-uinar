@@ -31,6 +31,8 @@ interface DataTableProps<TData, TValue> {
    onSelectionChange?: (selectedRowIds: string[]) => void;
    getSubRows?: (row: TData) => TData[] | undefined;
    showTotal?: boolean;
+   /** Pengganti tampilan kosong bawaan: satu baris teks di bawah judul kolom. */
+   emptyText?: string;
 }
 
 type ColumnMeta = {
@@ -114,6 +116,7 @@ export function DataTable<TData, TValue>({
    onSelectionChange,
    getSubRows,
    showTotal = true,
+   emptyText,
 }: Readonly<DataTableProps<TData, TValue>>) {
    "use no memo";
 
@@ -156,7 +159,13 @@ export function DataTable<TData, TValue>({
    const leafColumns = table.getVisibleLeafColumns();
    const leafColumnCount = leafColumns.length || table.getAllLeafColumns().length;
 
-   const rowLoading = (
+   const rowLoading = emptyText ? (
+      <TableRow>
+         <TableCell colSpan={leafColumnCount} className="text-center text-muted-foreground">
+            {emptyText}
+         </TableCell>
+      </TableRow>
+   ) : (
       <TableRow>
          <TableCell colSpan={leafColumnCount} className="h-24 text-center">
             <Empty className="border border-dashed">

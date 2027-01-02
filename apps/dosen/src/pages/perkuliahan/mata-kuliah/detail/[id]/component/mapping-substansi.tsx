@@ -1,4 +1,4 @@
-import { Kosong } from "./kosong";
+import { Kosong } from "@/components/kosong";
 
 /** SIAKAD belum menyimpan data substansi, jadi tab ini belum punya isi. */
 export function MappingSubstansi() {

@@ -22,6 +22,7 @@ test("tambah hari melewati pergantian bulan dan tahun", () => {
 
 test("format tanggal berbahasa Indonesia", () => {
    expect(formatHariTanggal("2027-01-01")).toBe("Jumat, 1 Januari 2027");
+   expect(formatHariTanggal("2026-02-23", "short")).toBe("Senin, 23 Feb 2026");
 });
 
 test.each([
